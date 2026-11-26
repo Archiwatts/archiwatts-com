@@ -5,11 +5,11 @@ const body = document.body;
 
 /* ---------- data ---------- */
 const MAIN = [
-  {id:'Hive', title:'Hive', tag:'Capstone · Miami, Florida', img:'img/tiles/hive.jpg'},
-  {id:'Phalanstery', title:'Phalanstery', tag:'New Harmony · Architectural representation', img:'img/Phalanstery/model/overview.png'},
-  {id:'Tranquil-River', title:'Tranquil River', tag:'Kikuletwa Hot Springs · Tanzania', img:'img/Tranquil-River/model/overview.png'},
-  {id:'Net-Zero-School', title:'Net Zero School', tag:'Henry S. West Laboratory School · Coral Gables', img:'img/tiles/net-zero-school.jpg'},
-  {id:'north-beach-youth-center', title:'North Beach Youth Center', tag:'Youth center · 3D model and drawings', img:'interactive/north-beach-youth-center/preview.webp', href:'interactive/north-beach-youth-center/index.html', story:'projects/north-beach-youth-center/index.html'}
+  {id:'Hive', title:'Hive', tag:'Capstone · Miami, Florida', img:'img/tiles/hive.jpg?v=c5'},
+  {id:'Phalanstery', title:'Phalanstery', tag:'New Harmony · Architectural representation', img:'img/tiles/phalanstery.jpg?v=c5'},
+  {id:'Tranquil-River', title:'Tranquil River', tag:'Kikuletwa Hot Springs · Tanzania', img:'img/tiles/tranquil-river.jpg?v=c5'},
+  {id:'Net-Zero-School', title:'Net Zero School', tag:'Henry S. West Laboratory School · Coral Gables', img:'img/tiles/net-zero-school.jpg?v=c5'},
+  {id:'north-beach-youth-center', title:'North Beach Youth Center', tag:'Youth center · 3D model and drawings', img:'interactive/north-beach-youth-center/preview.webp?v=c5', href:'interactive/north-beach-youth-center/index.html', story:'projects/north-beach-youth-center/index.html'}
 ];
 const MORE = [
   {title:'Venice Apartments', sub:'3D model · drawings', slug:'venice-apartments', gallery:'projects/venice-redesign/index.html'},
@@ -19,8 +19,6 @@ const MORE = [
   {title:'Wheels on Water', sub:'3D model', slug:'wheels-on-water', gallery:'projects/wheels-on-water/index.html'},
   {title:'London Vertical Farm · Version 1', sub:'3D model', slug:'london-vertical-farm-v1', gallery:'London-Vertical-Farm/story.html'},
   {title:'London Vertical Farm · Version 2', sub:'3D model', slug:'london-vertical-farm-v2', gallery:'London-Vertical-Farm/story.html'},
-  {title:'Bench Boat', sub:'Bench studies · 3D', slug:'bench-boat', gallery:'projects/bench-studies/index.html'},
-  {title:'Bench D9', sub:'Bench studies · 3D', slug:'bench-d9', gallery:'projects/bench-studies/index.html'},
   {title:'A Moment in Monument', sub:'Winter Stations 2027 · interactive wall', slug:'winter-station-2027', gallery:'projects/winter-station-2027/index.html'}
 ];
 const STORIES = [
@@ -33,11 +31,11 @@ const STORIES = [
 ];
 const GALLERIES = [
   {title:'New project collections', sub:'Latest drawings, renders, and presentations.', href:'latest-additions.html', badge:'NEW'},
-  {title:'North Beach Youth Center', sub:'Drawings and studies', href:'projects/north-beach-youth-center/index.html', img:'interactive/north-beach-youth-center/preview.webp'},
-  {title:'Venice Apartments', sub:'Drawings and studies', href:'projects/venice-redesign/index.html', img:'interactive/venice-apartments/preview.webp'},
-  {title:'Allure Waterways', sub:'Drawings and studies', href:'projects/allure-of-the-sea/index.html', img:'interactive/allure-waterways/preview.webp'},
-  {title:'Museum of Emotions', sub:'Drawings and studies', href:'projects/museum-of-emotions/index.html', img:'interactive/museum-of-emotions/preview.webp'},
-  {title:'Wheels on Water', sub:'Drawings and studies', href:'projects/wheels-on-water/index.html', img:'interactive/wheels-on-water/preview.webp'},
+  {title:'North Beach Youth Center', sub:'Drawings and studies', href:'projects/north-beach-youth-center/index.html', img:'interactive/north-beach-youth-center/preview.webp?v=c5'},
+  {title:'Venice Apartments', sub:'Drawings and studies', href:'projects/venice-redesign/index.html', img:'interactive/venice-apartments/preview.webp?v=c5'},
+  {title:'Allure Waterways', sub:'Drawings and studies', href:'projects/allure-of-the-sea/index.html', img:'interactive/allure-waterways/preview.webp?v=c5'},
+  {title:'Museum of Emotions', sub:'Drawings and studies', href:'projects/museum-of-emotions/index.html', img:'interactive/museum-of-emotions/preview.webp?v=c5'},
+  {title:'Wheels on Water', sub:'Drawings and studies', href:'projects/wheels-on-water/index.html', img:'interactive/wheels-on-water/preview.webp?v=c5'},
   {title:'Winter Station 2027', sub:'Drawings, presentation, and project PDF', href:'projects/winter-station-2027/index.html', img:'interactive/winter-station-2027/preview.webp'},
   {title:'Computational Design Studies', sub:'Drawings and studies', href:'projects/computational-design-studies/index.html', badge:'CD'}
 ];
@@ -52,7 +50,7 @@ const CATS = [
 ];
 /* Hidden Gems City entry (second card on desktop, first on phones) */
 const CITY_URL = 'game/index.html';
-const CITY = {title:'Hidden Gems City', sub:'Making the unseen seen. Walk one city built from every project.', href:CITY_URL, poster:'game/brand/city-poster.jpg'};
+const CITY = {title:'Hidden Gems City', sub:'Making the unseen seen. Walk one city built from every project.', href:CITY_URL, poster:'game/brand/city-poster.jpg?v=2'};
 const CARDS = [
   {title:'Architecture', sub:'Spatial studies, project stories, and interactive models.', href:'#arch', poster:'img/architecture-poster.jpg', video:'vid/architecture-reel.mp4', wide:true},
   {title:'Graphic Design', sub:'Branding, illustration, and graphic work.', href:'graphic-design/index.html', poster:'img/graphic-design.jpg', contain:true},
@@ -79,7 +77,7 @@ const row = (title, sub, thumb, main, links = '') => `<div class="row"><span cla
 const moreRow = p => {
   const base = `interactive/${p.slug}/index.html`;
   const studies = p.studies ? `<a href="${base}?study=2">Study 2</a><a href="${base}?study=3">Study 3</a>` : '';
-  return row(p.title, p.sub, img(`interactive/${p.slug}/preview.webp`, ''), base, `<a href="${p.gallery}">Gallery →</a>${studies}`);
+  return row(p.title, p.sub, img(`interactive/${p.slug}/preview.webp?v=c5`, ''), base, `<a href="${p.gallery}">Gallery →</a>${studies}`);
 };
 
 const linkRow = r => row(r.title, r.sub, r.img ? img(r.img, '') : (r.badge || ''), r.href);
@@ -93,10 +91,9 @@ const panels = {
   studies: () => `<h3 class="sec" style="margin-top:0">Project stories</h3><div class="rows">${STORIES.map(linkRow).join('')}</div>
 <h3 class="sec">Drawings and studies</h3><div class="rows">${GALLERIES.map(linkRow).join('')}</div>`,
   drafting: () => `<a class="go" href="galleries/drafting.html">Open the drafting gallery →</a>
-<div class="models">${tileLink('projects/cantilever-barn/index.html','interactive/east-tennessee-cantilever-barn/preview.webp','Cantilever Barn model','Cantilever Barn','Drawings and 3D study')}
+<div class="models">${tileLink('projects/cantilever-barn/index.html','interactive/east-tennessee-cantilever-barn/preview.webp?v=c5','Cantilever Barn model','Cantilever Barn','Drawings and 3D study')}
 ${tileLink('galleries/drafting.html','img/UBC-Tallwood-House/drafting/brock-commons-tallwood-house-code-compliance-page-1.webp','UBC Tallwood House drawing','UBC Tallwood House','Code compliance drawings')}
-${tileLink('galleries/drafting.html','img/Redfox-Commons/drafting/redfox-drawings.webp','Redfox Commons drawing','Redfox Commons','Drawings')}
-${tileLink('projects/bench-studies/index.html','interactive/bench-d9/preview.webp','Bench D9 model','Bench Studies','Boat and D9')}</div>`,
+${tileLink('galleries/drafting.html','img/Redfox-Commons/drafting/redfox-drawings.webp','Redfox Commons drawing','Redfox Commons','Drawings')}</div>`,
   practice: () => `<a class="go" href="galleries/practice.html">Open the consulting gallery →</a>
 <div class="models">${tileLink('galleries/practice.html','img/Design360/renders/best-render-zoom-action.webp','Design360 project view','Design360','Design consultant, Aug. – Sep. 2022')}</div>`,
   renders: () => `<a class="go" href="galleries/renders.html">Open the renders gallery →</a>

@@ -70,9 +70,62 @@ def model_dist(x, z):
     return DSOL[j, i] if 0 <= i < DSOL.shape[1] and 0 <= j < DSOL.shape[0] else 1e9
 
 
+def fillet(p, rmax=40.0):
+    """The game draws every road bend as a circular arc (city2.js fillet: radius up to 40 m, never past half a segment): same here."""
+    import math
+    if len(p) < 3: return p
+    out = [p[0]]
+    for i in range(1, len(p) - 1):
+        a, b, c = p[i - 1], p[i], p[i + 1]; l1 = math.hypot(b[0] - a[0], b[1] - a[1]); l2 = math.hypot(c[0] - b[0], c[1] - b[1])
+        if l1 < 1e-6 or l2 < 1e-6: out.append(b); continue
+        u = ((b[0] - a[0]) / l1, (b[1] - a[1]) / l1); v = ((c[0] - b[0]) / l2, (c[1] - b[1]) / l2)
+        th = math.acos(max(-1.0, min(1.0, u[0] * v[0] + u[1] * v[1])))
+        if th < .01: out.append(b); continue
+        t = min(l1 / 2, l2 / 2, rmax * math.tan(th / 2)); r = t / math.tan(th / 2); sg = 1 if u[0] * v[1] - u[1] * v[0] > 0 else -1
+        T1 = (b[0] - u[0] * t, b[1] - u[1] * t); O = (T1[0] - u[1] * r * sg, T1[1] + u[0] * r * sg); n = max(2, math.ceil(r * th / 1.2)); a0 = math.atan2(T1[1] - O[1], T1[0] - O[0])
+        out += [(O[0] + math.cos(a0 + sg * th * k / n) * r, O[1] + math.sin(a0 + sg * th * k / n) * r) for k in range(n + 1)]
+    return out + [p[-1]]
+
+
+def kerb_returns(roads):
+    """The asphalt the game adds in every junction corner (city2.js, same rule): an arc of 20 ft between two streets, 25 ft where a
+    boulevard turns, tangent to both kerbs. Returns the corner pieces (the area between the kerbs' meeting point and the arc)."""
+    import math
+    K = lambda q: (round(q[0] * 2) / 2, round(q[1] * 2) / 2)
+    ends = {}
+    for r in roads:
+        if len(r['pts']) < 2 or r['c'] not in PAVE: continue
+        for e in (0, 1): ends.setdefault(K(r['pts'][-1] if e else r['pts'][0]), []).append((r, e))
+    out = []
+    for key, lst in ends.items():
+        if len(lst) < 3: continue
+        o = (lst[0][0]['pts'][-1] if lst[0][1] else lst[0][0]['pts'][0]); hwmax = max(PAVE[r['c']] for r, e in lst)
+        arms = []
+        for r, e in lst:
+            ln = LineString(r['pts'][::-1] if e else r['pts']); q = ln.interpolate(min(ln.length, hwmax + 6))
+            dx, dz = q.x - o[0], q.y - o[1]; L = math.hypot(dx, dz) or 1
+            arms.append((math.atan2(dz, dx), (dx / L, dz / L), PAVE[r['c']], r['c'] == 'blvd'))
+        arms.sort()
+        for i in range(len(arms)):
+            A, B = arms[i], arms[(i + 1) % len(arms)]; phi = B[0] - A[0]
+            if phi <= 0: phi += 2 * math.pi
+            if phi > math.pi * .92 or phi < .5: continue
+            a, b = A[1], B[1]; nA = (-a[1], a[0]); nB = (b[1], -b[0]); det = nA[0] * nB[1] - nA[1] * nB[0]
+            if abs(det) < 1e-4: continue
+            cx = o[0] + (A[2] * nB[1] - nA[1] * B[2]) / det; cz = o[1] + (nA[0] * B[2] - A[2] * nB[0]) / det
+            wx, wz = a[0] + b[0], a[1] + b[1]; wl = math.hypot(wx, wz) or 1; R = 7.62 if (A[3] or B[3]) else 6.1; k = R / math.sin(phi / 2)
+            O = (cx + wx / wl * k, cz + wz / wl * k); t1 = (O[0] - nA[0] * R, O[1] - nA[1] * R); t2 = (O[0] - nB[0] * R, O[1] - nB[1] * R)
+            a1, a2 = math.atan2(t1[1] - O[1], t1[0] - O[0]), math.atan2(t2[1] - O[1], t2[0] - O[0]); da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+            arc = [(O[0] + R * math.cos(a1 + da * j / 12), O[1] + R * math.sin(a1 + da * j / 12)) for j in range(13)]
+            poly = Polygon([(cx, cz)] + arc).buffer(0)
+            if poly.area > .05: out.append(poly)
+    return out
+
+
 def build():
     global carr, carr_t, bpolys, b_t
-    carr = [LineString(r['pts']).buffer(PAVE[r['c']]) for r in C['roads'] if len(r['pts']) > 1 and r['c'] in PAVE]   # 'site' roads belong to a project model   # driving surface (kerb line)
+    carr = [LineString(fillet(r['pts'])).buffer(PAVE[r['c']]) for r in C['roads'] if len(r['pts']) > 1 and r['c'] in PAVE]   # 'site' roads belong to a project model   # driving surface (kerb line)
+    carr += kerb_returns(C['roads'])   # the junction corners are driving surface too
     carr_t = STRtree(carr)
     bpolys = [Polygon(b['pts'], b.get('holes', [])).buffer(0) for b in C['buildings']]
     b_t = STRtree(bpolys)
@@ -108,7 +161,7 @@ def shape_issues(b, P):
     return out
 
 def code_check():
-    row = unary_union([LineString(r['pts']).buffer(ROWH[r['c']]) for r in C['roads'] if len(r['pts']) > 1 and r['c'] in ROWH])
+    row = unary_union([LineString(fillet(r['pts'])).buffer(ROWH[r['c']]) for r in C['roads'] if len(r['pts']) > 1 and r['c'] in ROWH])
     bad = set(); w = {}
     dbad = np.minimum(ndi.distance_transform_edt(gr[..., 2] <= 128), ndi.distance_transform_edt(gr[..., 1] > 128)) * PX
     for k, (b, P) in enumerate(zip(C['buildings'], bpolys)):
@@ -200,7 +253,8 @@ def check():
     lab, n = ndi.label(~land)
     edge = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]).tolist())
     sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
-    holes = [i + 1 for i in range(n) if (i + 1) not in edge and sizes[i] * PX * PX < 400]
+    insite = set(np.unique(lab[(gr[..., 2] > 128) & (lab > 0)]).tolist())   # water inside a project's own site (Tranquil River's spring) is designed, not a void
+    holes = [i + 1 for i in range(n) if (i + 1) not in edge and (i + 1) not in insite and sizes[i] * PX * PX < 400]
     R['voids'] = {'small holes in land': len(holes)}; R['_voids'] = (lab, holes)
     return R
 
@@ -220,17 +274,22 @@ build()
 print('collision check')
 R = check(); total = report(R)
 if FIX and total:
-    for name in ('lamps', 'stops'):   # posts on the road go back onto the pavement, 0.6 m behind the kerb
-        for k in list(R['_' + name]):
-            l = C[name][k]; p = Point(l[0], l[1]); best = None
-            for i in carr_t.query(p.buffer(25)):
-                d = carr[int(i)].exterior.distance(p)
-                if best is None or d < best[0]: best = (d, int(i))
-            if best is None: continue
-            ring = carr[best[1]].exterior; q = ring.interpolate(ring.project(p)); v = np.array([q.x - p.x, q.y - p.y]); n = np.linalg.norm(v) or 1
-            nx, nz = q.x + v[0] / n * .6, q.y + v[1] / n * .6
-            if not hits(carr_t, carr, Point(nx, nz).buffer(.3)) and not hits(b_t, bpolys, Point(nx, nz).buffer(.6)) and on_land(nx, nz) and not in_site(nx, nz):
-                l[0], l[1] = round(nx, 2), round(nz, 2); R['_' + name].discard(k)
+    # trees and posts on the driving surface (often a junction's kerb return) move back behind the kerb instead of being dropped:
+    # straight out to the nearest kerb first, then the nearest free spot around; same spacing, building, land and site rules
+    for name in ('trees', 'lamps', 'stops'):
+        SEP = {'trees': 4.0, 'lamps': 8.0, 'stops': 6.0}[name]; BLD = {'trees': 2.0, 'lamps': .6, 'stops': .6}[name]; MOD = {'trees': 2.5, 'lamps': 1.0, 'stops': 1.0}[name]
+        for k in sorted(R['_' + name]):
+            l = C[name][k]; p = Point(l[0], l[1]); near = [carr[int(i)] for i in carr_t.query(p.buffer(30))]
+            if not near or not hits(carr_t, carr, p.buffer(.4 if name == 'trees' else .3)): continue   # not a road problem (stacked, building...): left to the rules below
+            m = max(.6, (l[3] if name == 'trees' and len(l) > 3 else 0) + .15); U = unary_union(near)
+            others = np.array([[t[0], t[1]] for j, t in enumerate(C[name]) if j != k]); kd = cKDTree(others)
+            bd = U.boundary; q = bd.interpolate(bd.project(p)); v = np.array([q.x - p.x, q.y - p.y]); n = np.linalg.norm(v)
+            cands = ([(q.x + v[0] / n * m, q.y + v[1] / n * m)] if n > 1e-6 else []) + sorted(((p.x + d * np.cos(t), p.y + d * np.sin(t)) for d in np.arange(.5, 12.01, .5) for t in np.linspace(0, 2 * np.pi, 32, endpoint=False)), key=lambda c: (c[0] - p.x) ** 2 + (c[1] - p.y) ** 2)
+            for x, z in cands:
+                P = Point(x, z)
+                if hits(carr_t, carr, P.buffer(m)) or hits(b_t, bpolys, P.buffer(BLD)) or not on_land(x, z) or in_site(x, z) or model_dist(x, z) < MOD: continue
+                if len(others) and kd.query([x, z])[0] < SEP: continue
+                l[0], l[1] = round(float(x), 2), round(float(z), 2); R['_' + name].discard(k); break
     for name in ('trees', 'lamps', 'stops', 'buildings', 'landmarks', 'skate'):
         C[name] = [t for k, t in enumerate(C[name]) if k not in R['_' + name] or (name == 'buildings' and t.get('k') == 'garage')]
     lab, holes = R['_voids']

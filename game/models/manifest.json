@@ -1,11 +1,11 @@
 {
  "hive": {
-  "w": 284.1,
-  "d": 218.6,
+  "w": 401.1,
+  "d": 324.3,
   "sea": false,
   "ground": 0,
-  "tris": 2602035,
-  "kb": 21437,
+  "tris": 1310699,
+  "kb": 16328,
   "project": [
    -128,
    -1.8,
@@ -14,15 +14,18 @@
    47.6,
    95.3
   ],
-  "textures": 8
+  "textures": 6,
+  "phoneKb": 6806,
+  "phoneTris": 657636,
+  "source": "Hive page model (Hive/light/hive-detail.glb)"
  },
  "net-zero-school": {
   "w": 399.2,
   "d": 449.1,
   "sea": false,
   "ground": 0,
-  "tris": 1995440,
-  "kb": 15698,
+  "tris": 1859350,
+  "kb": 15322,
   "project": [
    -189.6,
    -4.4,
@@ -31,15 +34,17 @@
    8.8,
    214.6
   ],
-  "textures": 1
+  "textures": 1,
+  "phoneKb": 1706,
+  "phoneTris": 445059
  },
  "tranquil-river": {
   "w": 34.4,
   "d": 36.1,
   "sea": false,
   "ground": 0,
-  "tris": 142952,
-  "kb": 1483,
+  "tris": 140621,
+  "kb": 1482,
   "project": [
    -9.2,
    -7.8,
@@ -48,15 +53,17 @@
    9.8,
    10.1
   ],
-  "textures": 4
+  "textures": 4,
+  "phoneKb": 1013,
+  "phoneTris": 139545
  },
  "north-beach-youth-center": {
   "w": 124.5,
   "d": 84.8,
   "sea": false,
   "ground": 0,
-  "tris": 2861230,
-  "kb": 35138,
+  "tris": 2252548,
+  "kb": 28896,
   "project": [
    -48.5,
    -34,
@@ -66,15 +73,17 @@
    57.5
   ],
   "textures": 0,
-  "source": "page capture"
+  "source": "page capture",
+  "phoneKb": 2802,
+  "phoneTris": 721345
  },
  "museum-of-emotions": {
   "w": 74.8,
   "d": 166.9,
   "sea": false,
   "ground": 0,
-  "tris": 477011,
-  "kb": 2643,
+  "tris": 433949,
+  "kb": 2494,
   "project": [
    -29.4,
    -1.2,
@@ -83,15 +92,17 @@
    41.9,
    75.4
   ],
-  "textures": 0
+  "textures": 0,
+  "phoneKb": 658,
+  "phoneTris": 199983
  },
  "museum-study-2": {
   "w": 129.9,
   "d": 141.8,
   "sea": false,
   "ground": 0,
-  "tris": 887505,
-  "kb": 6114,
+  "tris": 599432,
+  "kb": 4225,
   "project": [
    -56.9,
    -7.6,
@@ -100,15 +111,17 @@
    17.2,
    62.9
   ],
-  "textures": 0
+  "textures": 0,
+  "phoneKb": 640,
+  "phoneTris": 199866
  },
  "museum-study-3": {
   "w": 68,
   "d": 68,
   "sea": false,
   "ground": 0,
-  "tris": 136703,
-  "kb": 773,
+  "tris": 122566,
+  "kb": 717,
   "project": [
    -26,
    -10.4,
@@ -117,15 +130,17 @@
    39.9,
    26
   ],
-  "textures": 0
+  "textures": 0,
+  "phoneKb": 363,
+  "phoneTris": 122566
  },
  "london-2": {
   "w": 242.6,
   "d": 179.9,
   "sea": false,
   "ground": 0,
-  "tris": 474870,
-  "kb": 2903,
+  "tris": 346312,
+  "kb": 1951,
   "project": [
    -103.3,
    0,
@@ -134,15 +149,17 @@
    109.5,
    72
   ],
-  "textures": 0
+  "textures": 0,
+  "phoneKb": 636,
+  "phoneTris": 197855
  },
  "wheels-on-water": {
   "w": 55.4,
   "d": 34.3,
   "sea": false,
   "ground": 4.25,
-  "tris": 784038,
-  "kb": 5735,
+  "tris": 505094,
+  "kb": 4621,
   "project": [
    -27.7,
    -1,
@@ -150,15 +167,17 @@
    27.7,
    10,
    17.2
-  ]
+  ],
+  "phoneKb": 869,
+  "phoneTris": 208706
  },
  "venice-apartments": {
   "w": 346.9,
   "d": 253.5,
   "sea": false,
   "ground": 0,
-  "tris": 3835540,
-  "kb": 27409,
+  "tris": 2793151,
+  "kb": 21870,
   "project": [
    -185.4,
    1.2,
@@ -168,15 +187,17 @@
    -25.9
   ],
   "textures": 0,
-  "source": "page capture"
+  "source": "page capture",
+  "phoneKb": 2078,
+  "phoneTris": 566067
  },
  "allure-waterways": {
   "w": 67.2,
   "d": 365.8,
   "sea": false,
   "ground": 43.75,
-  "tris": 386900,
-  "kb": 1268,
+  "tris": 314781,
+  "kb": 1182,
   "project": [
    -33.6,
    -9,
@@ -184,15 +205,17 @@
    33.6,
    71.6,
    182.9
-  ]
+  ],
+  "phoneKb": 879,
+  "phoneTris": 199554
  },
  "london-1": {
   "w": 407.5,
   "d": 210.2,
   "sea": false,
   "ground": 0,
-  "tris": 1199804,
-  "kb": 5762,
+  "tris": 776156,
+  "kb": 5199,
   "project": [
    -193.8,
    -1,
@@ -201,15 +224,17 @@
    158.9,
    95.1
   ],
-  "textures": 0
+  "textures": 0,
+  "phoneKb": 1789,
+  "phoneTris": 460299
  },
  "phalanstery": {
   "w": 1040,
   "d": 1040,
   "sea": false,
   "ground": 0,
-  "tris": 162928,
-  "kb": 426,
+  "tris": 110241,
+  "kb": 384,
   "project": [
    -475.5,
    -19,
@@ -217,15 +242,17 @@
    475.5,
    182.2,
    475.5
-  ]
+  ],
+  "phoneKb": 384,
+  "phoneTris": 110241
  },
  "winter-station": {
   "w": 24,
   "d": 24,
   "sea": false,
   "ground": 0,
-  "tris": 822264,
-  "kb": 1238,
+  "tris": 289868,
+  "kb": 1122,
   "project": [
    -9,
    0,
@@ -233,6 +260,8 @@
    9,
    4,
    9
-  ]
+  ],
+  "phoneKb": 844,
+  "phoneTris": 200481
  }
 }

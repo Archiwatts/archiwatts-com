@@ -1,4 +1,4 @@
-﻿// Builds light stand-ins of the real site models for the combined world mock:
+// Builds light stand-ins of the real site models for the combined world mock:
 // crop each model to a piece of its site, bake to world coordinates (metres), grey the context, one water colour, simplify, meshopt-compress.
 const fs = require('fs');
 const L = require('./lib.cjs');
@@ -21,7 +21,10 @@ const CFG = {
   'museum-study-2': { around: /^(Plaster|Dark timber)$/, margin: 90, budget: 70000 },
   'museum-study-3': { around: /^(Warm plaster|Stone|Metal)$/, margin: 60, budget: 70000 },
   // full-quality page models for the isolated 3D pages (no triangle budget)
-  'london-page-1': { src: 'london-1', out: 'interactive/london-vertical-farm-v1/model.glb', around: /^(CLT Wood|white trim -- wood|white stuc -- wood)$/, square: 300, sea: true, skip: /^(Default Form|Analytical Floor Surface|Default Mass Floor)$/, context: /^(DefaultMaterial|IfcSite)$/, contextColor: 0xcfd2d6, budget: 1200000, normals: true },
+  // V1's IFC export left out the linked London site model; V2's IFC has it in the same coordinates (Layer_water matches exactly), so V1 borrows
+  // V2's city as context (extra), minus anything standing inside V1's own tower footprint (clear: metres round the 'around' bounds)
+  'london-page-1': { src: 'london-1', out: 'interactive/london-vertical-farm-v1/model.glb', around: /^(CLT Wood|white trim -- wood|white stuc -- wood)$/, square: 300, sea: true, skip: /^(Default Form|Analytical Floor Surface|Default Mass Floor)$/, context: /^(DefaultMaterial|IfcSite)$/, contextColor: 0xcfd2d6, budget: 1200000, normals: true,
+    extra: { src: 'london-2', take: /^(DefaultMaterial|IfcSite)$/, clear: 4, noClamp: true, clearOver: true }, waterLift: .25 },
   'london-page-2': { src: 'london-2', out: 'interactive/london-vertical-farm-v2/model.glb', around: /^(Glass walls|Aluminum|Default Floor)$/, square: 300, sea: true, skip: /^(Default Form|Default Mass Floor|Glass, Clear Glazing|Base|Analytical Floor Surface)$/, context: /^(Analytical Floor Surface|DefaultMaterial|IfcSite)$/, contextColor: 0xcfd2d6, budget: 0, normals: true },
   'london-1': { around: /^(CLT Wood|white trim -- wood|white stuc -- wood)$/, square: 220, sea: true, skip: /^(Default Form|Analytical Floor Surface|Default Mass Floor)$/, context: /^(DefaultMaterial|IfcSite)$/, contextColor: 0xcfd2d6, budget: 220000 },
   'london-2': { around: /^(Glass walls|Aluminum|Default Floor)$/, square: 240, sea: true, skip: /^(Default Form|Default Mass Floor|Glass, Clear Glazing|Base|Analytical Floor Surface)$/, context: /^(Analytical Floor Surface|DefaultMaterial|IfcSite)$/, contextColor: 0xcfd2d6, budget: 220000 }
@@ -40,7 +43,9 @@ const CFG = {
 
     // piece rectangle
     let rect = cfg.rect ? cfg.rect.slice() : null;
+    let aroundB = null;
     if (cfg.around) { let b = null; nodes.filter(n => cfg.around.test(n.getName())).forEach(n => { const nb = L.fn.getBounds(n); if (!isFinite(nb.min[0])) return; b = b ? [Math.min(b[0], nb.min[0]), Math.min(b[1], nb.min[2]), Math.max(b[2], nb.max[0]), Math.max(b[3], nb.max[2])] : [nb.min[0], nb.min[2], nb.max[0], nb.max[2]]; }); rect = b; }
+    aroundB = rect ? rect.slice() : null;
     if (!rect) { const b = L.fn.getBounds(scene); rect = [b.min[0], b.min[2], b.max[0], b.max[2]]; }
     if (cfg.square) { const c = [(rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2]; rect = [c[0] - cfg.square, c[1] - cfg.square, c[0] + cfg.square, c[1] + cfg.square]; }
     const mg = cfg.margin || 0; rect = [rect[0] - mg, rect[1] - mg, rect[2] + mg, rect[3] + mg];
@@ -74,19 +79,68 @@ const CFG = {
     }
     const cx = (rect[0] + rect[2]) / 2, cz = (rect[1] + rect[3]) / 2;
 
+    // context borrowed from another source model in the same coordinates (cfg.extra)
+    const extraNodes = new Set(); let extraTris = 0, extraCleared = 0;
+    if (cfg.extra) { const xd = await io.readBinary(L.bytes(cfg.extra.src)); await xd.transform(L.fn.dequantize()); xd.getRoot().listScenes()[0].traverse(n => extraNodes.add(n)); }
+    // waterCut: the borrowed site's flat ground may be drawn over this model's river; rasterise this model's water surface (2 m cells)
+    // and drop borrowed ground triangles (flat, low) that lie mostly over it, so the river shows again
+    let overWater = null;
+    if (cfg.extra && cfg.extra.waterCut) {
+      const C = 2, r0 = rect.slice(), gw = Math.ceil((r0[2] - r0[0]) / C), gd = Math.ceil((r0[3] - r0[1]) / C), wm = new Uint8Array(gw * gd);
+      for (const node of nodes) { const mesh = node.getMesh(); if (!mesh) continue; const m = node.getWorldMatrix(), nm = full(node);
+        for (const prim of mesh.listPrimitives()) { const mat = prim.getMaterial(); if (prim.getMode() !== 4 || !WATER.test(nm + ' / ' + (mat ? mat.getName() : ''))) continue;
+          const pa = prim.getAttribute('POSITION').getArray(), I = prim.getIndices(), ia = I ? I.getArray() : null, count = ia ? ia.length : pa.length / 3;
+          const W = v => [m[0] * pa[v * 3] + m[4] * pa[v * 3 + 1] + m[8] * pa[v * 3 + 2] + m[12], m[1] * pa[v * 3] + m[5] * pa[v * 3 + 1] + m[9] * pa[v * 3 + 2] + m[13], m[2] * pa[v * 3] + m[6] * pa[v * 3 + 1] + m[10] * pa[v * 3 + 2] + m[14]];
+          for (let i = 0; i + 2 < count; i += 3) { const A = W(ia ? ia[i] : i), B = W(ia ? ia[i + 1] : i + 1), Q = W(ia ? ia[i + 2] : i + 2);
+            const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = Q[0] - A[0], vy = Q[1] - A[1], vz = Q[2] - A[2], ny = uz * vx - ux * vz, len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx);
+            if (!len || Math.abs(ny) / len < .95 || Math.max(A[1], B[1], Q[1]) < -3) continue;   // the top of the water only
+            const n = Math.min(400, Math.ceil(Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz), Math.hypot(Q[0] - B[0], Q[2] - B[2])) / (C * .7)));
+            for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const s2 = u / (n || 1), t = v / (n || 1), x = A[0] + ux * s2 + vx * t, z = A[2] + uz * s2 + vz * t, gi = Math.floor((x - r0[0]) / C), gj = Math.floor((z - r0[1]) / C); if (gi >= 0 && gj >= 0 && gi < gw && gj < gd) wm[gj * gw + gi] = 1; } } } }
+      const at = (x, z) => { const gi = Math.floor((x - r0[0]) / C), gj = Math.floor((z - r0[1]) / C); return gi >= 0 && gj >= 0 && gi < gw && gj < gd && wm[gj * gw + gi] === 1; };
+      overWater = (a, b, c) => { let w = 0, k = 0; for (let u = 0; u <= 4; u++) for (let v = 0; v <= 4 - u; v++) { const s2 = u / 4, t = v / 4; k++; if (at(a[0] + (b[0] - a[0]) * s2 + (c[0] - a[0]) * t, a[2] + (b[2] - a[2]) * s2 + (c[2] - a[2]) * t)) w++; } return w / k > .5; };
+      let cells = 0; wm.forEach(v => cells += v); console.log('  water mask:', Math.round(cells * C * C / 1e4 * 10) / 10, 'ha');
+    }
+    let extraWater = 0;
+    // clearOver: a borrowed building (a connected piece taller than 1.5 m) that stands anywhere on this model's own footprint is left
+    // out whole, never sliced; flat ground stays. Footprint: this model's non-water triangles above 0.5 m, 2 m cells
+    let onOwn = null, extraDropped = 0;
+    if (cfg.extra && cfg.extra.clearOver) {
+      const C = 2, r0 = rect.slice(), gw = Math.ceil((r0[2] - r0[0]) / C), gd = Math.ceil((r0[3] - r0[1]) / C), fm = new Uint8Array(gw * gd);
+      for (const node of nodes) { const mesh = node.getMesh(); if (!mesh) continue; const m = node.getWorldMatrix(), nm = full(node);
+        for (const prim of mesh.listPrimitives()) { const mat = prim.getMaterial(), mn = mat ? mat.getName() : ''; if (prim.getMode() !== 4 || WATER.test(nm + ' / ' + mn) || (cfg.skip && cfg.skip.test(mn))) continue;
+          const pa = prim.getAttribute('POSITION').getArray(), I = prim.getIndices(), ia = I ? I.getArray() : null, count = ia ? ia.length : pa.length / 3;
+          for (let i = 0; i < count; i++) { const v = ia ? ia[i] : i, x = m[0] * pa[v * 3] + m[4] * pa[v * 3 + 1] + m[8] * pa[v * 3 + 2] + m[12], y = m[1] * pa[v * 3] + m[5] * pa[v * 3 + 1] + m[9] * pa[v * 3 + 2] + m[13], z = m[2] * pa[v * 3] + m[6] * pa[v * 3 + 1] + m[10] * pa[v * 3 + 2] + m[14];
+            if (y < .5) continue; const gi = Math.floor((x - r0[0]) / C), gj = Math.floor((z - r0[1]) / C); if (gi >= 0 && gj >= 0 && gi < gw && gj < gd) fm[gj * gw + gi] = 1; } } }
+      onOwn = (x, z) => { const gi = Math.floor((x - r0[0]) / C), gj = Math.floor((z - r0[1]) / C); return gi >= 0 && gj >= 0 && gi < gw && gj < gd && fm[gj * gw + gi] === 1; };
+    }
+    const clearR = cfg.extra && cfg.extra.clear != null && aroundB ? [aroundB[0] - cfg.extra.clear, aroundB[1] - cfg.extra.clear, aroundB[2] + cfg.extra.clear, aroundB[3] + cfg.extra.clear] : null;
     // gather triangles per output material, in world metres
     const groups = new Map(); const hist = new Map(), whist = new Map(); let waterArea = 0, waterY = 0;
     const group = (key, kind, color) => { if (!groups.has(key)) groups.set(key, { kind, color, pos: [], nrm: [], idx: [], n: 0, noNormals: false }); return groups.get(key); };
-    for (const node of nodes) {
-      const mesh = node.getMesh(); if (!mesh) continue; const m = node.getWorldMatrix(), nm = full(node);
+    for (const node of nodes.concat([...extraNodes])) {
+      const mesh = node.getMesh(); if (!mesh) continue; const m = node.getWorldMatrix(), nm = full(node), isExtra = extraNodes.has(node);
       for (const prim of mesh.listPrimitives()) {
         if (prim.getMode() !== 4) continue;
+        if (isExtra && !cfg.extra.take.test(prim.getMaterial() ? prim.getMaterial().getName() : '')) continue;
         const P = prim.getAttribute('POSITION'); if (!P) continue; const pa = P.getArray(), N = prim.getAttribute('NORMAL'), na = N ? N.getArray() : null;
         const I = prim.getIndices(), ia = I ? I.getArray() : null, count = ia ? ia.length : P.getCount();
         const mat = prim.getMaterial(), mname = mat ? mat.getName() : '', label = nm + ' / ' + mname;
-        if (cfg.skip && cfg.skip.test(mname)) continue;
+        let dropTri = null;
+        if (isExtra && onOwn) {   // connected pieces (vertices welded by position), dropped whole if they stand on this model's footprint
+          const key = new Map(), par = new Int32Array(P.getCount()); for (let v = 0; v < par.length; v++) { const k = Math.round(pa[v * 3] * 100) + ',' + Math.round(pa[v * 3 + 1] * 100) + ',' + Math.round(pa[v * 3 + 2] * 100); const f = key.get(k); par[v] = f === undefined ? (key.set(k, v), v) : f; }
+          const find = v => { while (par[v] !== v) { par[v] = par[par[v]]; v = par[v]; } return v; };
+          for (let i = 0; i + 2 < count; i += 3) { const a = find(ia ? ia[i] : i), b = find(ia ? ia[i + 1] : i + 1), c = find(ia ? ia[i + 2] : i + 2); par[b] = a; par[find(c)] = a; }
+          const lo = new Map(), hi = new Map(), hit = new Set(); const WX = v => m[0] * pa[v * 3] + m[4] * pa[v * 3 + 1] + m[8] * pa[v * 3 + 2] + m[12], WY = v => m[1] * pa[v * 3] + m[5] * pa[v * 3 + 1] + m[9] * pa[v * 3 + 2] + m[13], WZ = v => m[2] * pa[v * 3] + m[6] * pa[v * 3 + 1] + m[10] * pa[v * 3 + 2] + m[14];
+          const tc = new Int32Array(count / 3);
+          for (let i = 0; i + 2 < count; i += 3) { const a = ia ? ia[i] : i, b = ia ? ia[i + 1] : i + 1, c = ia ? ia[i + 2] : i + 2, r = find(a); tc[i / 3] = r;
+            const y0 = Math.min(WY(a), WY(b), WY(c)), y1 = Math.max(WY(a), WY(b), WY(c)); lo.set(r, Math.min(lo.has(r) ? lo.get(r) : 1e9, y0)); hi.set(r, Math.max(hi.has(r) ? hi.get(r) : -1e9, y1));
+            if (onOwn((WX(a) + WX(b) + WX(c)) / 3, (WZ(a) + WZ(b) + WZ(c)) / 3)) hit.add(r); }
+          const drop = new Set(); hit.forEach(r => { if (hi.get(r) - lo.get(r) > 1.5) drop.add(r); });
+          if (drop.size) { dropTri = t => drop.has(tc[t]); extraDropped += drop.size; }
+        }
+        if (!isExtra && cfg.skip && cfg.skip.test(mname)) continue;
         const own = /main apartment|youth center/i.test(nm);   // the project's own parts can share a material named after the context
-        const kind = WATER.test(label) ? 'water' : (own ? false : (CONTEXT.test(label) || (cfg.context && cfg.context.test(mname)))) ? 'context' : cfg.ship ? 'project' : GROUND.test(label) ? 'ground' : 'project';
+        const kind = isExtra ? 'context' : WATER.test(label) ? 'water' : (own ? false : (CONTEXT.test(label) || (cfg.context && cfg.context.test(mname)))) ? 'context' : cfg.ship ? 'project' : GROUND.test(label) ? 'ground' : 'project';
         if (kind === 'water' && cfg.dropWater) {
           for (let i = 0; i + 2 < count; i += 30) { const a = (ia ? ia[i] : i) * 3; const x = m[0] * pa[a] + m[4] * pa[a + 1] + m[8] * pa[a + 2] + m[12], y = m[1] * pa[a] + m[5] * pa[a + 1] + m[9] * pa[a + 2] + m[13]; waterArea += 1; waterY += y; }
           continue;
@@ -98,15 +152,20 @@ const CFG = {
         const remap = new Int32Array(nv).fill(-1); const base = g.n;
         for (let i = 0; i + 2 < count; i += 3) {
           const a = ia ? ia[i] : i, b = ia ? ia[i + 1] : i + 1, c = ia ? ia[i + 2] : i + 2;
+          if (dropTri && dropTri(i / 3)) continue;
           const ax = wp[a * 3], ay = wp[a * 3 + 1], az = wp[a * 3 + 2], bx = wp[b * 3], by = wp[b * 3 + 1], bz = wp[b * 3 + 2], qx = wp[c * 3], qy = wp[c * 3 + 1], qz = wp[c * 3 + 2];
           const mx = (ax + bx + qx) / 3, mz = (az + bz + qz) / 3;
           if (mx < rect[0] || mx > rect[2] || mz < rect[1] || mz > rect[3]) {
             // a big triangle (ground, water) that reaches into the piece is kept too and clamped to the edge below, or it leaves a hole
             const x0 = Math.min(ax, bx, qx), x1 = Math.max(ax, bx, qx), z0 = Math.min(az, bz, qz), z1 = Math.max(az, bz, qz);
+            if (isExtra && cfg.extra.noClamp) continue;   // borrowed ground: a clamped big triangle would be squashed over the river
             if (mask || Math.max(x1 - x0, z1 - z0) < 20 || x1 < rect[0] || x0 > rect[2] || z1 < rect[1] || z0 > rect[3]) continue;
           }
           if (mask && !mask(mx, mz)) continue;
+          if (isExtra && clearR && mx > clearR[0] && mx < clearR[2] && mz > clearR[1] && mz < clearR[3]) { extraCleared++; continue; }
           const ux = bx - ax, uy = by - ay, uz = bz - az, vx = qx - ax, vy = qy - ay, vz = qz - az, nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, area = Math.hypot(nx, ny, nz) / 2;
+          if (isExtra && overWater && Math.max(ay, by, qy) < 2 && area > 0 && Math.abs(ny) / (area * 2) > .9 && overWater([ax, ay, az], [bx, by, bz], [qx, qy, qz])) { extraWater++; continue; }
+          if (isExtra) extraTris++;
           if (kind === 'water') { if (area > 0 && Math.abs(ny) / (area * 2) > .95) { const k = Math.round((ay + by + qy) / 3 * 4); whist.set(k, (whist.get(k) || 0) + area); } }
           else if (area > 0 && Math.abs(ny) / (area * 2) > .95) { const k = Math.round((ay + by + qy) / 3 * 4); hist.set(k, (hist.get(k) || 0) + area); }
           for (const v of [a, b, c]) {
@@ -130,7 +189,7 @@ const CFG = {
     const buffer = root.listBuffers()[0] || doc.createBuffer(); let tris = 0; const pb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
     for (const [key, g] of groups) {
       if (!g.idx.length) continue;
-      const pos = new Float32Array(g.pos); for (let i = 0; i < pos.length; i += 3) { pos[i] -= cx; pos[i + 1] -= y0; pos[i + 2] -= cz; if (g.kind === 'project') { for (let k = 0; k < 3; k++) { pb[k] = Math.min(pb[k], pos[i + k]); pb[k + 3] = Math.max(pb[k + 3], pos[i + k]); } } }
+      const pos = new Float32Array(g.pos); for (let i = 0; i < pos.length; i += 3) { pos[i] -= cx; pos[i + 1] -= y0; pos[i + 2] -= cz; if (g.kind === 'water' && cfg.waterLift && pos[i + 1] > -1) pos[i + 1] += cfg.waterLift;   /* the river's surface just above borrowed flat ground: it shows exactly along its own banks */ if (g.kind === 'project') { for (let k = 0; k < 3; k++) { pb[k] = Math.min(pb[k], pos[i + k]); pb[k + 3] = Math.max(pb[k + 3], pos[i + k]); } } }
       const prim = doc.createPrimitive().setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(pos).setBuffer(buffer)).setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(g.idx)).setBuffer(buffer));
       if (g.noNormals && cfg.normals) {   // page models: area-weighted vertex normals, so the site viewer can light them without un-sharing vertices
         const nr = new Float32Array(pos.length), ix = g.idx;
@@ -143,7 +202,7 @@ const CFG = {
       const mat = doc.createMaterial(key).setBaseColorFactor(c).setRoughnessFactor(.9).setMetallicFactor(0).setDoubleSided(true); if (c[3] < 1) mat.setAlphaMode('BLEND'); prim.setMaterial(mat);
       scene.addChild(doc.createNode(key).setMesh(doc.createMesh(key).addPrimitive(prim))); tris += g.idx.length / 3;
     }
-    const before = tris;
+    const before = tris; if (extraTris) { console.log('  extra context from', cfg.extra.src + ':', extraTris, 'tris kept,', extraCleared, 'cleared from the project footprint,', extraWater, 'ground tris cut over the river,', extraDropped, 'buildings left out whole where they stood on the project'); cfg.budget += extraTris; }
     if (cfg.budget && tris > cfg.budget) await doc.transform(L.fn.weld(), L.fn.simplify({ simplifier: L.mo.MeshoptSimplifier, ratio: cfg.budget / tris, error: .003 }));
     const count = () => { let t = 0; root.listMeshes().forEach(m => m.listPrimitives().forEach(p => t += p.getIndices().getCount() / 3)); return t; };
     tris = count();

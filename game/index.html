@@ -129,13 +129,17 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildPlanCity, buildRoads, buildTrees } from './city2.js';
-import { applyPageLook } from './project-looks.js';
-import { buildFurniture } from './furniture.js';
+import { buildPlanCity, buildRoads, buildTrees } from './city2.js?v=r6';
+import { applyPageLook } from './project-looks.js?v=r6';
+import { buildFurniture } from './furniture.js?v=r5';
+import { buildGarage } from './garage.js?v=r6';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = id => document.getElementById(id);
-const SEA = -.15, LAND = 1.2, BLOCK = 60;
+// cache key for the city data and the game's modules: a fresh copy every load while working locally, a fixed one online so phones
+// keep what they downloaded on the first visit (bump BUILD when city.json, ground.png or a module changes)
+const BUILD = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? String(Date.now()) : 'r9'; window.__BUILD = BUILD;
+const SEA = -.15, LAND = 1.2;
 // the Option B plan (game/citydata, made by the plan generator): a 0.85 m raster of land + ground type, and the city's buildings, roads, bridges, trees
 const TEX = .85, X0 = -255, Z0 = -34, NX = 1820, NZ = 1860;
 const AX = 494, AZ = 710;   // the arrival (dock, arch, globe) moved from the old harbour to the dock square on the river, west edge of the old town
@@ -174,8 +178,7 @@ const SITES = [
 ];
 const RIVERS = [];
 const GROW = 30, HARBOUR = {x:-9999, z:0, hx:1, hz:1};
-const GROUND_FIX = {'museum-study-3':-11.8, 'museum-of-emotions':-10.6};   // MOE #1: its park roof (stone top, 12.5 m) sits at street level, as in the section — the museum is underground   // the study's landscape (where its ramps start) sits ~12.3 m above the model origin
-const LAKE = {x:604, z:858.5, rx:30, rz:78};   // the lake in Tranquil River's park
+const GROUND_FIX = {'museum-study-3':-11.8, 'museum-of-emotions':-10.6, 'venice-apartments':-1.4};   // Venice: the page capture's streets sit 2.7 m up   // MOE #1: its park roof (stone top, 12.5 m) sits at street level, as in the section — the museum is underground   // the study's landscape (where its ramps start) sits ~12.3 m above the model origin
 const GLOBE = new THREE.Vector3(-276+AX, LAND, AZ), ARCH_X = -266+AX, ARCH_Z = AZ, START = [-296+AX, AZ], INSIDE = new THREE.Vector3(0, 0, -16000);
 const RIVER_SEGS = RIVERS.flatMap(([pts, r]) => { const c = new THREE.CatmullRomCurve3(pts.map(([x,z]) => new THREE.Vector3(x,0,z))), n = pts.length*8, out = [];
   let p = c.getPoint(0); for (let i = 1; i <= n; i++){ const q = c.getPoint(i/n); out.push([p.x,p.z,q.x,q.z,r]); p = q; } return out; });
@@ -189,152 +192,238 @@ function isLand(x,z){
   const wob = x < -150 ? 0 : 9*Math.sin(x*.021+Math.sin(z*.013)*2) + 7*Math.sin(z*.017+Math.sin(x*.011)*2);   // the harbour edge stays straight
   return LANDBOXES.some(s => sdRound(x-s.x, z-s.z, s.hx+GROW, s.hz+GROW, 70) + wob < 0);
 }
-const isPark = (bx,bz) => hash(bx,bz,77) < .12;
-function nearRiver(x,z){ for (const s of RIVER_SEGS) if (Math.abs(x-s[0]) < 110 && Math.abs(z-s[1]) < 110 && sdSeg(x,z,s) < s[4] + 26) return true; return false; }
-const hash = (a,b,c) => { let h = (a*73856093) ^ (b*19349663) ^ (c*83492791); h = Math.imul(h ^ (h>>>16), 0x45d9f3b); h = Math.imul(h ^ (h>>>16), 0x45d9f3b); return ((h ^ (h>>>16)) >>> 0) / 4294967296; };
-// the plot under a point (paving, park or sand), or -1 for streets and invented city
-function plotAt(x,z){ for (const [i,s] of SITES.entries()) if (Math.abs(x-s.x) < s.hx && Math.abs(z-s.z) < s.hz) return i; return -1; }
-// a 60 m block that any plot reaches into gets no invented buildings (the rest of it stays street and paving)
-function blockOwner(bx,bz){ const x0 = bx*BLOCK, z0 = bz*BLOCK, M = 11;   // a plot that only reaches into a block's street margin leaves the block to the city
-  for (const [i,s] of SITES.entries()) if (x0+M < s.x+s.hx && x0+BLOCK-M > s.x-s.hx && z0+M < s.z+s.hz && z0+BLOCK-M > s.z-s.hz) return i; return -1; }
 let ownTex, landTex, cityUniforms;
 async function buildGrid(manifest){
   SITES.forEach(s => { const m = manifest[s.slug], P = PLACE[s.slug], turn = P && Math.abs(Math.sin(P[2])) > .7;
     if (s.hx === undefined) s.hx = m ? (turn ? m.d : m.w)/2 + 4 : 40; if (s.hz === undefined) s.hz = m ? (turn ? m.w : m.d)/2 + 4 : 40; });
-  const img = await createImageBitmap(await (await fetch('citydata/ground.png?v=' + Date.now())).blob());   // (img.decode() stalls in a background tab)
+  const img = await createImageBitmap(await (await fetch('citydata/ground.png?v=' + BUILD)).blob());   // (img.decode() stalls in a background tab)
   const cv = document.createElement('canvas'); cv.width = NX; cv.height = NZ; const cx = cv.getContext('2d', {willReadFrequently:true}); cx.drawImage(img, 0, 0);
   const px = cx.getImageData(0, 0, NX, NZ).data;                            // R ground type, G land
   const own = new Uint8Array(NX*NZ*4), land = new Uint8Array(NX*NZ*4);
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ const x = X0 + (i+.5)*TEX - LAKE.x, z = Z0 + (j+.5)*TEX - LAKE.z, th = Math.atan2(z, x);
-    const rr = 1 + .08*Math.sin(3*th) + .05*Math.sin(5*th + 1); if ((x*x)/(LAKE.rx*LAKE.rx) + (z*z)/(LAKE.rz*LAKE.rz) < rr*rr) px[(j*NX+i)*4+1] = 0; }
   for (let k = 0; k < NX*NZ*4; k += 4){ land[k] = px[k+1]; land[k+3] = 255; own[k+2] = px[k+2]; own[k+3] = px[k]; }   // blue: project grounds (the city slabs step aside there)   // own: no plot claims (projects are drawn whole); alpha: ground type
   ownTex = new THREE.DataTexture(own, NX, NZ); ownTex.needsUpdate = true;
   { let a = new Float32Array(NX*NZ), b = new Float32Array(NX*NZ); for (let i = 0; i < NX*NZ; i++) a[i] = own[i*4+3] === 2 ? 1 : 0;
-    for (let pass = 0; pass < 2; pass++){                               // separable box blur, radius 2 px (about 1.7 m), twice
+    for (let pass = 0; pass < 3; pass++){                               // separable box blur, radius 2 px (about 1.7 m), three times: lawn edges follow a curve
       for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ let s = 0; for (let k = -2; k <= 2; k++) s += a[j*NX + Math.min(NX-1, Math.max(0, i+k))]; b[j*NX+i] = s/5; }
       for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ let s = 0; for (let k = -2; k <= 2; k++) s += b[Math.min(NZ-1, Math.max(0, j+k))*NX + i]; a[j*NX+i] = s/5; } }
-    for (let i = 0; i < NX*NZ; i++) land[i*4+1] = Math.round(a[i]*255); }   // lawn mask in the land texture's green channel: sampled smooth (bilinear), so lawn edges are not stair-stepped
+    for (let i = 0; i < NX*NZ; i++) land[i*4+1] = Math.round(a[i]*255);
+    for (let i = 0; i < NX*NZ; i++) a[i] = own[i*4+2] > 128 ? 1 : 0;      // project sites: the same smooth mask, so the city ground's cut round a project follows a curve, not grid steps
+    for (let pass = 0; pass < 3; pass++){
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ let s = 0; for (let k = -2; k <= 2; k++) s += a[j*NX + Math.min(NX-1, Math.max(0, i+k))]; b[j*NX+i] = s/5; }
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ let s = 0; for (let k = -2; k <= 2; k++) s += b[Math.min(NZ-1, Math.max(0, j+k))*NX + i]; a[j*NX+i] = s/5; } }
+    for (let i = 0; i < NX*NZ; i++) land[i*4+2] = Math.round(a[i]*255); }   // lawn mask in the land texture's green channel: sampled smooth (bilinear), so lawn edges are not stair-stepped
   landTex = new THREE.DataTexture(land, NX, NZ); landTex.magFilter = landTex.minFilter = THREE.LinearFilter; landTex.needsUpdate = true;
   landTex.needsUpdate = true; window.__world.grid = {own, land, X0, Z0, NX, NZ, TEX};
   cityUniforms = {uOwn:{value:ownTex}, uLand:{value:landTex}, uGrid:{value:new THREE.Vector4(X0,Z0,NX*TEX,NZ*TEX)}};
 }
 // own >= 0: a site piece (drawn only on its own blocks); -1: the shared ground (streets in invented blocks); -2: not clipped (Venice).
 // ctx: context meshes, painted in a varied palette (walls by plot, terracotta or grey roofs) while PAINT is on; y: the piece's ground height
-const PAINT = {value:1}, NIGHTU = {value:0};   // NIGHTU: 0 day .. 1 night (lit windows)
-// ---------- generated surface textures (tileable, metre-scaled, sampled by world position) ----------
-const TEXS = (() => {   // game/textures/: clay roof tiles + lawn (see CREDITS.txt); the rest are city textures copied here. CC0 photo textures from ambientCG (packed by _source-models/tools/world/pack_textures.py); grey: R plaster, G concrete, B asphalt
-  const L = new THREE.TextureLoader(), out = {};
-  [['tGrey','grey'],['tBrk','brick'],['tBrkN','brick_n'],['tPav','paving'],['tPavN','paving_n'],['tRoof','../game/textures/roof_clay'],['tRoofN','../game/textures/roof_clay_n'],['tGrass','../game/textures/grass_lawn'],['tGrassN','../game/textures/grass_lawn_n'],['tWood','wood'],['tStone','stone'],['tStoneN','stone_n']].forEach(([k,f]) => {
-    const t = L.load((f.startsWith('../') ? f.slice(8) : 'textures/' + f) + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; out[k] = t; });
+const PAINT = {value:1}, NIGHTU = {value:0}, ITALY = {value:new THREE.Vector4(180, 960, 175, 0)};   // ITALY: the Venice quarter (x, z, radius): Italian palette and shutters   // NIGHTU: 0 day .. 1 night (lit windows)
+// ---------- photo-scanned surfaces: CC0 sets from ambientCG (textures/CREDITS.txt), packed by tools/pack_pbr.py ----------
+// Two texture arrays, colour (ambient occlusion baked in) and normal + roughness, one 1 m-scaled layer per surface; phones load the
+// half-size set (1.2 MB instead of 5 MB). Two samplers instead of twelve keep every city shader well under WebGL's 16 texture units.
+const SMALL = matchMedia('(pointer:coarse)').matches || innerWidth <= 900;
+const PBR = (() => {
+  const S = SMALL ? 512 : 1024, N = 12, dir = 'textures/pbr/' + (SMALL ? 'm/' : '');
+  const mk = () => { const t = new THREE.DataArrayTexture(null, S, S, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = SMALL ? 4 : 8; return t; };
+  const out = {alb:mk(), nr:mk()};
+  // decoded off the main thread, then uploaded whole: the strip is N square layers stacked top to bottom
+  Object.entries(out).forEach(([k, t]) => fetch(dir + k + '.jpg').then(r => r.blob()).then(b => createImageBitmap(b, {colorSpaceConversion:'none', premultiplyAlpha:'none'}))
+    .then(im => { t.image = {data:im, width:S, height:S, depth:N}; t.needsUpdate = true; }).catch(e => console.warn('textures', k, e)));
   return out;
 })();
-const TRI_GLSL = `vec4 triS(sampler2D t, vec3 p, vec3 n, float s){ vec2 uv = abs(n.y) > .7 ? p.xz : (abs(n.x) > abs(n.z) ? vec2(p.z, p.y) : vec2(p.x, p.y)); return texture2D(t, uv / s); }
-vec3 triN(sampler2D t, vec3 p, vec3 n, float s, float k){ vec3 m = triS(t, p, n, s).xyz * 2. - 1., T, B;
+const PBR_UNI = {tAlb:{value:PBR.alb}, tNR:{value:PBR.nr}};
+// the night light map: nightlife.js paints every street lamp's pool and the spill of the neon signs into it; the ground, the roads and the
+// lowest few metres of every wall add it at night (one texture: no per-light cost)
+const NIGHTMAP = {value:new THREE.DataTexture(new Uint8Array(4), 1, 1)}, NIGHTG = {value:new THREE.Vector4(0, 0, 1, 1)}; NIGHTMAP.value.needsUpdate = true;
+const NIGHT_UNI = {uNightMap:NIGHTMAP, uNightG:NIGHTG};
+const NIGHT_GLSL = `uniform sampler2D uNightMap; uniform vec4 uNightG;
+vec3 nightLight(vec3 p){ vec2 q = (p.xz - uNightG.xy) / uNightG.zw; if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) return vec3(0.);
+  vec3 l = texture2D(uNightMap, q).rgb; return l * l * (1. - smoothstep(1.8, 5.5, p.y)); }   // ground level is 1.1-1.3 m
+`;
+// layers: 0 brick, 1 buff brick, 2 deck planks, 3 timber, 4 concrete, 5 plaster, 6 brushed metal, 7 stone pavers, 8 lawn, 9 clay roof tiles, 10 asphalt, 11 ashlar.
+// PM_*: each layer's mean colour after squaring (the shaders square colour, ~gamma 2), so base * c*c / PM keeps a model's own colour on average.
+const PBR_GLSL = `precision highp sampler2DArray; uniform sampler2DArray tAlb, tNR;
+${SMALL ? '' : '#define PBR_NOTILE'}
+#define PM_BRICK vec3(.308,.199,.146)
+#define PM_PLANK vec3(.096,.057,.032)
+#define PM_WOOD vec3(.476,.203,.062)
+#define PM_CONC .523
+#define PM_PLAS vec3(.710,.685,.664)
+#define PM_METAL vec3(.329,.340,.355)
+#define PM_PAV vec3(.360,.338,.284)
+#define PM_ASPH .229
+#define PM_STONE .277
+vec4 pbrNR = vec4(.5, .5, 1., .8);   // normal + roughness of the last pbr() sample
+float pbrH(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); vec2 k = vec2(127.1, 311.7);
+  return mix(mix(fract(sin(dot(i,k))*43758.5), fract(sin(dot(i+vec2(1.,0.),k))*43758.5), f.x), mix(fract(sin(dot(i+vec2(0.,1.),k))*43758.5), fract(sin(dot(i+vec2(1.),k))*43758.5), f.x), f.y); }
+vec2 pbrUV(vec3 p, vec3 n){ return abs(n.y) > .7 ? p.xz : (abs(n.x) > abs(n.z) ? vec2(p.z, p.y) : vec2(p.x, p.y)); }   // one projection, by the dominant axis
+// colour of layer L at uv (in tile repeats). Organic surfaces (o = 1) hide their repeat: two offset samples blended by slow noise (after I. Quilez)
+vec3 pbr(vec2 uv, float L, float o){
+  #ifdef PBR_NOTILE
+  if (o > .5) { float k = pbrH(uv * .43 + L * 3.1) * 6., f = fract(k), i = floor(k); vec2 oa = sin(vec2(3., 7.) * i), ob = sin(vec2(3., 7.) * (i + 1.)), dx = dFdx(uv), dy = dFdy(uv);
+    vec3 a = textureGrad(tAlb, vec3(uv + oa, L), dx, dy).rgb, b = textureGrad(tAlb, vec3(uv + ob, L), dx, dy).rgb; float w = smoothstep(.2, .8, f - .1 * dot(a - b, vec3(1.)));
+    pbrNR = mix(textureGrad(tNR, vec3(uv + oa, L), dx, dy), textureGrad(tNR, vec3(uv + ob, L), dx, dy), w); return mix(a, b, w); }
+  #endif
+  pbrNR = texture(tNR, vec3(uv, L)); return texture(tAlb, vec3(uv, L)).rgb; }
+float pbrWear(vec2 p){ float m = .86 + .2 * pbrH(p * .021) + .08 * pbrH(p * .13);   // slow tonal drift (no two slabs alike), stains and gum spots in patches
+  float st = smoothstep(.66, .86, pbrH(p * .37 + 9.)) * smoothstep(.5, .7, pbrH(p * .05 + 3.)); return m * (1. - .22 * st); }
+float pbrWearA(vec2 p){ float m = .94 + .08 * pbrH(p * .021) + .05 * pbrH(p * .13);   // asphalt: a gentler drift, small oil spots (big soft stains read as dirty clouds)
+  float st = smoothstep(.74, .9, pbrH(p * .6 + 9.)) * smoothstep(.55, .75, pbrH(p * .05 + 3.)); return m * (1. - .12 * st); }
+vec3 pbrN(vec3 n, float k){ vec3 T, B; vec2 m = pbrNR.xy * 2. - 1.;   // world-space tilt of the surface normal from the last sample's normal map
   if (abs(n.y) > .7) { T = vec3(1.,0.,0.); B = vec3(0.,0.,1.); } else if (abs(n.x) > abs(n.z)) { T = vec3(0.,0.,1.); B = vec3(0.,1.,0.); } else { T = vec3(1.,0.,0.); B = vec3(0.,1.,0.); }
-  return (T * m.x + B * m.y) * k; }\n`;
-const TEX_UNI = Object.fromEntries(Object.entries(TEXS).map(([k,v]) => [k, {value:v}]));
-const TEX_DECL = 'uniform sampler2D ' + Object.keys(TEXS).join(', ') + ';\n';
-function texKind(n=''){ if (/NZS field|terrain_bank|lawn|grass|turf|planting/i.test(n)) return 4;   // project lawns use the same lawn as the city
-  return /brick|masonry/i.test(n) ? 1 : /wood|timber|oak|cedar|pine|plank|bamboo|clt|lumber/i.test(n) ? 2 : /concrete|cement|precast|stone/i.test(n) ? 3 : 0; }
+  return (T * m.x + B * m.y) * k; }
+`;
+// what a project surface is, for real-world textures: 0 none (glass, water, already textured), 1 brick, 2 timber, 3 concrete,
+// 4 lawn, 5 plaster/stucco, 6 metal, 7 natural stone, 8 paving/floor, 9 planting
+function texKind(n='', mat){
+  if (/NZS field|terrain_bank|spring_bank|lawn|grass|turf|landscape/i.test(n) && !(mat && mat.userData.noTex)) return 4;   // every project lawn is the city's lawn: sites blend into the city
+  if (mat && (mat.map || mat.userData.noTex || mat.transparent && mat.opacity < .9)) return 0;
+  if (/glass|glaz|water|air|line|stripe|sign|text|light/i.test(n)) return 0;
+  if (/planting|green roof|vertical garden|garden|foliage|canopy|understory|moss/i.test(n)) return 9;
+  if (/brick|masonry|brivk/i.test(n)) return 1;
+  if (/wood|timber|oak|cedar|pine|plank|bamboo|lumber|deck|teak|mahogany|maple|plywood|louver|sash|door - panel/i.test(n)) return 2;
+  if (/stone|granite|marble|coral|travertine|terreon|boulder|porcelain/i.test(n)) return 7;
+  if (/paving|paver|path|cobble|floor|sand/i.test(n)) return 8;
+  if (/roof(?!glass| ?glaz| ?garden| ?deck| ?terrace|top)/i.test(n) && !/default roof|concrete|green/i.test(n)) return 10;   // pitched and curved roofs: standing-seam metal
+  if (/concrete|cement|precast|\bcon\b|con ramp|ramp|slab|pile|white concrete|default roof|roof/i.test(n)) return 3;
+  if (/metal|alum|steel|chrome|iron|mullion|rail|hull|frame|zinc|copper|panel|pole|hardware|chainlink|solar/i.test(n)) return 6;
+  if (/plaster|stucco|render|gypsum|cream|white|wall|paint|default/i.test(n)) return 5;
+  if (mat && mat.color){ const c = mat.color, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), sat = mx > 0 ? (mx - mn)/mx : 0;   // unnamed: judge by colour
+    if (mx < .12) return 6; if (sat > .35 && c.r > c.b && c.r > c.g*1.05 && mx < .7) return 2; if (sat < .2 && mx > .45) return 5; if (sat < .2) return 3; }
+  return 0; }
 function cityMaterial(mat, own, ctx=0, y=0, layer=0){   // layer (own -1 only): 0 pavement slab with road holes, 1 road asphalt, 2 fill under everything
   if (own > -1.5 && typeof cityDepth === 'function') mat.userData.cityDepth = cityDepth(own);
   if (/glass|glazing/i.test(mat.name)) { mat.roughness = .06; mat.metalness = .2; mat.envMapIntensity = 1; } else if (mat.envMapIntensity === 1) mat.envMapIntensity = .45;   // glass picks up the sky
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, cityUniforms, {cityOwn:{value:own}, cityCtx:{value:ctx}, cityY:{value:y}, cityPaint:PAINT, cityNight:NIGHTU, cityTex:{value:texKind(mat.name) === 4 ? 4 : 0}, cityLayer:{value:layer}, uRoad:ROADU, uRoadG:ROADG, cityAsph:ASPH}, TEX_UNI);
-    sh.vertexShader = 'varying vec3 vCityP;\nvarying vec3 vCityN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 cwp = vec4(transformed, 1.0);\n vec3 cwn = objectNormal;\n #ifdef USE_INSTANCING\n cwp = instanceMatrix * cwp; cwn = mat3(instanceMatrix) * cwn;\n #endif\n vCityP = (modelMatrix * cwp).xyz; vCityN = normalize(mat3(modelMatrix) * cwn);');
-    sh.fragmentShader = `varying vec3 vCityP; varying vec3 vCityN; uniform sampler2D uOwn, uLand; uniform vec4 uGrid; uniform float cityOwn, cityCtx, cityY, cityPaint, cityNight, cityTex, cityLayer; uniform sampler2D uRoad; uniform vec4 uRoadG; uniform vec3 cityAsph;
-      ${TEX_DECL}${TRI_GLSL}
+    Object.assign(sh.uniforms, cityUniforms, {cityOwn:{value:own}, cityCtx:{value:ctx}, cityY:{value:y}, cityPaint:PAINT, cityNight:NIGHTU, cityTex:{value:own > -1.5 ? (texKind(mat.name, mat) === 4 ? 4 : 0) : texKind(mat.name, mat)}, cityLayer:{value:layer}, uRoad:ROADU, uRoadG:ROADG, cityAsph:ASPH, cityIt:ITALY}, PBR_UNI, NIGHT_UNI);
+    sh.vertexShader = 'varying vec3 vCityP;\nvarying vec3 vCityN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 cwp = vec4(transformed, 1.0);\n vec3 cwn = normal;\n #ifdef USE_INSTANCING\n cwp = instanceMatrix * cwp; cwn = mat3(instanceMatrix) * cwn;\n #endif\n vCityP = (modelMatrix * cwp).xyz; vCityN = normalize(mat3(modelMatrix) * cwn);');
+    sh.fragmentShader = `varying vec3 vCityP; varying vec3 vCityN; uniform sampler2D uOwn, uLand; uniform vec4 uGrid; uniform float cityOwn, cityCtx, cityY, cityPaint, cityNight, cityTex, cityLayer; uniform vec4 cityIt; uniform sampler2D uRoad; uniform vec4 uRoadG; uniform vec3 cityAsph;
+      ${PBR_GLSL}${NIGHT_GLSL}
+      vec3 cityNrm(){
+      #ifdef FLAT_SHADED
+        return normalize(cross(dFdx(vCityP), dFdy(vCityP)));   // phone models carry no normals: the face's own direction
+      #else
+        return normalize(vCityN);
+      #endif
+      }
       float cn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); vec2 k = vec2(127.1, 311.7);
         return mix(mix(fract(sin(dot(i,k))*43758.5), fract(sin(dot(i+vec2(1.,0.),k))*43758.5), f.x), mix(fract(sin(dot(i+vec2(0.,1.),k))*43758.5), fract(sin(dot(i+vec2(1.),k))*43758.5), f.x), f.y); }
       vec2 roofUV(vec3 p, vec3 n){ vec2 d = length(n.xz) > .05 ? normalize(n.xz) : vec2(0., 1.); return vec2(dot(p.xz, vec2(-d.y, d.x)), dot(p.xz, d) + p.y) / 3.6; }   // rows run along the eave, down the slope; ~20 cm barrel tiles
-      vec3 lawn(vec2 q){ float a = .65, c = cos(a), s = sin(a); vec3 g1 = texture2D(tGrass, q / 3.1).rgb, g2 = texture2D(tGrass, mat2(c, -s, s, c) * q / 7.3).rgb;
+      vec3 lawn(vec2 q){ float a = .65, c = cos(a), s = sin(a); vec3 g2 = pbr(mat2(c, -s, s, c) * q / 7.3, 8., 1.), g1 = pbr(q / 3.1, 8., 1.);   // g1 last: its normal map stays in pbrNR
         vec3 g = mix(g1, g2, cn2(q * .045)); float gl = dot(g, vec3(.333)); g = clamp(g * (.261 + (gl - .261) * 2.4) / max(gl, .03), 0., 1.) * 1.12 * mix(.82, 1.12, cn2(q * .013 + 7.));   // brightness stretched 2.4x, hue kept
         return mix(g, g * vec3(1.18, 1.05, .72), smoothstep(.62, .86, cn2(q * .021 + 3.)) * .45); }
-      float gemPanes(vec3 p, float y0, vec3 n){ float h = p.y - y0; if (abs(n.y) > .5 || h < 3.) return 0.;   // every window pane, lit or not
-        vec2 t = normalize(vec2(-n.z, n.x)); vec2 f = fract(vec2(dot(p.xz, t) / 3.4, h / 3.3)); return (f.x > .22 && f.x < .78 && f.y > .3 && f.y < .78) ? 1. : 0.; }
-      vec3 gemWindows(vec3 p, float y0){ vec3 n = normalize(cross(dFdx(p), dFdy(p))); float h = p.y - y0; if (abs(n.y) > .5 || h < 1.5) return vec3(0.);
-        vec2 t = normalize(vec2(-n.z, n.x)); vec2 c = vec2(dot(p.xz, t) / 3.4, h / 3.3), f = fract(c), id = floor(c) + floor(p.xz / 16.) * 7.;
-        float r = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453); if (r < .52 || f.x < .22 || f.x > .78 || f.y < .3 || f.y > .78) return vec3(0.);
-        return r > .94 ? vec3(1., .24, .5) : r > .88 ? vec3(.3, .9, .95) : vec3(1., .8, .48) * (.45 + r * .55); }\n` + sh.fragmentShader
+      float wBox(float a, float b, float x, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
+      // lit windows at night, on exactly the daytime window grid (3.4 m bays, 3.3 m floors, same pane), using the wall's own normal:
+      // a normal from screen derivatives jitters at 700 m world coordinates and scattered the glow into sparkles. Filtered, and
+      // averaged out once a window is smaller than a pixel.
+      vec3 gemWindows(vec3 p, float y0, vec3 n){ float h = p.y - y0; if (abs(n.y) > .5 || h < 3.) return vec3(0.);
+        vec2 t = normalize(vec2(-n.z, n.x)); vec2 c = vec2(dot(p.xz, t) / 3.4, h / 3.3), f = fract(c), id = floor(c) + floor(dot(p.xz, normalize(n.xz)) / 4.) * 7., fw = max(fwidth(c), vec2(1e-4)) * 1.2;   // by window and by wall: never half a window lit
+        float r = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453); if (r < .52) return vec3(0.);
+        float win = mix(wBox(.22, .78, f.x, fw.x) * wBox(.3, .78, f.y, fw.y), .27, smoothstep(.12, .4, max(fw.x, fw.y)));
+        return win * (r > .94 ? vec3(1., .24, .5) : r > .88 ? vec3(.3, .9, .95) : vec3(1., .8, .48) * (.45 + r * .55)); }\n` + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         vec2 cuv = (vCityP.xz - uGrid.xy) / uGrid.zw; float cL = (cuv.x < 0. || cuv.y < 0. || cuv.x > 1. || cuv.y > 1.) ? 0. : texture2D(uLand, cuv).r;
         vec4 cC = texture2D(uOwn, cuv); float cO = floor(cC.r * 255. + .5) - 1.;
         if (cityOwn > -1.5) {
           if (cL < .5) discard;
           if (cityOwn > -.5 && abs(cO - cityOwn) > .5) discard;
-          if (cityOwn < -.5 && cC.b > .5 && cityLayer < 1.5) discard;
+          if (cityOwn < -.5 && texture2D(uLand, cuv).b > .5 && cityLayer < 1.5) discard;
           if (abs(cityOwn + 1.) < .1 && cityLayer < .5 && texture2D(uRoad, (vCityP.xz - uRoadG.xy) / uRoadG.zw).r > .5) discard; }   // the pavement slab is cut where the vector roads run`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 cPert = vec3(0.);   // world-space normal tilt from a photo normal map, applied after the colour
-        if (cityTex > .5 && cityCtx < .5) {   // surface pattern from the Revit material name: 1 brick, 2 timber, 3 concrete
-          vec3 tn = normalize(cross(dFdx(vCityP), dFdy(vCityP)));
-          if (cityTex > 3.5) { vec3 l = lawn(vCityP.xz); diffuseColor.rgb = l * l * mix(1., .38, cityNight); }                              // one lawn everywhere
-          else if (cityTex < 1.5) { vec3 b = triS(tBrk, vCityP, tn, 1.5).rgb; diffuseColor.rgb = b * b; cPert = triN(tBrkN, vCityP, tn, 1.5, .9); }
-          else if (cityTex < 2.5) { vec3 w = triS(tWood, vCityP, tn, 2.).rgb * 1.35; diffuseColor.rgb = w * w * (diffuseColor.rgb / max(.05, dot(diffuseColor.rgb, vec3(.33)))) * .45 + w * w * .55; }
-          else diffuseColor.rgb *= triS(tGrey, vCityP, tn, 2.).g * 2.; }
+        vec3 cPert = vec3(0.); float cRough = -1.;   // world-space normal tilt and roughness from the photo maps, applied after the colour
+        if (cityTex > .5 && cityCtx < .5) {   // real-world surface by material kind (texKind): colour from the model; pattern, relief and sheen from the photo scans, at true scale
+          vec3 tn = cityNrm(); vec3 base = diffuseColor.rgb; bool flr = abs(tn.y) > .7; vec2 uv = pbrUV(vCityP, tn);
+          float pw = length(fwidth(vCityP)), near = 1. - smoothstep(.04, .25, pw);   // relief fades out with distance (no shimmer)
+          vec3 T0 = (!flr && abs(tn.x) > abs(tn.z)) ? vec3(0., 0., 1.) : vec3(1., 0., 0.);   // the texture's u direction
+          if (cityTex > 9.5) { vec3 c = pbr(uv / 1.2, 6., 1.); vec3 hn = normalize(vec3(tn.x, 0., tn.z) + vec3(1e-4, 0., 0.)); float run = flr ? vCityP.x : dot(vCityP.xz, vec2(-hn.z, hn.x));   // standing-seam metal roof: 450 mm pans, raised seams down the slope
+            float su = run / .45, sfw = fwidth(su) + 1e-4, seam = 1. - smoothstep(.0, sfw * 1.5 + .02, abs(fract(su) - .5) - .46), sh = .5 + .5 * sin(fract(su) * 6.2831853);
+            diffuseColor.rgb = base * min(c * c / PM_METAL, vec3(1.8)) * (.9 + .1 * cn2(vCityP.xz * .05)) * (1. + .38 * seam) * (.88 + .2 * sh * near); cPert = (pbrN(tn, .35) + vec3(-hn.z, 0., hn.x) * (seam - .3) * .7) * near; cRough = pbrNR.b * .7; }
+          else if (cityTex > 8.5) { float g1 = cn2(vCityP.xz * .9 + vCityP.y), g2 = cn2(vCityP.xz * 4.1 + vCityP.y * 3.); vec3 lf = pbr(uv / 1.3, 8., 1.);   // planting: leaf clumps over a leafy grain
+            diffuseColor.rgb = base * (.78 + .32 * g1 + .14 * g2 * near) * mix(1., dot(lf, vec3(.333)) / .27, .5 * near); cPert = pbrN(tn, .5) * near; cRough = .9; }
+          else if (cityTex > 7.5) { vec3 c = pbr(uv / 1.6, 7., 0.); diffuseColor.rgb = base * min(c * c / PM_PAV, vec3(2.2)); cPert = pbrN(tn, .8) * near; cRough = pbrNR.b; }   // stone pavers, 40 x 30 cm
+          else if (cityTex > 6.5) { vec3 c = pbr(uv / 3., 11., 0.); diffuseColor.rgb = base * min(c * c / PM_STONE, vec3(2.2)) * (.94 + .12 * cn2(uv * .4)); cPert = pbrN(tn, 1.) * near; cRough = pbrNR.b; }   // natural stone: 33 cm ashlar courses
+          else if (cityTex > 5.5) { vec3 c = pbr(uv / 1.2, 6., 1.); float su = uv.x / .6, seam = flr ? 0. : 1. - smoothstep(.0, .02 + fwidth(su), abs(fract(su) - .5) - .47);   // brushed metal, 600 mm standing seams
+            diffuseColor.rgb = base * min(c * c / PM_METAL, vec3(2.)) * (1. - .18 * seam * near); cPert = (pbrN(tn, .4) + T0 * (seam - .5) * .3) * near; cRough = pbrNR.b * .8; }
+          else if (cityTex > 4.5) { vec3 c = pbr(uv / 2.5, 5., 1.); float hb = vCityP.y - cityY, grime = flr ? 0. : (1. - smoothstep(.0, 1.4, hb)) * .16 + (1. - smoothstep(.0, .25, hb)) * .1;   // plaster and stucco: photo grain at full strength, broad trowel/weather mottling, splash-back grime at the foot
+            diffuseColor.rgb = base * min(c * c / PM_PLAS, vec3(1.6)) * (.9 + .14 * cn2(vCityP.xz * .11 + vCityP.y * .23)) * (1. - grime); cPert = pbrN(tn, .95) * near; cRough = pbrNR.b; }
+          else if (cityTex > 3.5) { vec3 l = lawn(vCityP.xz); diffuseColor.rgb = l * l * mix(1., .38, cityNight); cPert = pbrN(vec3(0., 1., 0.), .5) * near; cRough = .95; }   // one lawn everywhere
+          else if (cityTex > 2.5) { vec2 fq = uv / vec2(2.4, 1.2), ff = abs(fract(fq) - .5); float fj = flr ? 0. : max(1. - smoothstep(.0, .015 + fwidth(fq.x), .5 - ff.x), 1. - smoothstep(.0, .02 + fwidth(fq.y), .5 - ff.y));   // board-formed concrete: 2.4 x 1.2 m form panels, tie holes
+            vec2 tq = fract(uv / .6) - .5; float tie = flr ? 0. : 1. - smoothstep(.02, .035, length(tq)); vec3 c = pbr(uv / 2.5, 4., 1.);
+            diffuseColor.rgb = base * mix(1., dot(c * c, vec3(.333)) / PM_CONC, .8) * (1. - .12 * fj * near) * (1. - .25 * tie * near); cPert = pbrN(tn, .7) * near; cRough = pbrNR.b; }
+          else if (cityTex > 1.5) { vec3 c = flr ? pbr(uv / 2.25, 2., 0.) : pbr(uv / 2.4, 3., 0.); diffuseColor.rgb = base * min(c * c / (flr ? PM_PLANK : PM_WOOD), vec3(2.4));   // timber: deck planks underfoot, vertical cladding on walls, the model's own tone
+            cPert = pbrN(tn, .6) * near; cRough = pbrNR.b; }
+          else { vec3 c = pbr(uv / vec2(2.7, 1.9), 0., 0.); diffuseColor.rgb = c * c * 1.12; cPert = pbrN(tn, .9) * near; cRough = .7 + .3 * pbrNR.b; } }   // brick: 68 mm courses
         if (cityCtx > .5 && cityPaint > .5) {
-          vec3 cn = normalize(vCityN); float ch = vCityP.y - cityY;
+          vec3 cn = cityNrm(); float ch = vCityP.y - cityY;
           float cr = fract(sin(dot(floor(vCityP.xz / 16.), vec2(12.9898, 78.233))) * 43758.5453);
           vec3 cw = cr < .17 ? vec3(.97,.78,.80) : cr < .33 ? vec3(.66,.89,.85) : cr < .5 ? vec3(.98,.89,.74) : cr < .63 ? vec3(.81,.74,.94) : cr < .8 ? vec3(.97,.96,.93) : vec3(.68,.86,.95);   // Miami art-deco pastels
+          float itq = 1. - step(cityIt.z, distance(floor(vCityP.xz / 16.) * 16. + 8., cityIt.xy));   // the Venice quarter: ochre, sienna, cream, rosa, Venetian red, straw
+          if (itq > .5) cw = cr < .2 ? vec3(.89,.69,.42) : cr < .38 ? vec3(.80,.50,.36) : cr < .55 ? vec3(.93,.84,.66) : cr < .7 ? vec3(.86,.62,.52) : cr < .85 ? vec3(.74,.40,.31) : vec3(.95,.80,.56);
           vec3 cf = cr < .55 ? vec3(.72,.45,.34) : vec3(.62,.63,.64);
           if (ch > 1.2 || cityCtx > 1.5) { vec3 cc;
-            if (abs(cn.y) > .75 && ch < 4. && cityCtx < 1.5) { cc = triS(tPav, vCityP, cn, 2.).rgb; cPert = triN(tPavN, vCityP, cn, 2., .8); }               // raised plazas and terraces are paved
-            else if (abs(cn.y) > .75) { if (abs(cn.y) < .985) { vec2 ru = roofUV(vCityP, cn); vec3 rt = texture2D(tRoof, ru).rgb; float rl = dot(rt, vec3(.333)); cc = clamp(rt * (.394 + (rl - .394) * 2.) / max(rl, .05), 0., 1.) * 1.08;   // the photo is low-contrast: brightness x2, hue kept; the normal map carries the barrel rows   // clay barrel tiles (pitched roofs always tiled)
-              vec3 rn = texture2D(tRoofN, ru).xyz * 2. - 1.; vec2 rd = length(cn.xz) > .05 ? normalize(cn.xz) : vec2(0., 1.); cPert = (vec3(-rd.y, 0., rd.x) * rn.x + vec3(rd.x, 0., rd.y) * rn.y) * 2.2; } else cc = cf * triS(tGrey, vCityP, cn, 2.).g * 2.; }   // terracotta tiles or concrete roofs
-            else cc = cw * (.3 + 1.4 * triS(tGrey, vCityP, cn, 2.5).r);                                                                // plaster render
-            if (abs(cn.y) <= .75 && ch > 3.) { vec2 pt = normalize(vec2(-cn.z, cn.x)); vec2 pq = vec2(dot(vCityP.xz, pt) / 3.4, ch / 3.3), pf = fract(pq), fw = max(fwidth(pq), vec2(1e-4)) * 1.2;   // windows, filtered: no shimmer up close, no moire far away
+            vec3 pl = vec3(.83); float near = 1. - smoothstep(.04, .25, length(fwidth(vCityP)));
+            if (abs(cn.y) > .75 && ch < 4. && cityCtx < 1.5) { cc = pbr(vCityP.xz / 1.6, 7., 0.); cPert = pbrN(cn, .8) * near; cRough = pbrNR.b; }               // raised plazas and terraces are paved
+            else if (abs(cn.y) > .75) { if (abs(cn.y) < .985) { vec2 ru = roofUV(vCityP, cn); vec3 rt = pbr(ru, 9., 0.); float rl = dot(rt, vec3(.333)); cc = clamp(rt * (.394 + (rl - .394) * 2.) / max(rl, .05), 0., 1.) * 1.08;   // the photo is low-contrast: brightness x2, hue kept; the normal map carries the barrel rows   // clay barrel tiles (pitched roofs always tiled)
+              vec3 rn = pbrNR.xyz * 2. - 1.; cRough = pbrNR.b; vec2 rd = length(cn.xz) > .05 ? normalize(cn.xz) : vec2(0., 1.); cPert = (vec3(-rd.y, 0., rd.x) * rn.x + vec3(rd.x, 0., rd.y) * rn.y) * 2.2; } else { float rs = vCityP.x / 3.05, rfw = fwidth(rs) + 1e-4, seam = 1. - smoothstep(.0, rfw * 1.5 + .006, abs(fract(rs) - .5) - .49);   // flat roof: light single-ply membrane, 10 ft rolls, lapped seams
+                vec3 rc = pbr(vCityP.xz / 6., 4., 1.); cPert = pbrN(cn, .3) * near; cRough = .55 + .3 * pbrNR.b; cc = vec3(.70,.70,.68) * (.86 + .14 * dot(rc, vec3(.333)) / .72) * (1. - .25 * seam * (1. - smoothstep(.15, .5, rfw))) * (.94 + .06 * cn2(vCityP.xz * .3)); } }   // terracotta tiles or concrete roofs
+            else { pl = pbr(pbrUV(vCityP, cn) / 2.5, 5., 1.); cc = cw * mix(1., dot(pl, vec3(.333)) / .83, .7); cPert = pbrN(cn, .5) * near; cRough = pbrNR.b; }   // plaster render, photo-scanned: grain, weathering, sheen
+            if (abs(cn.y) <= .75 && ch > 3. && cityCtx < 2.5) { vec2 pt = normalize(vec2(-cn.z, cn.x));   // (ctx 3 = parapet: no windows)
+              vec2 pq = vec2(dot(vCityP.xz, pt) / 3.4, ch / 3.3), pf = fract(pq), fw = max(fwidth(pq), vec2(1e-4)) * 1.2;   // windows, filtered: no shimmer up close, no moire far away
               #define BOX(a, b, x, w) (smoothstep((a) - (w), (a) + (w), x) - smoothstep((b) - (w), (b) + (w), x))
               float win = BOX(.22, .78, pf.x, fw.x) * BOX(.3, .78, pf.y, fw.y), frm = clamp(BOX(.2, .8, pf.x, fw.x) * BOX(.28, .8, pf.y, fw.y) - win, 0., 1.), sill = BOX(.18, .82, pf.x, fw.x) * BOX(.24, .28, pf.y, fw.y);
               float reveal = 1. - .45 * (1. - smoothstep(.3, .4, pf.y)) - .25 * (1. - smoothstep(.22, .29, pf.x));   // the wall's thickness shades the top and side of the glass: depth
               vec3 glass = mix(vec3(.11,.13,.16), vec3(.48,.58,.68), smoothstep(.32, .78, pf.y) * (.55 + .45 * cn2(vCityP.xz * .07 + 3.))) * reveal;
               float mul = (1. - smoothstep(.012, .012 + fw.x, abs(pf.x - .5))) + (1. - smoothstep(.012, .012 + fw.y, abs(pf.y - .6)));
-              vec3 det = mix(cc, vec3(.84,.83,.8), frm); det = mix(det, vec3(.78,.76,.72), sill); det = mix(det, mix(glass, vec3(.82,.81,.78), clamp(mul, 0., 1.)), win);
+              vec3 det = mix(cc, vec3(.84,.83,.8), frm); if (itq > .5) det = mix(det, vec3(.24,.36,.27) * (.85 + .3 * fract(sin(dot(floor(pq), vec2(7.1, 3.3))) * 91.7)), (BOX(.06, .2, pf.x, fw.x) + BOX(.8, .94, pf.x, fw.x)) * BOX(.3, .78, pf.y, fw.y));   // Venice quarter: green louvred shutters folded back beside every window det = mix(det, vec3(.78,.76,.72), sill); det = mix(det, mix(glass, vec3(.82,.81,.78), clamp(mul, 0., 1.)), win);
               float far = smoothstep(.12, .4, max(fw.x, fw.y));   // windows smaller than a pixel: the facade's average colour
               cc = mix(det, mix(cc, vec3(.3,.35,.4), .2), far); }
             if (abs(cn.y) <= .75 && ch > 1.) { float fl = fract((vCityP.y - cityY) / 3.3), fwl = fwidth((vCityP.y - cityY) / 3.3); cc *= 1. - .18 * (1. - smoothstep(.06 - fwl, .06 + fwl, fl)) * (1. - smoothstep(.15, .45, fwl)); }
-            if (cityCtx > 1.5 && abs(cn.y) <= .75 && ch < .75) cc = cw * .62 * (.6 + .8 * triS(tGrey, vCityP, cn, 2.5).r);                                        // floor lines
+            if (cityCtx > 1.5 && abs(cn.y) <= .75 && ch < .75) cc = cw * .62 * (.6 + .48 * dot(pl, vec3(.333)));                                        // floor lines
             diffuseColor.rgb = cc * cc; }
           else { if (dot(diffuseColor.rgb, vec3(.33)) < .25) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.60,.56), .75);
-            else if (min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) > .7) { vec3 pv = triS(tPav, vCityP, cn, 2.).rgb * .85; diffuseColor.rgb = pv * pv; cPert = triN(tPavN, vCityP, cn, 2., .8); }   // bright context ground becomes paving slabs
+            else if (min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) > .7) { vec3 pv = pbr(vCityP.xz / 1.6, 7., 0.) * .85; diffuseColor.rgb = pv * pv; cPert = pbrN(cn, .8); cRough = pbrNR.b; }   // bright context ground becomes paving slabs
             diffuseColor.rgb *=mix(1., .38, cityNight); } }   // context ground darkens at night too   // dark untextured ground reads as paving
         if (abs(cityOwn + 1.) < .1) { vec3 col; float gt = floor(cC.a * 255. + .5);
-          vec3 up = vec3(0.,1.,0.); vec3 pav = triS(tPav, vCityP, up, 2.).rgb;
+          vec3 up = vec3(0.,1.,0.); float wet = cityNight * .7;   // streets and pavements shine wet at night
           if (cityLayer > .5) gt = cityLayer > 1.5 ? 1. : 3.; else if (gt > 2.5 && gt < 3.5) gt = 1.;                                   // roads come from the vector layer now
           if (cityLayer < .5 && gt > .5 && gt < 2.5) {                                                                                  // lawn or paving: smooth edges, not grid steps
             gt = texture2D(uLand, cuv).g > .5 ? 2. : 1.;
             if (texture2D(uRoad, (vCityP.xz - uRoadG.xy) / uRoadG.zw).g > .5) gt = 1.; }                                               // a paved strip along every road, following its curve
           if (gt > 2.5 && gt < 3.5) {                                                                                                   // asphalt, tinted to match Net Zero's own roads
-            float asp = triS(tGrey, vCityP, up, 3.).b, wear = .82 + .3 * cn2(vCityP.xz * .045) + .1 * cn2(vCityP.xz * .5);
-            col = cityAsph * (.55 + 1.1 * asp) * wear; }
-          else if (gt > 1.5 && gt < 2.5) { col = lawn(vCityP.xz); cPert = triN(tGrassN, vCityP, up, 3.1, .5);   // lawn: two scales, turned, slow noise, sun-dried patches   // grass
+            vec3 a = pbr(vCityP.xz / 4., 10., 1.); float wear = .82 + .3 * cn2(vCityP.xz * .045) + .1 * cn2(vCityP.xz * .5);
+            col = cityAsph * (.25 + 1.55 * a.r) * wear; cPert = pbrN(up, .6); cRough = mix(pbrNR.b, .18, wet); }
+          else if (gt > 1.5 && gt < 2.5) { col = lawn(vCityP.xz); cPert = pbrN(up, .5); cRough = .95;   // lawn: two scales, turned, slow noise, sun-dried patches   // grass
             }
-          else if (gt > 3.5) { vec2 q = fract(vCityP.xz / 3.2); col = pav * 1.25 * ((min(q.x, q.y) < .02) ? .78 : 1.); cPert = triN(tPavN, vCityP, up, 3., .6); }   // plaza: big pale slabs
-          else { vec2 q = fract(vCityP.xz / 1.6); col = pav * 1.1 * ((min(q.x, q.y) < .018) ? .8 : 1.); cPert = triN(tPavN, vCityP, up, 2., .8); }               // pavement
+          else if (gt > 3.5) { vec2 q = fract(vCityP.xz / 3.2); col = pbr(vCityP.xz / 2., 7., 0.) * 1.02 * pbrWear(vCityP.xz) * ((min(q.x, q.y) < .02) ? .78 : 1.); cPert = pbrN(up, .6); cRough = mix(pbrNR.b, .3, wet); }   // plaza: big pale slabs
+          else { vec2 q = fract(vCityP.xz / 1.6); col = pbr(vCityP.xz / 2., 7., 0.) * .95 * pbrWear(vCityP.xz) * ((min(q.x, q.y) < .018) ? .8 : 1.); cPert = pbrN(up, .8); cRough = mix(pbrNR.b, .3, wet); }               // pavement
           diffuseColor.rgb = col * col * mix(1., .38, cityNight); }   // streets go dark at night so the lights carry the scene`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (cRough >= 0.) roughnessFactor = clamp(cRough, .04, 1.);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (dot(cPert, cPert) > 0.) { vec3 cg = normalize(cross(dFdx(vCityP), dFdy(vCityP))); normal = normalize((viewMatrix * vec4(normalize(cg + cPert), 0.)).xyz); }')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gemWindows(vCityP, cityY) * cityNight * step(.5, cityCtx) * 1.2;');   // window glow, 25% lower than before
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gemWindows(vCityP, cityY, cityNrm()) * cityNight * step(.5, cityCtx) * step(cityCtx, 2.5) * .8 + nightLight(vCityP) * (diffuseColor.rgb + .03) * cityNight * 6.;');   // window glow, 25% lower than before
   };
   mat.userData.own = own;   // the game's collisions clip each piece the same way the shader does
-  mat.customProgramCacheKey = () => 'city19'; return mat;
+  mat.customProgramCacheKey = () => 'city23'; return mat;
 }
 
 // ---------- projects ----------
 const GUESS = 'Placed in an unlabelled box on your sketch: tell me if it belongs somewhere else.';
 const PROJECTS = [
-  {name:'Net Zero School', piece:'net-zero-school', group:'The city', url:'../Net-Zero-School/Net-Zero-School.html', img:'../portfolio-assets/net-zero-school-review-cover.png'},
-  {name:'North Beach Youth Center', piece:'north-beach-youth-center', group:'The city', url:'../interactive/north-beach-youth-center/index.html', img:'../interactive/north-beach-youth-center/preview.webp'},
+  {name:'Net Zero School', piece:'net-zero-school', group:'The city', url:'../Net-Zero-School/Net-Zero-School.html', img:'../portfolio-assets/net-zero-school-card-model.webp?v=c5'},
+  {name:'North Beach Youth Center', piece:'north-beach-youth-center', group:'The city', url:'../interactive/north-beach-youth-center/index.html', img:'../interactive/north-beach-youth-center/preview.webp?v=c5'},
   {name:'Winter Station 2027', piece:'winter-station', group:'The city', note:'On a sand pad beside the Youth Center, by the harbour.', url:'../interactive/winter-station-2027/index.html', img:'../interactive/winter-station-2027/preview.webp'},
-  {name:'Hive', piece:'hive', group:'The city', url:'../Hive/Hive.html', img:'../portfolio-assets/hive-card-model.webp'},
+  {name:'Hive', piece:'hive', group:'The city', url:'../Hive/Hive.html', img:'../portfolio-assets/hive-card-model.webp?v=c5'},
   {name:'London Vertical Farm · Version 1', piece:'london-1', box:[-45,0,-45,45,159,45], guess:1, group:'The city', note:'South bank of the shared river.', url:'../interactive/london-vertical-farm-v1/index.html', img:'../interactive/london-vertical-farm-v1/preview.webp'},
-  {name:'London Vertical Farm · Version 2', piece:'london-2', box:[-105,0,-75,105,110,75], group:'The city', note:'South-west, by the ship quay.', url:'../interactive/london-vertical-farm-v2/index.html', img:'../interactive/london-vertical-farm-v2/preview.webp'},
-  {name:'Museum of Emotions', piece:'museum-of-emotions', guess:1, group:'The city', note:'Original.', url:'../interactive/museum-of-emotions/index.html', img:'../interactive/museum-of-emotions/preview.webp'},
-  {name:'Tranquil River', piece:'tranquil-river', guess:1, group:'The city', note:'A park at the south tip of the city.', url:'../Tranquil-River/Tranquil-River.html', img:'../portfolio-assets/tranquil-river-card-model.webp'},
-  {name:'Venice Apartments', piece:'venice-apartments', group:'Waterfront', note:'Venice touches the city as its old quarter.', url:'../interactive/venice-apartments/index.html', img:'../interactive/venice-apartments/preview.webp'},
-  {name:'Allure Waterways', piece:'allure-waterways', group:'Waterfront', note:'Docked below Venice, as in your sketch.', url:'../interactive/allure-waterways/index.html', img:'../interactive/allure-waterways/preview.webp'},
-  {name:'Wheels on Water', piece:'wheels-on-water', group:'Waterfront', note:'Moored at the snow-globe dock.', url:'../interactive/wheels-on-water/index.html', img:'../interactive/wheels-on-water/preview.webp'},
-  {name:'Phalanstery', piece:'globe', group:'Waterfront', note:'Kept in a snow globe at the end of the dock. Shake it to step inside.', url:'../Phalanstery/Phalanstery.html', img:'../img/Phalanstery/renders/best-render-phalanstery-17.webp'},
-  {name:'Museum of Emotions · Study 2', piece:'museum-study-2', group:'Islands', note:'Its own islet off the museum.', url:'../interactive/museum-of-emotions/index.html?study=2', img:'../interactive/museum-of-emotions/studies/study-2/preview.webp'},
-  {name:'Museum of Emotions · Study 3', piece:'museum-study-3', group:'Islands', note:'Its own islet off the museum.', url:'../interactive/museum-of-emotions/index.html?study=3', img:'../interactive/museum-of-emotions/studies/study-3/preview.webp'}
+  {name:'London Vertical Farm · Version 2', piece:'london-2', box:[-105,0,-75,105,110,75], group:'The city', note:'South-west, by the ship quay.', url:'../interactive/london-vertical-farm-v2/index.html', img:'../interactive/london-vertical-farm-v2/preview.webp?v=c5'},
+  {name:'Museum of Emotions', piece:'museum-of-emotions', guess:1, group:'The city', note:'Original.', url:'../interactive/museum-of-emotions/index.html', img:'../interactive/museum-of-emotions/preview.webp?v=c5'},
+  {name:'Tranquil River', piece:'tranquil-river', guess:1, group:'The city', note:'A park at the south tip of the city.', url:'../Tranquil-River/Tranquil-River.html', img:'../portfolio-assets/tranquil-river-card-model.webp?v=c5'},
+  {name:'Venice Apartments', piece:'venice-apartments', group:'Waterfront', note:'Venice touches the city as its old quarter.', url:'../interactive/venice-apartments/index.html', img:'../interactive/venice-apartments/preview.webp?v=c5'},
+  {name:'Allure Waterways', piece:'allure-waterways', group:'Waterfront', note:'Docked below Venice, as in your sketch.', url:'../interactive/allure-waterways/index.html', img:'../interactive/allure-waterways/preview.webp?v=c5'},
+  {name:'Wheels on Water', piece:'wheels-on-water', group:'Waterfront', note:'Moored at the snow-globe dock.', url:'../interactive/wheels-on-water/index.html', img:'../interactive/wheels-on-water/preview.webp?v=c5'},
+  {name:'Phalanstery', piece:'globe', group:'Waterfront', note:'Kept in a snow globe at the end of the dock. Shake it to step inside.', url:'../Phalanstery/Phalanstery.html', img:'../portfolio-assets/phalanstery-card-model.webp?v=c5'},
+  {name:'Museum of Emotions · Study 2', piece:'museum-study-2', group:'Islands', note:'Its own islet off the museum.', url:'../interactive/museum-of-emotions/index.html?study=2', img:'../interactive/museum-of-emotions/studies/study-2/preview.webp?v=c5'},
+  {name:'Museum of Emotions · Study 3', piece:'museum-study-3', group:'Islands', note:'Its own islet off the museum.', url:'../interactive/museum-of-emotions/index.html?study=3', img:'../interactive/museum-of-emotions/studies/study-3/preview.webp?v=c5'}
 ];
 // where each piece's centre goes: [x, z, rotation, height]
 const PLACE = {   // Option B: plan sites (reference px x 0.85 m)
@@ -343,8 +432,8 @@ const PLACE = {   // Option B: plan sites (reference px x 0.85 m)
   'tranquil-river':[692.75,858.5,0,PY], 'winter-station':[360,600,0,PY],
   'north-beach-youth-center':[250.25,399.5,Math.PI/4,PY],   // moved 60 m inland, off the water's edge   // turned 45 degrees, as drawn
   'venice-apartments':[79.16,787.11,Math.PI,0],   // moved clear of Wheels on Water (placement mock)               // only the project buildings and the statue are shown, on the west bank opposite the dock square
-  'allure-waterways':[197.2,1330.25,Math.PI,0],             // on the cruise quay, south-west shore
-  'wheels-on-water':[198,678,Math.PI/2,-3.4]                // the ferry, moored along the river beside the arrival pier
+  'allure-waterways':[197.2,1330.25,Math.PI,-1.5],          // on the cruise quay, south-west shore; 1.5 m lower: a laden draft of ~10 m (the hull bottom is 8.7 m below its model's waterline)
+  'wheels-on-water':[198,675,Math.PI/2,-3.4]                // the ferry, moored along the river beside the arrival pier
 };
 
 // ---------- scene ----------
@@ -371,7 +460,7 @@ function cityDepth(own){   // depth material with the same land / ownership disc
     sh.fragmentShader = 'varying vec3 vCityP; uniform sampler2D uOwn, uLand; uniform vec4 uGrid; uniform float cityOwn;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       vec2 cuv = (vCityP.xz - uGrid.xy) / uGrid.zw; float cL = (cuv.x < 0. || cuv.y < 0. || cuv.x > 1. || cuv.y > 1.) ? 0. : texture2D(uLand, cuv).r;
       vec4 cC = texture2D(uOwn, cuv); float cO = floor(cC.r * 255. + .5) - 1.;
-      if (cL < .5) discard; if (cityOwn > -.5 && abs(cO - cityOwn) > .5) discard; if (cityOwn < -.5 && cC.b > .5) discard;`); };
+      if (cL < .5) discard; if (cityOwn > -.5 && abs(cO - cityOwn) > .5) discard; if (cityOwn < -.5 && texture2D(uLand, cuv).b > .5) discard;`); };
   d.customProgramCacheKey = () => 'cityD1'; return d; }
 // sky reflections: a soft gradient sky (day and night) baked into an environment map for glass, water and metal
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -424,13 +513,15 @@ function buildArch(){
   const a = new THREE.Group(); a.position.set(ARCH_X, LAND+.3, ARCH_Z); scene.add(a);
   // a triumphal arch in the manner of the Arc de Triomphe, at 3/5 scale: 27 m tall, one great barrel vault over the dock,
   // a smaller arch through each pier at right angles, relief panels, a deep cornice, an attic with round shields and the welcome inscription
-  const stoneTex = (m, s) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, {tStone:TEX_UNI.tStone, tStoneN:TEX_UNI.tStoneN});
+  const stoneTex = (m, s) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, PBR_UNI);
       sh.vertexShader = 'varying vec3 vSP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = 'varying vec3 vSP; uniform sampler2D tStone, tStoneN;\n' + TRI_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 sg = normalize(cross(dFdx(vSP), dFdy(vSP))); normal = normalize((viewMatrix * vec4(normalize(sg + triN(tStoneN, vSP, sg, ${s.toFixed(1)}, 1.)), 0.)).xyz); }`).replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 sn = normalize(cross(dFdx(vSP), dFdy(vSP))); float sl = dot(triS(tStone, vSP, sn, ${s.toFixed(1)}).rgb, vec3(.333)) * 1.9; diffuseColor.rgb *= vec3(1., .95, .84) * sl * sl;   // grey ashlar tinted to warm limestone
-        diffuseColor.rgb *= mix(.82, 1., smoothstep(${LAND.toFixed(1)}, ${(LAND+6).toFixed(1)}, vSP.y));`); };   // grime near the ground
-    m.customProgramCacheKey = () => 'stone' + s; return m; };
+      sh.fragmentShader = 'varying vec3 vSP;\n' + PBR_GLSL + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 sn = normalize(cross(dFdx(vSP), dFdy(vSP))); vec3 sc = pbr(pbrUV(vSP, sn) / ${s.toFixed(1)}, 11., 0.); float sl = dot(sc, vec3(.333)) * 1.9; diffuseColor.rgb *= vec3(1., .95, .84) * sl * sl;   // grey ashlar tinted to warm limestone
+        diffuseColor.rgb *= mix(.82, 1., smoothstep(${LAND.toFixed(1)}, ${(LAND+6).toFixed(1)}, vSP.y));`)   // grime near the ground
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = .6 + .4 * pbrNR.b;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize((viewMatrix * vec4(normalize(sn + pbrN(sn, 1.)), 0.)).xyz);`); };
+    m.customProgramCacheKey = () => 'stone2-' + s; return m; };
   const stone = stoneTex(std(0xf3ecdf,{roughness:.88}), 4), carved = stoneTex(std(0xe2d8c4,{roughness:.9}), 2), pink = std(0xe8457a,{roughness:.6});
   const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; a.add(o); return o; };
   const box = (w,h,d,x,y,z,m=stone) => add(new THREE.BoxGeometry(w,h,d), m, x, y+h/2, z);
@@ -495,6 +586,13 @@ function buildDock(){
     add(new THREE.CylinderGeometry(.06,.08,3.6,8), iron, lx, top+1.8, z); add(new THREE.BoxGeometry(.06,.06,.9), iron, lx, top+3.55, z + (z > 0 ? -.4 : .4));
     lamps.push(add(new THREE.SphereGeometry(.2,12,8), new THREE.MeshBasicMaterial({color:0xffe1ad}), lx, top+3.42, z + (z > 0 ? -.8 : .8))); }
   [[x0+3,-5.2],[x0+10,-5.2],[x0+17,-5.2]].forEach(([bx,bz]) => add(new THREE.CylinderGeometry(.16,.2,.5,10), iron, bx, top+.25, bz));   // bollards by the boat
+  { // the ferry's finger pier: 3 m of timber deck along its east side, from the main pier 58 m north, on piles, with bollards
+    const fx = 217, fz0 = -66, fz1 = -6, fl = fz1 - fz0;
+    add(new THREE.BoxGeometry(3, .5, fl), wood, fx, top - .25, (fz0 + fz1)/2);
+    [fx - 1.6, fx + 1.6].forEach(x => add(new THREE.BoxGeometry(.3, .32, fl), dark, x, top + .14, (fz0 + fz1)/2));
+    const np = Math.floor(fl/6) + 1, fp = new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.3,5.2,10), dark, np*2), Mf = new THREE.Matrix4();
+    for (let i = 0; i < np; i++) [fx - 1.7, fx + 1.7].forEach((x, k) => { Mf.makeTranslation(x, top - 1.7, fz0 + i*6); fp.setMatrixAt(i*2 + k, Mf); }); dk.add(fp);
+    for (let z = fz0 + 6; z < fz1; z += 12) add(new THREE.CylinderGeometry(.16,.2,.5,10), iron, fx - 1.2, top + .25, z); }
 }
 
 function buildCity(CITY){
@@ -505,15 +603,30 @@ function buildCity(CITY){
   window.__world.roadChains = R.chains;   // traffic drives exactly the drawn roads
   const rt = new THREE.DataTexture(R.rg, R.mw, R.mh, THREE.RGFormat); rt.magFilter = rt.minFilter = THREE.LinearFilter; rt.needsUpdate = true;
   ROADU.value = rt; ROADG.value.set(X0, Z0, R.mw*R.px, R.mh*R.px); window.__world.roadAt = R.roadAt;
+  { // the drawn kerbs follow a smoothed curve (up to ~0.6 m off the plan line city_check.py tests): a post or tree whose base lands on
+    // the drawn asphalt steps straight back behind the drawn kerb (lamps and signs 0.5 m, trees their planting bed's radius)
+    const off = (x, z, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].some(([a, b]) => R.roadAt(x + a, z + b));
+    const move = (it, m) => { if (!off(it[0], it[1], m)) return 0;
+      for (let d = .25; d <= 4; d += .25) for (let k = 0; k < 16; k++){ const a = k / 16 * Math.PI * 2, x = it[0] + Math.cos(a) * d, z = it[1] + Math.sin(a) * d;
+        if (!off(x, z, m) && isLand(x, z)){ it[0] = x; it[1] = z; return 1; } } return 0; };
+    let n = 0; for (const l of CITY.lamps || []) n += move(l, .5); for (const l of CITY.stops || []) n += move(l, .5); for (const t of CITY.trees || []) n += move(t, Math.max(.6, (t[3] || 1.7) * .9));
+    if (n) console.log('[kerbs]', n, 'posts and trees stepped back behind the drawn kerb'); }
   const slab = (top, layer) => { const m = new THREE.Mesh(new THREE.BoxGeometry(NX*TEX,4,NZ*TEX), groundMaterial(layer)); m.position.set(X0+NX*TEX/2, top-2, Z0+NZ*TEX/2);
     m.receiveShadow = true; m.userData.shd = 1; scene.add(m); return m; };
   const base = slab(TOP, 0); base.material.userData.own = -3;            // pavements, lawns, plazas (game.js: solid except over the roads)
   slab(ROAD, 1); slab(.55, 2);                                           // the asphalt under the holes; a deep fill under project grounds (below their ground at PY = .82, so it never paints over a site plan)
   [R.kerbs, R.marks, R.medians, R.bridgeTop, R.bridgeBody].forEach(m => m && scene.add(m));
   const wallMat = cityMaterial(std(0xffffff,{side:THREE.DoubleSide}), -2, 2, TOP);
-  const P = buildPlanCity({THREE, CITY, base:TOP, road:ROAD, wallMat, trimMat:std(0xf3efe6,{roughness:.7, side:THREE.DoubleSide}), stoneMat:std(0xd9d2c3,{roughness:.85}), ironMat:std(0x2d3a33,{roughness:.6, metalness:.4})});
-  [P.buildings, P.trim, P.fence, P.gatePillars].forEach(m => m && scene.add(m));   // bridges now come from the road curves (buildRoads)
+  const P = buildPlanCity({THREE, CITY, base:TOP, road:ROAD, wallMat, parapetMat:cityMaterial(std(0xffffff,{side:THREE.DoubleSide}), -2, 3, TOP), trimMat:std(0xf3efe6,{roughness:.7, side:THREE.DoubleSide}), stoneMat:std(0xd9d2c3,{roughness:.85}), ironMat:std(0x2d3a33,{roughness:.6, metalness:.4})});
+  [P.buildings, P.trim, P.parapets].forEach(m => m && scene.add(m));   // (the game's own school fence + gate are not drawn: Net Zero's model has its real fence, site_metal) console.log("[roofs] hip", P.hipRoofs);   // bridges now come from the road curves (buildRoads)
   filler = P.buildings;
+  for (const b of CITY.buildings) if (b.k === 'garage'){   // an open parking structure (garage.js), not a blank block
+    const nm = (m, n) => { m.name = n; return m; }, G = buildGarage({THREE, mergeGeometries, b, base: TOP, mats: {
+      concrete: cityMaterial(nm(std(0xc9c4ba, {roughness:.9}), 'garage precast concrete'), -2, 0, TOP), deck: cityMaterial(nm(std(0xb9b5ad, {roughness:.92}), 'garage deck concrete slab'), -2, 0, TOP),
+      steel: nm(std(0x30363b, {roughness:.5, metalness:.6}), 'garage steel'), glass: nm(std(0x6f8a99, {roughness:.08, metalness:.2, transparent:true, opacity:.55}), 'garage glass'),
+      stripe: nm(new THREE.MeshBasicMaterial({color:0xf1f0ea}), 'garage stall line'), light: nm(new THREE.MeshBasicMaterial({color:0xfff1d2}), 'garage light'),
+      car: nm(std(0xffffff, {roughness:.35, metalness:.55, envMapIntensity:.6}), 'garage cars') } });
+    scene.add(G.group); console.log('[garage]', G.levels, 'levels,', G.stalls, 'cars parked'); }
   // lamp posts along the boulevards
   if (CITY.lamps){ const FU = buildFurniture({THREE, CITY, TOP, ROAD}); scene.add(FU.group); streetLamps = FU.lampHeads || null; }   // street lights, stop signs, markets, skate parks, building sites
   else { const M = new THREE.Matrix4(), lampAt = P.lampAt.filter(([x,z]) => isLand(x,z));
@@ -527,25 +640,24 @@ function buildCity(CITY){
     const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:c, roughness:.85, side:THREE.DoubleSide})); mesh.name = 'yc-skate'; mesh.position.x = -60;   // follows the Youth Center's move
     mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); })).catch(e => console.warn('[yc-skate]', e));
   // two free-standing ad boards by the dock square
-  adSpots.push([-250+AX, LAND+11.5, -36+AZ, 20, 10, -Math.PI/2, 7], [-250+AX, LAND+10.5, 36+AZ, 17, 8.5, -Math.PI/2, 6.5]);
+  // (the two ad boards beside the arch were removed at the user's request, 2026-11-18)
   scene.add(buildTrees({THREE, trees:CITY.trees.filter(t => isLand(t[0], t[1]) && isLand(t[0]+2, t[1]) && isLand(t[0]-2, t[1]) && isLand(t[0], t[1]+2) && isLand(t[0], t[1]-2)), TOP}));
   { // every street tree grows from a planting bed: a grass circle with a low stone edge (no palm stands on concrete)
     const T = CITY.trees.filter(t => isLand(t[0], t[1])), n = T.length;
     const gm = new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
-    gm.onBeforeCompile = sh => { sh.uniforms.tGrass = {value:TEXS.tGrass};
+    gm.onBeforeCompile = sh => { Object.assign(sh.uniforms, PBR_UNI);
       sh.vertexShader = `varying vec3 vBedW;
 ` + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
  vBedW = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;`);
-      sh.fragmentShader = `uniform sampler2D tGrass; varying vec3 vBedW;
-` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
- vec3 gq = texture2D(tGrass, vBedW.xz / 3.1).rgb; diffuseColor.rgb = gq * gq * 1.25;`); };
+      sh.fragmentShader = `varying vec3 vBedW;
+` + PBR_GLSL + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 gq = pbr(vBedW.xz / 3.1, 8., 1.); diffuseColor.rgb = gq * gq * 1.25;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ normal = normalize((viewMatrix * vec4(normalize(vec3(0., 1., 0.) + pbrN(vec3(0., 1., 0.), .5)), 0.)).xyz);`); };
     const bed = new THREE.InstancedMesh(new THREE.CircleGeometry(1.7, 20).rotateX(-Math.PI/2), gm, n);
     const ring = new THREE.InstancedMesh(new THREE.TorusGeometry(1.78, .09, 4, 24).rotateX(Math.PI/2), std(0xc9c4b8, {roughness:.85}), n);
     const M = new THREE.Matrix4();
     const Sc = new THREE.Matrix4(); T.forEach(([x, z, , r = 1.7], k) => { const f = r / 1.7; Sc.makeScale(f, 1, f); M.makeTranslation(x, TOP + .02, z).multiply(Sc); bed.setMatrixAt(k, M); M.makeTranslation(x, TOP + .05, z).multiply(Sc); ring.setMatrixAt(k, M); });   // each bed sized to stay off the road (city.json trees[3])
     bed.receiveShadow = true; bed.userData.noCollide = ring.userData.noCollide = true; scene.add(bed, ring); }
-  { const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 64), sea.material); lake.rotation.x = -Math.PI/2; lake.scale.set(LAKE.rx*1.2, LAKE.rz*1.2, 1); lake.position.set(LAKE.x, TOP - .3, LAKE.z);
-    lake.receiveShadow = true; lake.userData.shd = 1; lake.userData.noCollide = true; scene.add(lake); }   // the lake surface, just under its banks
   buildDock();                                                                     // the arrival pier: you step off the ferry onto it
   buildArch();
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,1.05,24), std(0x8b8478,{roughness:.8})); ped.position.set(GLOBE.x,LAND+.5,GLOBE.z); scene.add(ped);
@@ -620,20 +732,21 @@ function stepSnow(pts, dt, shaking){
 
 // ---------- Net Zero School: materials matched to the project renders (buff brick, warm timber, blue-grey drive) ----------
 // CC0 textures from ambientCG in game/textures (see CREDITS.txt), mapped in world space so the Revit model needs no UVs
-const NZ_TEX = (() => { const L = new THREE.TextureLoader(), ld = (f, srgb) => { const t = L.load('textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-  return {brick:[ld('nz_brick.jpg', 1), ld('nz_brick_n.jpg')], timber:[ld('nz_timber.jpg', 1), ld('nz_timber_n.jpg')], asphalt:[ld('nz_asphalt.jpg', 1), ld('nz_asphalt_n.jpg')]}; })();
-function worldTexMat([col, nrm], sx, sy, tint, rough, key){   // sx, sy: metres per repeat across / up
+const NZ_TEX = {brick:[1, 1], timber:[3, 1.1], asphalt:[10, 1]};   // texture-array layer, roughness scale
+function worldTexMat([L, rk], sx, sy, tint, rough, key){   // sx, sy: metres per repeat across / up
   const m = new THREE.MeshStandardMaterial({color:tint, roughness:rough, side:THREE.DoubleSide, envMapIntensity:.45});
-  m.onBeforeCompile = sh => { sh.uniforms.tC = {value:col}; sh.uniforms.tN = {value:nrm}; sh.uniforms.tS = {value:new THREE.Vector2(sx, sy)};
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, PBR_UNI, NIGHT_UNI, {tS:{value:new THREE.Vector2(sx, sy)}, wNight:NIGHTU});
     sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = 'varying vec3 vWP; uniform sampler2D tC, tN; uniform vec2 tS;\n vec2 tuv(vec3 p, vec3 n){ return abs(n.y) > .7 ? p.xz : (abs(n.x) > abs(n.z) ? vec2(p.z, p.y) : vec2(p.x, p.y)); }\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n vec3 gn = normalize(cross(dFdx(vWP), dFdy(vWP))); vec2 uv = tuv(vWP, gn) / tS; diffuseColor.rgb *= texture2D(tC, uv).rgb;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 m3 = texture2D(tN, uv).xyz * 2. - 1.; vec3 Tt = abs(gn.y) > .7 ? vec3(1.,0.,0.) : (abs(gn.x) > abs(gn.z) ? vec3(0.,0.,1.) : vec3(1.,0.,0.)); vec3 Bb = abs(gn.y) > .7 ? vec3(0.,0.,1.) : vec3(0.,1.,0.);
-          normal = normalize((viewMatrix * vec4(normalize(gn + (Tt * m3.x + Bb * m3.y) * .8), 0.)).xyz); }`); };
-  m.customProgramCacheKey = () => 'worldtex-' + key; return m; }
+    sh.fragmentShader = 'varying vec3 vWP; uniform vec2 tS; uniform float wNight;\n' + PBR_GLSL + NIGHT_GLSL + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 gn = normalize(cross(dFdx(vWP), dFdy(vWP))); vec3 wc = pbr(pbrUV(vWP, gn) / tS, ${L}., ${L === 10 ? 1 : 0}.); diffuseColor.rgb *= wc * wc${L === 10 ? ' * pbrWearA(vWP.xz)' : ''};`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+ roughnessFactor = pbrNR.b * ${rk.toFixed(2)}${L === 10 ? ' * (1. - .75 * wNight)' : ''};`)   // asphalt goes wet and glossy at night
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize((viewMatrix * vec4(normalize(gn + pbrN(gn, .8)), 0.)).xyz);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * wNight * 6.;'); };
+  m.customProgramCacheKey = () => 'worldtex3-' + key; return m; }
 function nzMaterials(root){
-  const M = {'NZS wall':worldTexMat(NZ_TEX.brick, 1.6, .8, 0xffffff, .9, 'brick'), 'NZS timber':worldTexMat(NZ_TEX.timber, 2.4, 2.4, 0xffffff, .65, 'timber'),
+  const M = {'NZS wall':worldTexMat(NZ_TEX.brick, 2.2, 1.1, 0xffffff, .9, 'brick'), 'NZS timber':worldTexMat(NZ_TEX.timber, 2.4, 2.4, 0xffffff, .65, 'timber'),
              'NZS road':worldTexMat(NZ_TEX.asphalt, 3, 3, 0xb4bcc6, .95, 'asphalt'), 'NZS concrete':new THREE.MeshStandardMaterial({color:0xe9e6dc, roughness:.9, side:THREE.DoubleSide, envMapIntensity:.45})};
   root.traverse(o => { if (o.isMesh && M[o.material.name]){ const n = o.material.name; o.material = M[n]; o.material.name = n; } });
 }
@@ -642,26 +755,30 @@ function nzMaterials(root){
 // ---------- the city ground: asphalt roads, concrete sidewalks, lawn, plaza concrete (its own small material) ----------
 // layer 0: sidewalk / lawn / plaza slab with the roads cut out; 1: asphalt under the cuts; 2: lawn fill under project grounds
 function groundMaterial(layer){
-  const m = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.95, envMapIntensity:.15});
-  const cut = layer === 0 ? 'if (gO.b > .5 || gR.r > .5) discard;' : layer === 1 ? 'if (gO.b > .5 && gR.r < .5) discard;' : 'if (gO.a * 255. > 4.5) discard;';   // ground type 5: a project's own sunken ground (Youth Center skate park): no fill over it
+  const m = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.95, envMapIntensity:.15, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:4});   // behind any project surface at the same level: no flicker
+  const cut = layer === 0 ? 'if (gL.b > .5 || gR.r > .5) discard;' : layer === 1 ? 'if (gL.b > .5 && gR.r < .5) discard;' : 'if (gO.a * 255. > 4.5) discard;';   // ground type 5: a project's own sunken ground (Youth Center skate park): no fill over it
   const paint = layer === 1 ? `
-        vec3 ga = texture2D(tAsph, vWP.xz / 4.).rgb; gc = ga * vec3(.36, .39, .44) * (.85 + .3 * gn2(vWP.xz * .05));
-        vec3 gan = texture2D(tAsphN, vWP.xz / 4.).xyz * 2. - 1.; gPert = vec3(gan.x, 0., gan.y) * .7;` : layer === 2 ? `
+        vec3 ga = pbr(vWP.xz / 4., 10., 1.); gc = ga * vec3(.36, .39, .44) * pbrWearA(vWP.xz); gRough = pbrNR.b * (1. - .75 * gNight);
+        gPert = pbrN(vec3(0., 1., 0.), .7);` : layer === 2 ? `
         gc = glawn(vWP.xz);` : `
-        float gt = floor(gO.a * 255. + .5), cg = texture2D(tGrey, vWP.xz / 2.5).g;
+        float gt = floor(gO.a * 255. + .5); vec3 gcc = pbr(vWP.xz / 2.5, 4., 1.); float cg = dot(gcc, vec3(.333)) * .68; vec3 gcp = pbrN(vec3(0., 1., 0.), .9); float gw = pbrWear(vWP.xz); gRough = mix(pbrNR.b, .3, gNight * .7);
         if (gt > 3.5) { vec2 q = fract(vWP.xz / 3.); float j = min(min(q.x, 1. - q.x), min(q.y, 1. - q.y)) * 3.;
-          gc = vec3(.42, .405, .375) * (.7 + .6 * cg) * (j < .012 ? .8 : 1.); }
-        else if (gL.g > .5 && gR.g < .5) { gc = glawn(vWP.xz); vec3 gg = texture2D(tGrassN, vWP.xz / 3.1).xyz * 2. - 1.; gPert = vec3(gg.x, 0., gg.y) * .5; }
-        else gc = vec3(.36, .355, .34) * (.7 + .6 * cg) * (.92 + .16 * gn2(vWP.xz * .08));`;
+          gc = vec3(.35, .338, .312) * (.7 + .6 * cg) * gw * (j < .012 ? .8 : 1.); gPert = gcp; }
+        else if (gL.g > .5 && gR.g < .5) { gc = glawn(vWP.xz); gPert = pbrN(vec3(0., 1., 0.), .5); gRough = .95; }
+        else { vec2 jq = vWP.xz / 1.524, jf = abs(fract(jq) - .5), jw = fwidth(jq) * 1.2 + 1e-4;   // sidewalk concrete: control joints every 5 ft, broom finish
+          float joint = max(1. - smoothstep(.49 - jw.x, .49, jf.x) * 0. - smoothstep(.0, jw.x, .5 - jf.x - .008), 1. - smoothstep(.0, jw.y, .5 - jf.y - .008)) * (1. - smoothstep(.12, .45, max(jw.x, jw.y)));
+          float broom = gn2(vec2(vWP.x * 40., vWP.z * 2.)) * (1. - smoothstep(.05, .2, max(jw.x, jw.y)));
+          gc = vec3(.31, .305, .292) * (.7 + .6 * cg) * (.92 + .16 * gn2(vWP.xz * .08)) * (1. - .28 * joint) * (.97 + .06 * broom) * gw; gPert = gcp; }`;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, {uOwn:cityUniforms.uOwn, uLand:cityUniforms.uLand, uGrid:cityUniforms.uGrid, uRoad:ROADU, uRoadG:ROADG, gNight:NIGHTU,
-      tGrass:TEX_UNI.tGrass, tGrassN:TEX_UNI.tGrassN, tGrey:TEX_UNI.tGrey, tAsph:{value:NZ_TEX.asphalt[0]}, tAsphN:{value:NZ_TEX.asphalt[1]}});
+      ...PBR_UNI, ...NIGHT_UNI});
     sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = `varying vec3 vWP; uniform sampler2D uOwn, uLand, uRoad, tGrass, tGrassN, tGrey, tAsph, tAsphN; uniform vec4 uGrid, uRoadG; uniform float gNight;
-      vec3 gPert = vec3(0.);
+    sh.fragmentShader = `varying vec3 vWP; uniform sampler2D uOwn, uLand, uRoad; uniform vec4 uGrid, uRoadG; uniform float gNight;
+      ${PBR_GLSL}${NIGHT_GLSL}
+      vec3 gPert = vec3(0.); float gRough = -1.;
       float gn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); vec2 k = vec2(127.1, 311.7);
         return mix(mix(fract(sin(dot(i,k))*43758.5), fract(sin(dot(i+vec2(1.,0.),k))*43758.5), f.x), mix(fract(sin(dot(i+vec2(0.,1.),k))*43758.5), fract(sin(dot(i+vec2(1.),k))*43758.5), f.x), f.y); }
-      vec3 glawn(vec2 q){ float a = .65, c = cos(a), s = sin(a); vec3 g1 = texture2D(tGrass, q / 3.1).rgb, g2 = texture2D(tGrass, mat2(c, -s, s, c) * q / 7.3).rgb;
+      vec3 glawn(vec2 q){ float a = .65, c = cos(a), s = sin(a); vec3 g2 = pbr(mat2(c, -s, s, c) * q / 7.3, 8., 1.), g1 = pbr(q / 3.1, 8., 1.);
         vec3 g = mix(g1, g2, gn2(q * .045)); float gl = dot(g, vec3(.333)); g = clamp(g * (.261 + (gl - .261) * 2.4) / max(gl, .03), 0., 1.) * 1.12 * mix(.82, 1.12, gn2(q * .013 + 7.));
         g = mix(g, g * vec3(1.18, 1.05, .72), smoothstep(.62, .86, gn2(q * .021 + 3.)) * .45); return g * g; }\n` + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
@@ -672,30 +789,43 @@ function groundMaterial(layer){
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 gc;${paint}
         diffuseColor.rgb = gc * mix(1., .38, gNight);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (gRough >= 0.) roughnessFactor = clamp(gRough, .04, 1.);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * gNight * 6.;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (dot(gPert, gPert) > 0.) normal = normalize((viewMatrix * vec4(normalize(vec3(0., 1., 0.) + gPert), 0.)).xyz);');
   };
-  m.customProgramCacheKey = () => 'ground-d' + layer; m.userData.own = -1; return m;
+  m.customProgramCacheKey = () => 'ground-f' + layer; m.userData.own = -1; return m;
 }
 
 // ---------- loading ----------
 async function load(){
-  const manifest = await (await fetch('models/manifest.json?v=' + Date.now())).json();   // the game's own uncut project models (build-game.cjs)
-  const CITY = await (await fetch('citydata/city.json?v=' + Date.now())).json(); window.__world.city = CITY;
-  try { const fx = await (await fetch('citydata/fence.json?v=' + Date.now())).json(); CITY.fence = fx.fence; CITY.openings = fx.openings; } catch (e) {}   // the school fence, checked clear of Net Zero's buildings, roads and the garage
+  const manifest = await (await fetch('models/manifest.json?v=' + BUILD)).json();   // the game's own uncut project models (build-game.cjs)
+  // nearest first (from the arrival dock), a few at a time: the city around the player fills in before the far side. Phones take the
+  // light copies in models/phone/ (tools/make-phone-models.cjs: same parts and names, fewer triangles, small textures). The downloads
+  // start now, while the city itself is being built, and each model is set up as soon as its bytes are in
+  const dist = s => { const P = PLACE[s]; return P ? Math.hypot(P[0] - START[0], P[1] - START[1]) : 1e9; };
+  const slugs = Object.keys(manifest).filter(k => !k.startsWith('__')).sort((a, b) => dist(a) - dist(b)); let done = 0;
+  const url = (s, m) => SMALL && m.phoneKb ? 'models/phone/' + s + '.glb?v=' + m.phoneKb : 'models/' + s + '.glb?v=' + m.kb;
+  const bytes = {}, getBytes = s => bytes[s] || (bytes[s] = fetch(url(s, manifest[s])).then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }));
+  { let i = 0; const next = () => { while (i < slugs.length && bytes[slugs[i]]) i++; if (i < slugs.length) getBytes(slugs[i++]).catch(() => {}).finally(next); };
+    for (let k = 0; k < (SMALL ? 3 : 4); k++) next(); }
+  const CITY = await (await fetch('citydata/city.json?v=' + BUILD)).json(); window.__world.city = CITY;
   await buildGrid(manifest);
   const nFill = buildCity(CITY); window.__world.filler = nFill; window.__world.fillerMesh = filler; if (DESK) shadowAll(); intro = 0; setMode('orbit'); $('load').classList.add('chip'); requestAnimationFrame(frame);   // show the city straight away; the models drop in as they arrive
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const slugs = Object.keys(manifest).filter(k => !k.startsWith('__')); let done = 0;
-  await Promise.all(slugs.map(async slug => {
-    const m = manifest[slug], gltf = await loader.loadAsync('models/' + slug + '.glb?v=' + m.kb), ci = SITES.findIndex(s => s.slug===slug);
-    const gy = (PLACE[slug] ? PLACE[slug][3] : LAND) + (m.ground || 0) + (GROUND_FIX[slug] || 0), painted = slug !== 'phalanstery' && !/allure|wheels/.test(slug);
+  const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length) await fn(items[i++]); })); };
+  await pool(slugs, SMALL ? 2 : 4, async slug => { try {
+    const m = manifest[slug], gltf = await loader.parseAsync(await getBytes(slug), ''), ci = SITES.findIndex(s => s.slug===slug);
+    const gy = (PLACE[slug] ? PLACE[slug][3] : LAND) + (m.ground || 0) + (GROUND_FIX[slug] || 0), painted = slug !== 'phalanstery';
     gltf.scene.traverse(o => { if (!o.isMesh) return;
       o.material.side = THREE.DoubleSide; if (!o.geometry.attributes.normal) { o.material.flatShading = true; o.geometry.computeVertexNormals(); }   // shadows need a normal on every vertex
       if (/^water/.test(o.name)) { o.material.roughness = .6; o.position.y += .02; if (slug === 'hive') o.visible = false; }
       if (slug === 'museum-study-2' && o.material.name === 'Landscape') o.material.name = 'Landscape lawn';   // the study's park ground is lawn
       if (slug === 'venice-apartments' && !/^(project|context)/.test(o.name)) { o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; }   // Venice: the project and its own quarter (trimmed to whole buildings in veniceQuarter)   // Venice: just the project buildings   // Hive's canals are redrawn as the city's rivers
       const isCtx = /^context/.test(o.name); if (isCtx) { o.userData.color = o.material.color.clone(); contexts.push(o); }
-      if (ci >= 0 || painted) cityMaterial(o.material, -2, isCtx ? 1 : 0, gy);   // projects are drawn whole: nothing is clipped to blocks any more
+      // Venice: the page look (project-looks.js) sets its colours; the city's real material textures (plaster, stone, cobbles, timber, iron) draw on top
+      if (ci >= 0 || painted) cityMaterial(o.material, -2, isCtx ? (slug === 'venice-apartments' ? 2 : 1) : 0, gy);   // projects are drawn whole: nothing is clipped to blocks any more   // Venice's neighbours are all buildings (ctx 2): Italian render, shutters, tiled roofs
+      zOrder(o);   // coplanar surfaces never fight: lawn behind paving behind painted lines
+      if (slug === 'london-1' && /garden|green|plate|planter/i.test(o.name + ' ' + o.material.name)) dropSpikes(o, 12);   // the IFC's green roof/garden has stretched triangles
     });
     await applyPageLook(slug, gltf.scene, THREE);   // the same materials as the project's own 3D page (project-looks.js)
     if (slug === 'phalanstery'){
@@ -709,50 +839,108 @@ async function load(){
       const P = PLACE[slug] || [0,0,0,LAND], g = new THREE.Group(); g.add(gltf.scene); g.position.set(P[0],P[3] + (GROUND_FIX[slug] || 0),P[1]); g.rotation.y = P[2]; scene.add(g);
       pieces[slug] = {slug, m, g};
       if (slug === 'museum-of-emotions') await addMoeSite(gltf.scene, g, loader, gy);
-      if (slug === 'venice-apartments') veniceQuarter(gltf.scene, g);   // user-approved mock: whole buildings within 85 m, none standing in the water, city roof colours   // its circular park: lawns, paths and pond from the viewer model
+      if (slug === 'venice-apartments') veniceQuarter(gltf.scene, g);
+      if (slug === 'venice-apartments') addTrunks(gltf.scene, /foliage|project trees/i);
+      if (slug === 'venice-apartments') gltf.scene.traverse(o => { if (o.isMesh && /project trees/i.test(o.material.name || '')){ o.material = o.material.clone(); o.material.vertexColors = false; o.material.color.set(0x5d8e43); o.material.roughness = .9; o.material.needsUpdate = true; } });   // the page's watercolour tints (lilac, pink) read wrong in the real city: foliage green   // the page's tree crowns have no trunks: complete each tree down to the ground   // user-approved mock: whole buildings within 85 m, none standing in the water, city roof colours   // its circular park: lawns, paths and pond from the viewer model
     }
     if (slug === 'net-zero-school') nzMaterials(gltf.scene);   // matched to the renders (user-approved mock)
+    if (slug === 'allure-waterways') shipHull(gltf.scene);
+    if (slug === 'hive') hiveLook(gltf.scene);   // as on Hive's page: its baked light sheets drawn unlit (lit again they went black)   // a real waterline: navy boot-top band, red anti-fouling below it
     if (slug === 'net-zero-school') gltf.scene.traverse(o => { if (o.isMesh && /site_road/i.test(o.name) && o.material.color) ASPH.value.copy(o.material.color); });   // city asphalt = Net Zero's road colour
     if (DESK) shadowAll(); $('load').textContent = 'Loading models… ' + (++done) + ' / ' + slugs.length;
-  }));
+  } catch (e) { console.error('model failed', slug, e); } });
   studyHill('museum-study-2', CITY);   // user-approved mock: one smooth mound around Study 2 instead of its cut-off hill
   sinkDirt(['museum-of-emotions','museum-study-2','museum-study-3']);
   slopeSkirt(['museum-study-3'], CITY);   // no cliffs: the studies' raised ground eases down to the street (user-approved mock)
   return nFill;
 }
-function trimDisc(o, cx, cz, r){   // drop the triangles of a mesh whose centre lies outside a world-space circle
-  o.updateMatrixWorld(true); const g = o.geometry, P = g.attributes.position, I = g.index, v = new THREE.Vector3(), keep = [];
-  const n = I ? I.count : P.count, at = k => I ? I.getX(k) : k;
-  for (let k = 0; k < n; k += 3){ let x = 0, z = 0; for (let j = 0; j < 3; j++){ v.fromBufferAttribute(P, at(k+j)).applyMatrix4(o.matrixWorld); x += v.x/3; z += v.z/3; }
-    if (Math.hypot(x - cx, z - cz) <= r) keep.push(at(k), at(k+1), at(k+2)); }
-  g.setIndex(keep); g.computeBoundingSphere(); g.computeBoundingBox();
-}
 
 // Venice's own quarter (user-approved mock v2): whole buildings only, never sliced. A building is kept when its centre lies within 85 m of the
 // apartments and on land; flat ground pieces are kept and trimmed only beyond 120 m. Roofs take the city's pale concrete.
-function veniceQuarter(root, g){
-  g.updateMatrixWorld(true); const pb = new THREE.Box3(); root.traverse(o => { if (o.isMesh && /^project/.test(o.name)) pb.expandByObject(o); }); if (pb.isEmpty()) return;
-  const C = pb.getCenter(new THREE.Vector3()), R = 85, RG = 120, v = new THREE.Vector3();
+
+// Hive (models/hive.glb is its page's own model, tools/hive-from-page.cjs): the page draws the BAKED_* sheets unlit, light already
+// in them; lit a second time they read black. Night dims them with the rest of the city.
+function hiveLook(root){ const done = new Map(), list = [];
+  root.traverse(o => { if (!o.isMesh || !o.material || !/^BAKED/.test(o.material.name || '') || !o.material.map) return;
+    let b = done.get(o.material); if (!b){ b = new THREE.MeshBasicMaterial({map: o.material.map, side: THREE.DoubleSide, name: o.material.name}); b.map.colorSpace = THREE.SRGBColorSpace; done.set(o.material, b); list.push(b); }
+    o.material = b; });
+  if (list.length && window.__world.frameHooks) window.__world.frameHooks.push(() => { const k = .84 * (1 - .72 * NIGHTU.value); for (const m of list) m.color.setScalar(k); }); }
+// the cruise ship's hull was white down to the keel, so it read as sitting on the water: paint it as a real ship is painted,
+// a navy boot-top band at the waterline (sea level -0.15) and red anti-fouling under it
+function shipHull(root){ root.traverse(o => { if (!o.isMesh || !/Ship_hull/i.test(o.name)) return; const m = o.material; if (m.userData.hull) return; m.userData.hull = 1; m.color.setRGB(.86, .88, .9);   // ship white, not paper white (it glared)
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
+  m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); const NL = String.fromCharCode(10);
+    sh.vertexShader = 'varying float vHullY;' + NL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + NL + ' vHullY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = 'varying float vHullY;' + NL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + NL + ' if (vHullY < 2.2) diffuseColor.rgb = vHullY < .35 ? vec3(.42,.10,.08) : vec3(.06,.10,.22);'); };
+  m.customProgramCacheKey = () => key() + '-hull'; m.needsUpdate = true; }); }
+// coplanar surfaces in a project model: give each kind a depth bias so the right one always wins (no 'duplicate textures')
+function zOrder(o){
+  const n = o.name + ' ' + (o.material.name || ''), m = o.material;
+  const f = /line|stripe|marking|parking stripe/i.test(n) ? -6 : /solarworld aluminum|photovolt|pv cell/i.test(n) ? -4 : /road|asphalt|paving|path|stone|sidewalk|plaza|deck|floor|ramp|dock|quay/i.test(n) ? -2 : /landscape|lawn|field|terrain|grass|ground|planting|bank|spring_bed|site_floor|context/i.test(n) ? 2 : 0;
+  if (!f || m.polygonOffset) return; m.polygonOffset = true; m.polygonOffsetFactor = f; m.polygonOffsetUnits = f * 2; }
+// remove triangles with an edge longer than maxEdge metres (broken IFC geometry fanning out as spikes)
+function dropSpikes(o, maxEdge){
+  const g = o.geometry, P = g.attributes.position, I = g.index; if (!I) return; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), out = [];
+  o.updateMatrixWorld(true); const s = new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x || 1;
+  for (let t = 0; t < I.count; t += 3){ a.fromBufferAttribute(P, I.getX(t)); b.fromBufferAttribute(P, I.getX(t+1)); c.fromBufferAttribute(P, I.getX(t+2));
+    if (Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) * s <= maxEdge) out.push(I.getX(t), I.getX(t+1), I.getX(t+2)); }
+  if (out.length < I.count) { g.setIndex(out); g.computeBoundingSphere(); console.log('[spikes]', o.name, (I.count - out.length)/3, 'removed'); } }
+
+// tree crowns modelled without trunks float: give each crown (a connected piece of a foliage mesh) a bark trunk to the ground
+function addTrunks(root, matRe){
+  const bark = std(0x6b5440, {roughness:.95}), trunks = []; const v = new THREE.Vector3(), ray = new THREE.Raycaster();
+  const solids = []; root.traverse(o => { if (o.isMesh && !matRe.test(o.material.name || '') && !/_lod$/.test(o.name)) solids.push(o); });
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible || /_lod$/.test(o.name) || !matRe.test(o.material.name || '')) return;
+    const g = o.geometry, P = g.attributes.position, I = g.index; if (!I) return; o.updateMatrixWorld(true);
+    const n = P.count, par = new Int32Array(n).map((_, i) => i), f = x => { while (par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
+    const key = new Map(); for (let i = 0; i < n; i++){ const k = Math.round(P.getX(i)*100) + ',' + Math.round(P.getY(i)*100) + ',' + Math.round(P.getZ(i)*100); const r0 = key.get(k); if (r0 === undefined) key.set(k, i); else par[f(i)] = f(r0); }
+    for (let t = 0; t < I.count; t += 3){ const a = f(I.getX(t)), b = f(I.getX(t+1)), c = f(I.getX(t+2)); par[b] = a; par[f(c)] = a; }
+    const box = new Map(); for (let i = 0; i < n; i++){ const r = f(i); v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const b = box.get(r) || [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+      b[0] = Math.min(b[0], v.x); b[1] = Math.min(b[1], v.y); b[2] = Math.min(b[2], v.z); b[3] = Math.max(b[3], v.x); b[4] = Math.max(b[4], v.y); b[5] = Math.max(b[5], v.z); box.set(r, b); }
+    for (const b of box.values()){
+      const w = Math.max(b[3] - b[0], b[5] - b[2]); if (w < .8 || w > 25) continue;
+      const cx = (b[0] + b[3]) / 2, cz = (b[2] + b[5]) / 2;
+      ray.set(new THREE.Vector3(cx, b[1] - .05, cz), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(solids, false)[0];
+      const gy = h ? h.point.y : TOP, gap = b[1] - gy; if (gap < .4 || gap > 12) continue;
+      const r = Math.min(.32, Math.max(.1, w * .05)); trunks.push([cx, gy, cz, r, gap + w * .25]); } });
+  if (!trunks.length) return;
+  const geo = new THREE.CylinderGeometry(.75, 1, 1, 8); geo.translate(0, .5, 0);
+  const im = new THREE.InstancedMesh(geo, bark, trunks.length), M = new THREE.Matrix4();
+  trunks.forEach(([x, y, z, r, hh], k) => { M.makeScale(r, hh, r).setPosition(x, y, z); im.setMatrixAt(k, M); });
+  im.castShadow = im.receiveShadow = true; im.name = 'tree trunks'; scene.add(im); console.log('[trunks]', trunks.length); }
+function veniceQuarter(root, g){   // Venice's own neighbours: models/venice-apartments.glb keeps only the block the long team building is built into (tools/venice-context.cjs, whole pieces); here street-level ground is the only thing left out
+  g.updateMatrixWorld(true); const pb = new THREE.Box3(); root.traverse(o => { if (o.isMesh && /^project/.test(o.name) && !/_lod$/.test(o.name)) pb.expandByObject(o); }); if (pb.isEmpty()) return;
+  const GR = 25, gy = pb.min.y, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  const inRect = (x, z, m) => x > pb.min.x - m && x < pb.max.x + m && z > pb.min.z - m && z < pb.max.z + m;
+  let kept = 0, cut = 0;
   root.traverse(o => { if (!o.isMesh || !/^context/.test(o.name)) return;
+    if (/Project_trees|project trees/i.test(o.name + ' ' + (o.material.name || '')) && !/Plaster|Stone|Landscape/.test(o.name)) { o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; return; }   // loose context trees (the block's arcade columns, in __Metal, stay)
     const geo = o.geometry, P = geo.attributes.position, n = P.count, I = geo.index ? geo.index.array : Uint32Array.from({length:n}, (_, i) => i);
     const key = new Map(), rep = new Int32Array(n); for (let i = 0; i < n; i++){ const k = Math.round(P.getX(i)*100) + ',' + Math.round(P.getY(i)*100) + ',' + Math.round(P.getZ(i)*100); let r = key.get(k); if (r === undefined){ r = i; key.set(k, i); } rep[i] = r; }
     const par = Int32Array.from({length:n}, (_, i) => i), f = x => { while (par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
-    for (let t = 0; t < I.length; t += 3){ const a = f(rep[I[t]]), b = f(rep[I[t+1]]), c = f(rep[I[t+2]]); if (a !== b) par[a] = b; const b2 = f(b); if (f(c) !== b2) par[f(c)] = b2; }
-    const comp = new Map(); for (let i = 0; i < n; i++){ const r = f(rep[i]); let s = comp.get(r); if (!s){ s = {x:0, z:0, n:0, y0:1e9, y1:-1e9}; comp.set(r, s); } v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); s.x += v.x; s.z += v.z; s.n++; s.y0 = Math.min(s.y0, v.y); s.y1 = Math.max(s.y1, v.y); }
-    const keep = new Set(), flat = new Set(); for (const [r, s] of comp){ const cx = s.x/s.n, cz = s.z/s.n; if (s.y1 - s.y0 < 1.5) flat.add(r); else if (Math.hypot(cx - C.x, cz - C.z) <= R && isLand(cx, cz)) keep.add(r); }
-    const out = [], a = new THREE.Vector3(), b = new THREE.Vector3();   // whole buildings on land; flat ground only where the city has land under it (nothing over the water)
+    for (let t = 0; t < I.length; t += 3){ const p0 = f(rep[I[t]]), p1 = f(rep[I[t+1]]), p2 = f(rep[I[t+2]]); if (p0 !== p1) par[p0] = p1; const q = f(p1); if (f(p2) !== q) par[f(p2)] = q; }
+    const comp = new Map(); for (let i = 0; i < n; i++){ const r = f(rep[i]); let c = comp.get(r); if (!c){ c = {x0:1e9, x1:-1e9, z0:1e9, z1:-1e9, y0:1e9, y1:-1e9}; comp.set(r, c); } v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+      c.x0 = Math.min(c.x0, v.x); c.x1 = Math.max(c.x1, v.x); c.z0 = Math.min(c.z0, v.z); c.z1 = Math.max(c.z1, v.z); c.y0 = Math.min(c.y0, v.y); c.y1 = Math.max(c.y1, v.y); }
+    const bld = new Set(), ground = new Set();
+    for (const [r, c] of comp){
+      if (c.y1 - c.y0 < 1.5 && c.y1 < gy + 3){ ground.add(r); continue; }                                            // street-level ground (the city has its own)
+      bld.add(r); }                                                                                                     // the rest is built into the project: kept whole (roof glass, copings and columns included)
+    const out = [];
     for (let t = 0; t < I.length; t += 3){ const r = f(rep[I[t]]);
-      if (keep.has(r)) { out.push(I[t], I[t+1], I[t+2]); continue; }
-      if (!flat.has(r)) continue;
+      if (bld.has(r)) { out.push(I[t], I[t+1], I[t+2]); continue; }
+      if (!ground.has(r)) { cut++; continue; }
       v.fromBufferAttribute(P, I[t]).applyMatrix4(o.matrixWorld); a.fromBufferAttribute(P, I[t+1]).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I[t+2]).applyMatrix4(o.matrixWorld);
-      if (isLand(v.x, v.z) && isLand(a.x, a.z) && isLand(b.x, b.z)) out.push(I[t], I[t+1], I[t+2]); }
-    geo.setIndex(out); geo.computeBoundingSphere();
+      const cx = (v.x + a.x + b.x)/3, cz = (v.z + a.z + b.z)/3;
+      if (inRect(cx, cz, GR) && isLand(v.x, v.z) && isLand(a.x, a.z) && isLand(b.x, b.z)) out.push(I[t], I[t+1], I[t+2]); else cut++; }
+    kept += out.length/3; geo.setIndex(out); geo.computeBoundingSphere();
   });
+  console.log('[venice quarter] kept', kept, 'cut', cut);
 }
 
 // MOE #1's park (dropped from the game model): Landscape, Paths and Water from the viewer's model, aligned on the obelisk
 async function addMoeSite(scene0, g, loader, gy){
-  const site = (await loader.loadAsync('models/moe-site.glb?v=1')).scene, box = (n) => { let b = null; n.updateMatrixWorld(true); n.traverse(o => { if (o.isMesh && /^Monument/.test(o.name) && !/_lod/.test(o.name)) b = new THREE.Box3().setFromObject(o); }); return b; };
+  const site = (await loader.loadAsync(SMALL ? 'models/phone/moe-site.glb?v=908' : 'models/moe-site.glb?v=1')).scene, box = (n) => { let b = null; n.updateMatrixWorld(true); n.traverse(o => { if (o.isMesh && /^Monument/.test(o.name) && !/_lod/.test(o.name)) b = new THREE.Box3().setFromObject(o); }); return b; };
   const holder = new THREE.Group(); holder.add(site); g.add(holder); g.updateMatrixWorld(true);
   const a = box(scene0), v = box(site); if (!a || !v) { g.remove(holder); return; }
   const d = a.min.clone().sub(v.min), w0 = g.getWorldPosition(new THREE.Vector3()); holder.position.copy(g.worldToLocal(w0.add(d)));
@@ -1100,6 +1288,8 @@ PROJECTS.forEach((pr,i) => { if (pr.group!==grp){ grp = pr.group; const h = docu
 $('cback').onclick = () => select(-1); $('mOrbit').onclick = () => setMode('orbit'); $('mWalk').onclick = () => setMode('walk');
 // the Context toggle is gone: the city always shows its realistic, coloured version (ctxMode stays 0)
 $('cshake').onclick = shake;
+if (matchMedia('(pointer:coarse)').matches) $('fopen').textContent = 'Look closer';
+if (matchMedia('(pointer:coarse)').matches) $('welcome').querySelector('p').innerHTML = 'Run the city. Drag on the <b>left</b> of the screen to move and on the <b>right</b> to look. <b>Jump</b> climbs ledges and kicks off walls, <b>Slide</b> slides, <b>View</b> swaps first and third person. Find the golden gem hidden at every project and tap <b>Look closer</b> near one to open its file. <b>Projects</b> in the bar below flies you to any of them.';   // phones and tablets: touch, not keys
 $('wWalk').onclick = () => { $('welcome').hidden = true; canvas.focus(); };
 $('wOrbit').onclick = () => { $('welcome').hidden = true; setMode('orbit'); o.t.set(-290,LAND,4); o.r = 60; select(-1); };
 document.querySelectorAll('#list button, #modes button').forEach(b => b.addEventListener('click', () => { stopIntro(); $('welcome').hidden = true; }, true)); $('bleave').onclick = () => leaveGlobe(false);
@@ -1217,17 +1407,19 @@ $('mView').onclick = () => setThird(!third); addEventListener('keydown', e => { 
 
 // ---------- hook-up point for the HUD (hud.js): the city's state and the few actions the HUD may take ----------
 Object.assign(window.__world, {THREE, scene, camera, renderer, canvas, PROJECTS, markers, hits, globeHit, walk, sun, LAND, isLand, frameHooks:[], clickHooks:[],
-  keys, pieces, avatar, composer, bloom, hemi:scene.children.find(o => o.isHemisphereLight), ENV_NIGHT, ENV_DAY, sea, ring, globe, inside, SEA, INSIDE, ARCH_X, ARCH_Z, START, ROAD, TOP, ASPH, orbit:o, goal:g, interact, setThird,
+  NIGHTMAP, NIGHTG, SMALL, keys, pieces, avatar, composer, bloom, hemi:scene.children.find(o => o.isHemisphereLight), ENV_NIGHT, ENV_DAY, sea, ring, globe, inside, SEA, INSIDE, ARCH_X, ARCH_Z, START, ROAD, TOP, ASPH, orbit:o, goal:g, interact, setThird,
   setAim: i => { aim = i; }, select, setMode,
   setNight: n => { NIGHTU.value = n; scene.environment = n > .5 ? ENV_NIGHT : ENV_DAY; if (neon) neon.visible = n > .4; sea.material.color.set(0x6f9bb3).lerp(new THREE.Color(0x0d1a26), n); lamps.forEach(l => l.material.color.set(0x8d8473).lerp(new THREE.Color(0xffe1ad), n)); if (streetLamps) streetLamps.material.color.set(0x8d8473).lerp(new THREE.Color(0xffd29a), n); ads.forEach(m => m.color.setScalar(.4 + .6*n)); },
   teleport: (x,z) => { walkGoal = null; walk.pos.x = x; walk.pos.z = z; }, walkTo: (x,z) => { walkGoal = [x,z]; }});
 Object.defineProperties(window.__world, {third:{get:() => third}, aim:{get:() => aim}, mode:{get:() => mode}, inGlobe:{get:() => inGlobe}, stamina:{get:() => stamina}, winded:{get:() => winded}});   // live values, not copies
-const gameReady = import('./hud.js?v=' + Date.now()).then(m => m.init(window.__world)).catch(e => console.error('HUD failed to load', e))
-  .then(() => import('./game.js?v=' + Date.now())).then(m => m.init(window.__world)).catch(e => console.error('Game failed to load', e))
-  .then(async G => { for (const f of ['ride', 'figures', 'realism', 'traffic', 'lod']) { try { (await import('./' + f + '.js?v=' + Date.now())).init(window.__world); } catch (e) { console.error(f + ' failed to load', e); } } return G; });
+const LATER = ['ride', 'figures', 'realism', 'traffic', 'nightlife', 'lod'].map(f => [f, import('./' + f + '.js?v=' + BUILD).catch(e => ({init(){ throw e; }}))]);   // all fetched at once, started in order below
+const gameReady = import('./hud.js?v=' + BUILD).then(m => m.init(window.__world)).catch(e => console.error('HUD failed to load', e))
+  .then(() => import('./game.js?v=' + BUILD)).then(m => m.init(window.__world)).catch(e => console.error('Game failed to load', e))
+  .then(async G => { for (const [f, mod] of LATER) { try { (await mod).init(window.__world); } catch (e) { console.error(f + ' failed to load', e); } } return G; });
 
 load().then(async () => { placeProjects(); setCtx(); $('load').hidden = true; intro = 1; introT = performance.now(); await buildMarkers(); await buildAds(); const G = await gameReady; if (G) G.worldLoaded(); })
   .catch(e => { $('load').textContent = 'Could not load the models: ' + e.message; console.error(e); });
 </script>
+<script src="site-bar.js?v=8"></script>
 </body>
 </html>

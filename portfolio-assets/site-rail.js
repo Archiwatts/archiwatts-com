@@ -9,7 +9,7 @@
   var PROJECTS = [['Hive', 'Hive/Hive.html'], ['Phalanstery', 'Phalanstery/Phalanstery.html'], ['Tranquil River', 'Tranquil-River/Tranquil-River.html'], ['Net Zero School', 'Net-Zero-School/Net-Zero-School.html'],
     ['North Beach Youth Center', 'interactive/north-beach-youth-center/index.html'], ['Venice Apartments', 'interactive/venice-apartments/index.html'], ['Allure Waterways', 'interactive/allure-waterways/index.html'],
     ['Museum of Emotions', 'interactive/museum-of-emotions/index.html'], ['East Tennessee Cantilever Barn', 'interactive/east-tennessee-cantilever-barn/index.html'], ['Wheels on Water', 'interactive/wheels-on-water/index.html'],
-    ['Bench Boat', 'interactive/bench-boat/index.html'], ['Bench D9', 'interactive/bench-d9/index.html'], ['A Moment in Monument', 'interactive/winter-station-2027/index.html']];
+    ['A Moment in Monument', 'interactive/winter-station-2027/index.html']];
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function href(p) { return ROOT + p; }
   function isHere(p) { var dir = new URL(href(p), location.href).pathname.replace(/[^\/]*$/, ''); return here.indexOf(dir) === 0; }

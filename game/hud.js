@@ -121,7 +121,7 @@ export function init(W){
   }
 
   // ---------- maps: the corner map follows you; the full map (M) shows the whole city. Click either to travel. ----------
-  const mapImg = new Image(); mapImg.src = 'markup/minimap.png?v=' + Date.now();
+  const mapImg = new Image(); mapImg.src = 'markup/minimap.png?v=' + (window.__BUILD || Date.now());
   function drawMap(ctx, size, cx, cz, radius, hx, hz, dot){
     const s = size/(2*radius), P = where(), hd = heading();
     ctx.fillStyle = '#31566a'; ctx.fillRect(0,0,hx*2,hz*2);
@@ -175,13 +175,13 @@ export function init(W){
   });
 
   // ---------- time of day ----------
-  const hemi = scene.children.find(o => o.isHemisphereLight), DAY = new THREE.Color(0xa9c3d1), DAWN = new THREE.Color(0xe9b98f), NIGHT = new THREE.Color(0x52658a), WARM = new THREE.Color(0xffb37a), WHITE = new THREE.Color(0xffffff), sky = DAY.clone();
+  const hemi = scene.children.find(o => o.isHemisphereLight), DAY = new THREE.Color(0xa9c3d1), DAWN = new THREE.Color(0xe9b98f), NIGHT = new THREE.Color(0x52658a), WARM = new THREE.Color(0xffa866), WHITE = new THREE.Color(0xfff2de), sky = DAY.clone();
   const DARK = new THREE.Color(0x080c18), MOON = new THREE.Color(0x9db4ff), NEON_SKY = new THREE.Color(0xa77dff), NEON_BOUNCE = new THREE.Color(0x1f8fa8);
   function setSun(hr){   // 06:00-18:00 the sun crosses the sky; after about 18:00 it turns to night: dark sky, moonlight, lit windows and neon
     const t = Math.min(1, (hr-6)/14), el = Math.max(.07, Math.sin(Math.PI*t)), az = Math.PI*t, e = Math.min(1.45, el*1.08), c = Math.cos(e), n = Math.min(1, Math.max(0, (hr-18.2)/1.6));
     W.sun.position.set(Math.cos(az)*c, Math.sin(e), .45*c + .1); if (n > .5) W.sun.position.set(-.4,.8,.45);
     W.sun.intensity = (.8 + 2.6*el)*(1-n) + .22*n; W.sun.color.copy(WARM).lerp(WHITE, Math.min(1, el*1.7)).lerp(MOON, n);   // stronger sun, softer fill, so shadows read
-    if (hemi){ hemi.intensity = (.7 + .65*el)*(1-n) + .85*n; hemi.color.set(0xffffff).lerp(NEON_SKY, n*.7); hemi.groundColor.set(0x8a8f98).lerp(NEON_BOUNCE, n*.8); }   // night: violet sky light, teal bounce, like neon on wet streets
+    if (hemi){ hemi.intensity = (.7 + .65*el)*(1-n) + .85*n; hemi.color.set(0xcfe2ff).lerp(NEON_SKY, n*.7); hemi.groundColor.set(0xa39684).lerp(NEON_BOUNCE, n*.8); }   // night: violet sky light, teal bounce, like neon on wet streets
     sky.copy(DAWN).lerp(DAY, Math.min(1, el*1.5)).lerp(DARK, n); W.setNight(n);
     $('ghSunO').textContent = no2(Math.floor(hr)) + ':' + no2(Math.round((hr%1)*60));
   }  $('ghSun').addEventListener('input', e => setSun(+e.target.value)); setSun(22);   // the city opens at night

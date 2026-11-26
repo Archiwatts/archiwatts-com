@@ -19,7 +19,7 @@ export function init(W){
 
   // ---------- physical sky (seen) and its copy (for reflections and the haze colour) ----------
   const gain = s => { s.material.uniforms.skyGain = {value:SKY_GAIN}; s.material.fragmentShader = 'uniform float skyGain;\n' + s.material.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * skyGain, 1.0 );'); s.userData.noCollide = true; return s; };
-  const setSkyLook = u => { u.turbidity.value = 3.2; u.rayleigh.value = 1.8; u.mieCoefficient.value = .004; u.mieDirectionalG.value = .82; };
+  const setSkyLook = u => { u.turbidity.value = 4.2; u.rayleigh.value = 2.3; u.mieCoefficient.value = .006; u.mieDirectionalG.value = .84; };   // Miami: deep blue overhead, a warm salt haze at the horizon
   const sky = gain(new Sky()); sky.scale.setScalar(20000); sky.material.depthWrite = false; sky.renderOrder = -10; sky.frustumCulled = false; setSkyLook(sky.material.uniforms); scene.add(sky);
   const envScene = new THREE.Scene(), skyE = gain(new Sky()); skyE.scale.setScalar(400); setSkyLook(skyE.material.uniforms); envScene.add(skyE);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 32), new THREE.MeshBasicMaterial({color:0x3a3d40})); ground.rotation.x = -Math.PI/2; ground.position.y = -6; envScene.add(ground);   // the city below the horizon, for reflections
@@ -60,14 +60,17 @@ export function init(W){
   comp.addPass(new OutputPass());
   const smaa = new SMAAPass(innerWidth*renderer.getPixelRatio(), innerHeight*renderer.getPixelRatio()); comp.addPass(smaa);
   const grade = new ShaderPass({
-    uniforms:{tDiffuse:{value:null}, uTime:{value:0}, uNight:{value:0}, uVig:{value:.32}},
+    uniforms:{tDiffuse:{value:null}, uTime:{value:0}, uNight:{value:0}, uVig:{value:.32}, uLow:{value:0}},
     vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader:`uniform sampler2D tDiffuse; uniform float uTime, uNight, uVig; varying vec2 vUv;
+    fragmentShader:`uniform sampler2D tDiffuse; uniform float uTime, uNight, uVig, uLow; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299, .587, .114));
-        c = mix(vec3(l), c, 1.06);                                                            // a touch more colour
-        c += mix(vec3(.018, .006, -.016), vec3(-.01, .0, .02), uNight) * (l - .45);             // warm lights / cool shade (cooler at night)
-        c = c * c * (3. - 2. * c) * .18 + c * .82;                                              // gentle S-curve
+        float day = 1. - uNight;
+        c = mix(vec3(l), c, 1.06 + .1 * day + .08 * uNight);                                    // Miami colour: richer by day, neon-saturated at night
+        c += day * (vec3(-.016, .008, .03) * (1. - smoothstep(.0, .5, l)) + vec3(.035, .014, -.028) * smoothstep(.45, 1., l));   // teal shade, golden light
+        c += day * uLow * vec3(.03, .01, -.02);                                                 // golden hour: the whole frame warms
+        c += uNight * vec3(.012, -.006, .03) * (1. - smoothstep(.0, .4, l));                    // night: violet in the dark, like the neon
+        c = c * c * (3. - 2. * c) * (.18 + .08 * day) + c * (.82 - .08 * day);                  // S-curve, a little punchier by day
         float d = distance(vUv, vec2(.5)); c *= mix(1., smoothstep(.95, .3, d), uVig);          // lens vignette
         c += (h(vUv * 913. + uTime) - .5) * .014;                                               // fine film grain
         gl_FragColor = vec4(c, 1.); }`});
@@ -112,7 +115,7 @@ export function init(W){
       tmp.copy(hudSky).lerp(haze, dayK); scene.fog.color.copy(tmp); scene.background.copy(tmp);
       const far = W.mode === 'walk' ? 0 : W.orbit.r; scene.fog.near = 380 + far*.8; scene.fog.far = 5200 + far*2.1;
     }
-    grade.uniforms.uTime.value = (now % 10000)*.001; grade.uniforms.uNight.value = night;
+    grade.uniforms.uTime.value = (now % 10000)*.001; grade.uniforms.uNight.value = night; grade.uniforms.uLow.value = Math.max(0, Math.min(1, (.45 - sunDir.y) / .35));
     if (document.visibilityState === 'visible' && lastNow){   // ignore gaps (tab switch, loading hitch) over 250 ms
       const d = now - lastNow; if (d < 250){ fAcc += d; if (++fN >= 60){ const avg = fAcc/fN; fAcc = fN = 0;
         const next = avg > 24 ? Math.max(.6, dyn - .1) : avg < 15 ? Math.min(1, dyn + .05) : dyn;
@@ -121,7 +124,7 @@ export function init(W){
   });
   W.render = () => {
     if (q === 'low') return false;
-    bloom.enabled = night > .35 && !W.inGlobe;
+    bloom.enabled = !W.inGlobe; if (night > .35){ bloom.strength = .85; bloom.threshold = .72; } else { bloom.strength = .22; bloom.threshold = .92; }   // a soft glint off glass and water by day
     if (ao){ const far = W.mode !== 'walk' && W.orbit.r > 450;   // ambient occlusion has a 3 m radius: invisible (and costly) from a far orbit view
       const on = !far; if (ao.enabled !== on){ ao.enabled = on; renderPass.enabled = !on; } }
     comp.render(); return true;

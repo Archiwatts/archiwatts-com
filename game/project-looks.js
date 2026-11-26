@@ -26,15 +26,17 @@ export async function applyPageLook(slug, root, THREE, frameHooks){
     if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
     const mm = /^(?:project|context)?(.*?)__([A-Za-z]+?)(?:_lod)?$/.exec(o.name || ''); if (!mm || !L.PAL[mm[2]]) return;
     const grp = mm[1], key = mm[2];
-    let code, id, setup;
+    let code, id, setup, keepCtx = false;
     if (slug === 'venice-apartments'){
       const role = /^Main_apartment/.test(grp) ? 'main' : /^Team_buildings/.test(grp) ? 'team' : 'city';
+      const mass = role === 'city' && /^(Plaster|Stone|Glazing|Metal)$/.test(key); keepCtx = mass;   // the page draws its neighbours as one massing (project-look.js): stucco walls, tiled pitched roofs; some of those roofs sit in the Glazing and Stone meshes
       id = role + '/' + key;
-      code = key === 'Plaster' ? L.CODE[role + 'Plaster'] : key === 'Brick' ? L.CODE.brick : key === 'Stone' && role !== 'team' ? L.CODE.stone : key === 'Landscape' ? L.CODE.grass : key === 'Water' ? L.CODE.water : null;
+      code = mass ? L.CODE.cityPlaster : key === 'Plaster' ? L.CODE[role + 'Plaster'] : key === 'Brick' ? L.CODE.brick : key === 'Stone' && role !== 'team' ? L.CODE.stone : key === 'Landscape' ? L.CODE.grass : key === 'Water' ? L.CODE.water : null;
       setup = m => {   // the page's per-role colours (venice-look.js run())
         if (key === 'Metal' && role === 'main') m.color.set('#2a3133');
         if (role === 'team'){ if (key === 'Metal') m.color.set('#8d9496'); if (key === 'Stone') m.color.set('#d7d1c5'); if (key === 'Glazing'){ m.color.set('#b8d0da'); m.opacity = .5; } if (key === 'Brick') m.color.set('#c9927c'); }
-        if (key === 'Water'){ m.roughness = .12; m.metalness = .05; m.opacity = .96; } };
+        if (key === 'Water'){ m.roughness = .12; m.metalness = .05; m.opacity = .96; }
+        if (mass){ const q = L.PAL.Plaster; m.color.set(q.c); m.roughness = q.r; m.metalness = 0; m.transparent = false; m.opacity = 1; m.depthWrite = true; } };
     } else {
       id = key;
       code = L.CODE[L.VAR[key]] || '';
@@ -42,7 +44,7 @@ export async function applyPageLook(slug, root, THREE, frameHooks){
     }
     let m = own[id];
     if (!m){
-      const old = o.material, p = L.PAL[key];
+      const old = o.material, p = L.PAL[key], kc = keepCtx;
       m = own[id] = old.clone(); m.color.set(p.c); m.roughness = p.r; m.metalness = p.m || 0; m.map = null;
       if (p.o){ m.transparent = true; m.opacity = p.o; m.depthWrite = false; m.side = THREE.DoubleSide; }
       if (setup) setup(m);
@@ -56,7 +58,7 @@ export async function applyPageLook(slug, root, THREE, frameHooks){
             .replace('#include <color_fragment>', '#include <color_fragment>\n' + code)
             .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (L.FRAG_HEAD.includes('spA') ? ' normal = normalize(normal - spA*(viewMatrix*vec4(spG,0.)).xyz);' : ''));
           sh.uniforms.uMass = {value: 0};
-          if (sh.uniforms.cityCtx) sh.uniforms.cityCtx = {value: 0};   // the page's own colours, not the city's context paint
+          if (sh.uniforms.cityCtx && !kc) sh.uniforms.cityCtx = {value: 0};   // the page's own colours, not the city's context paint (Venice's neighbours keep it: Italian render, windows, shutters, tiles)
         };
         m.customProgramCacheKey = () => prevKey() + '-look-' + slug + '-' + id;
       }

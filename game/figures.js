@@ -5,7 +5,7 @@
 export function init(W){
   const {THREE, scene, camera} = W, $ = id => document.getElementById(id), P = W.game.P;
   const FW = 256, FH = 512, FRAMES = 19, ACOLS = 10, AROWS = 2;   // 0 stand · 1-4 walk · 5-8 run · 9 air · 10 slide · 11 climb · on wheels: 12 ride · 13 air · 14 grind · 15 manual · 16 scooter · 17 push · 18 bail
-  const SKETCH = true;   // the player is the flat 2D sketch sheet; false brings back the 3D jointed rig
+  const SKETCH = false;   // the player is the 3D jointed rig (true brings back the flat 2D sketch sheet)
   const FIGS = [
     // every figure stands 5'6" (1.676 m) head to toe: s scales the 2D sketch, rs the 3D rig (measured, so hats and hoods are included)
     {key:'commuter', name:'The Commuter', col:'#2f6fe0', body:'coat',  head:'box',   s:.927, rs:.898},
@@ -226,7 +226,7 @@ export function init(W){
       b.append(cv, f.name.replace('The ', '')); b.onclick = () => { choose(f.key, true); $('gmPick').hidden = true; }; g.appendChild(b); });
     return g;
   }
-  const welcome = $('welcome'); if (welcome){ const h = document.createElement('small'); h.textContent = 'Choose your figure (third person, V)'; h.style.cssText = 'display:block;margin-top:10px'; const row = welcome.querySelector('.row'); welcome.insertBefore(h, row); welcome.insertBefore(picker(), row); }
+  const welcome = $('welcome'); if (welcome){ const h = document.createElement('small'); h.textContent = matchMedia('(pointer:coarse)').matches ? 'Choose your figure (third person)' : 'Choose your figure (third person, V)'; h.style.cssText = 'display:block;margin-top:10px'; const row = welcome.querySelector('.row'); welcome.insertBefore(h, row); welcome.insertBefore(picker(), row); }
   document.body.insertAdjacentHTML('beforeend', '<div id="gmPick" hidden><span>Choose your figure</span><small>Shown in third person · P or Esc closes</small></div>');
   $('gmPick').appendChild(picker());
   const modes = $('modes'); if (modes){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Figure'; b.onclick = () => $('gmPick').hidden = !$('gmPick').hidden; modes.insertBefore(b, $('hint')); }
@@ -258,6 +258,46 @@ export function init(W){
   crowdMat.customProgramCacheKey = () => 'crowd1';
   const shadowMat = new THREE.MeshBasicMaterial({map:shadow.material.map, transparent:true, opacity:.75, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
   const people = []; let crowd = null, crowdShadow = null;
+  // ---- the crowd in 3D: one low-poly person (head, hair, torso, arms, legs, shoes), instanced; the vertex shader swings each
+  // limb about its hip or shoulder by the walker's own phase, and colours every zone per instance (skin, top, bottoms, hair, shoes)
+  function person(){
+    const parts = [], add = (geo, part, zone) => { const n = geo.attributes.position.count; geo.setAttribute('aPart', new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1));
+      geo.setAttribute('aZone', new THREE.Float32BufferAttribute(new Float32Array(n).fill(zone), 1)); geo.deleteAttribute('uv'); parts.push(geo.index ? geo.toNonIndexed() : geo); };
+    const cyl = (r0, r1, h, y, x = 0, z = 0, seg = 6) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg); g.translate(x, y + h / 2, z); return g; };
+    for (const sd of [-1, 1]){ const part = sd < 0 ? 1 : 2;
+      add(cyl(.07, .075, .42, .5, sd * .095), part, 2);                                    // thigh (bottoms)
+      add(cyl(.055, .065, .44, .08, sd * .095), part, 2);                                  // shin
+      const sh = new THREE.BoxGeometry(.11, .08, .26); sh.translate(sd * .095, .04, .04); add(sh, part, 4); }   // shoe
+    const tor = new THREE.CylinderGeometry(.19, .16, .56, 8); tor.scale(1, 1, .62); tor.translate(0, 1.2, 0); add(tor, 0, 1);   // torso (top)
+    const hip = new THREE.CylinderGeometry(.165, .17, .14, 8); hip.scale(1, 1, .64); hip.translate(0, .95, 0); add(hip, 0, 2);
+    for (const sd of [-1, 1]){ const part = sd < 0 ? 3 : 4;
+      add(cyl(.05, .055, .32, 1.12, sd * .225), part, 1);                                  // upper arm (sleeve)
+      add(cyl(.04, .045, .26, .86, sd * .225), part, 0);                                   // forearm (skin)
+      const hd = new THREE.SphereGeometry(.045, 6, 4); hd.translate(sd * .225, .83, 0); add(hd, part, 0); }
+    add(cyl(.05, .055, .08, 1.48), 0, 0);                                                    // neck
+    const head = new THREE.SphereGeometry(.11, 10, 8); head.scale(.92, 1.05, 1); head.translate(0, 1.63, 0); add(head, 0, 0);
+    const hair = new THREE.SphereGeometry(.118, 10, 6, 0, Math.PI * 2, 0, Math.PI * .5); hair.scale(.94, 1, 1.02); hair.translate(0, 1.645, -.01); add(hair, 0, 3);
+    const nose = new THREE.BoxGeometry(.03, .04, .04); nose.translate(0, 1.62, .11); add(nose, 0, 0);
+    const g = mergeAll(parts); g.computeVertexNormals(); return g; }
+  function mergeAll(list){ let n = 0; list.forEach(g => n += g.attributes.position.count); const out = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'aPart', 'aZone']){ const sz = list[0].attributes[k].itemSize, arr = new Float32Array(n * sz); let o = 0; list.forEach(g => { arr.set(g.attributes[k].array, o); o += g.attributes[k].array.length; }); out.setAttribute(k, new THREE.BufferAttribute(arr, sz)); }
+    return out; }
+  const crowd3Mat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.82, metalness:0});
+  crowd3Mat.onBeforeCompile = sh => {
+    sh.vertexShader = 'attribute float aPart, aZone; attribute float aPhase, aWalk; attribute vec3 aSkin, aTop, aBot, aHair, aShoe; varying vec3 vZone;\n' + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' +
+        ' float sw = sin(aPhase * 6.2831853) * .55 * aWalk, ang = aPart < .5 ? 0. : aPart < 1.5 ? sw : aPart < 2.5 ? -sw : aPart < 3.5 ? -sw * .8 : sw * .8;\n' +
+        ' float pv = aPart > 2.5 ? 1.43 : .93; float ca = cos(ang), sa = sin(ang);\n' +
+        ' objectNormal = vec3(objectNormal.x, ca * objectNormal.y - sa * objectNormal.z, sa * objectNormal.y + ca * objectNormal.z);')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+        ' float yy = transformed.y - pv; transformed = vec3(transformed.x, pv + ca * yy - sa * transformed.z, sa * yy + ca * transformed.z);\n' +
+        ' transformed.y += abs(sin(aPhase * 6.2831853)) * .035 * aWalk;\n' +
+        ' vZone = aZone < .5 ? aSkin : aZone < 1.5 ? aTop : aZone < 2.5 ? aBot : aZone < 3.5 ? aHair : aShoe;');
+    sh.fragmentShader = 'varying vec3 vZone;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vZone;');
+  };
+  crowd3Mat.customProgramCacheKey = () => 'crowd3d-1';
+  const SKIN = [0xf1c9a5, 0xe0ac86, 0xc68a62, 0x9c6644, 0x75482c, 0x4f3020], TOPS = [0xffffff, 0x1f2933, 0xd8344f, 0x2f6fe0, 0xf2c14e, 0x2f8a4a, 0xe07a5f, 0x8e6bbf, 0x7fc8c2, 0xf28ab2, 0x3d405b, 0xe9e2d0],
+    BOTS = [0x2c3e57, 0x1d1f24, 0x6b5b4b, 0xc8b89a, 0x4a5a6a, 0x2b2b2b, 0x7d8b5a, 0xe6e2d8], HAIR = [0x1b1410, 0x3b2516, 0x6a4325, 0xb9895a, 0xe3cf9b, 0x8c8c8c, 0x101010], SHOE = [0xf4f4f4, 0x111111, 0x6b4a2f, 0xd8344f, 0x2f6fe0];
 
   function spot(x, z, out){   // a free spot on the ground near (x, z): open sky above it and nothing within reach of a body
     o.set(x, LANDY + 60, z); if (!W.game.cast(o, DOWN, 80, hit) || hit.normal.y < .8) return false;
@@ -267,13 +307,13 @@ export function init(W){
   }
   const LANDY = W.LAND, UP = new THREE.Vector3(0, 1, 0), pt = new THREE.Vector3();
   function spawnCrowd(){
-    const low = W.realism && W.realism.quality === 'low', N = low ? 140 : 440, homes = [];
-    homes.push({x:-280, z:0, r:12, n:7});                                                             // the arrival quay by the globe
+    const low = W.SMALL || W.realism && W.realism.quality === 'low', N = low ? 220 : 700, homes = [];   // busy streets (phones: always the light count)
+    const ST = W.START || [-280, 0]; homes.push({x:ST[0], z:ST[1], r:12, n:7});                       // the arrival quay by the globe
     W.markers.children.forEach(m => homes.push({x:m.position.x, z:m.position.z, r:26, n:low ? 5 : 11})); // around every project's marker
-    homes.push({x:-250, z:0, r:30, n:8});                                                             // the street past the arch
+    homes.push({x:ST[0] + 30, z:ST[1], r:30, n:8});                                                   // the street past the arch
     const R = rng(4242);
     let guard = 0; while (homes.reduce((a, h) => a + h.n, 0) < N && guard++ < 4000){                 // the rest on streets and squares across the city
-      const x = -500 + R()*1300, z = -700 + R()*1350; if (spot(x, z, pt)) homes.push({x, z, r:40, n:2 + Math.floor(R()*4)}); }
+      const G = W.city && W.city.ground, x = G ? G.x0 + R()*G.w*G.px : -500 + R()*1300, z = G ? G.z0 + R()*G.h*G.px : -700 + R()*1350; if (spot(x, z, pt)) homes.push({x, z, r:40, n:2 + Math.floor(R()*4)}); }   // anywhere on the city's land
     for (const h of homes){
       let made = 0, tries = 0; const heading = R()*Math.PI*2, speed = 1.1 + R()*.45, idle = R() < .3;
       while (made < h.n && tries++ < h.n*12 && people.length < N){
@@ -282,25 +322,24 @@ export function init(W){
         people.push({p:pt.clone(), home:new THREE.Vector3(h.x, pt.y, h.z), leash:h.r + 35, dir:heading + (R() - .5)*.5, speed:speed*(kid ? .9 : 1) * (.94 + R()*.12),
           idle:idle && made < 2, s:VARS[v].s*(kid ? .72 : .97 + R()*.06), v, ph:R(), probe:R()*.5, ty:pt.y, flip:1}); made++; }
     }
-    const geo = plane.clone(), n = people.length;
-    geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(n*2), 2));
-    geo.setAttribute('aFlip', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1));
-    crowd = new THREE.InstancedMesh(geo, crowdMat, n); crowd.frustumCulled = false; crowd.userData.noCollide = true; crowd.renderOrder = 2;
-    crowdShadow = new THREE.InstancedMesh(sg, shadowMat, n); crowdShadow.frustumCulled = false; crowdShadow.userData.noCollide = true;
-    people.forEach((q, i) => geo.attributes.aCell.setX(i, q.v));
-    scene.add(crowdShadow, crowd); console.log('[crowd]', n, 'people in', homes.length, 'places');
+    const geo = person(), n = people.length, C3 = new THREE.Color(), ia = (k, sz) => geo.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    ['aSkin', 'aTop', 'aBot', 'aHair', 'aShoe'].forEach(k => ia(k, 3)); ia('aPhase', 1); ia('aWalk', 1);
+    const pick = (A, i, k) => C3.setHex(A[Math.floor(R() * A.length)]).toArray(geo.attributes[k].array, i * 3);
+    people.forEach((q, i) => { pick(SKIN, i, 'aSkin'); pick(TOPS, i, 'aTop'); pick(BOTS, i, 'aBot'); pick(HAIR, i, 'aHair'); pick(SHOE, i, 'aShoe'); });
+    crowd = new THREE.InstancedMesh(geo, crowd3Mat, n); crowd.frustumCulled = false; crowd.userData.noCollide = true; crowd.castShadow = !W.SMALL;
+    crowdShadow = new THREE.InstancedMesh(sg, shadowMat, n); crowdShadow.visible = false;   // (the 2D crowd's hatched shadows; the 3D crowd casts real ones)
+    scene.add(crowd); console.log('[crowd]', n, '3D people in', homes.length, 'places');
   }
   (function wait(){ if (W.game && W.game.gems && W.game.gems.length) spawnCrowd(); else setTimeout(wait, 400); })();
 
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), POS = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0), fd = new THREE.Vector3(), cR = new THREE.Vector3();
   W.frameHooks.push((now, rdt) => {
     if (!crowd) return;
-    const show = !W.inGlobe; crowd.visible = crowdShadow.visible = show; if (!show) return;
-    const dt = Math.min(.05, rdt || .016), cam = camera.position, cell = crowd.geometry.attributes.aCell, flp = crowd.geometry.attributes.aFlip;
+    const show = !W.inGlobe; crowd.visible = show; if (!show) return;
+    const dt = Math.min(.05, rdt || .016), cam = camera.position, aPh = crowd.geometry.attributes.aPhase, aWk = crowd.geometry.attributes.aWalk;
     cR.set(1, 0, 0).applyQuaternion(camera.quaternion); cR.y = 0; cR.normalize();
     sunD.copy(W.sun.position).sub(W.sun.target.position).normalize();
     const el = Math.max(.12, sunD.y), len = Math.min(6.5, 1.85/Math.tan(Math.asin(Math.min(.99, el))) + .4), sRot = Math.atan2(sunD.x, sunD.z);
-    crowdMat.color.setScalar(1 - .55*night); shadowMat.opacity = .75*(1 - night*.85);
     const pl = W.mode === 'walk' ? P.pos : null;
     for (let i = 0; i < people.length; i++){
       const q = people[i], far = Math.abs(q.p.x - cam.x) + Math.abs(q.p.z - cam.z) > 700;
@@ -319,13 +358,10 @@ export function init(W){
         q.ph += q.speed*dt*1.15/(q.s/.95);
       }
       if (pl){ const dx = q.p.x - pl.x, dz = q.p.z - pl.z, d = Math.hypot(dx, dz); if (d < .75 && d > 1e-3 && Math.abs(q.p.y - pl.y) < 1.5){ q.p.x += dx/d*(.75 - d); q.p.z += dz/d*(.75 - d); } }   // step aside for the runner
-      const frame = q.idle || far ? 0 : 1 + Math.floor((((q.ph % 1) + 1) % 1)*4);
-      if (cell.getY(i) !== frame) cell.setY(i, frame);
-      const side = Math.cos(q.dir)*cR.x + Math.sin(q.dir)*cR.z, fl = q.idle ? (i % 2 ? 1 : -1) : (Math.abs(side) > .2 ? (side < 0 ? -1 : 1) : q.flip); q.flip = fl; flp.setX(i, fl);
-      M4.makeScale(q.s*1.02, q.s, 1).setPosition(q.p); crowd.setMatrixAt(i, M4);
-      Q.setFromAxisAngle(Yax, sRot); S.set(.95*q.s, 1, len*q.s); POS.set(q.p.x, q.p.y + .03, q.p.z); M4.compose(POS, Q, S); crowdShadow.setMatrixAt(i, M4);
+      aPh.setX(i, q.ph); aWk.setX(i, q.idle || far ? 0 : 1);
+      Q.setFromAxisAngle(Yax, q.idle ? (i * 2.399) % 6.283 : Math.atan2(Math.cos(q.dir), Math.sin(q.dir))); S.setScalar(q.s / .95); M4.compose(q.p, Q, S); crowd.setMatrixAt(i, M4);   // faces the way it walks
     }
-    crowd.instanceMatrix.needsUpdate = crowdShadow.instanceMatrix.needsUpdate = cell.needsUpdate = flp.needsUpdate = true;
+    crowd.instanceMatrix.needsUpdate = aPh.needsUpdate = aWk.needsUpdate = true;
   });
 
   W.figures = {FIGS, choose, people};

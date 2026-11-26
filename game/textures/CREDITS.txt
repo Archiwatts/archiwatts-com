@@ -4,3 +4,7 @@ Resized to 1024 px JPEG for the web.
 nz_brick*.jpg   : Bricks105 from ambientCG.com, CC0 1.0 (public domain), 2K
 nz_timber*.jpg  : Wood092 from ambientCG.com, CC0 1.0 (public domain), 2K
 nz_asphalt*.jpg : Asphalt031 from ambientCG.com, CC0 1.0 (public domain), 2K
+
+pbr/alb.jpg, pbr/nr.jpg (and pbr/m/ for phones): texture arrays packed by game/tools/pack_pbr.py from
+  Bricks085, Planks037A, Concrete034, Plaster001, Metal009, PavingStones128 (ambientCG.com, CC0 1.0, 1K)
+  plus the sets above (Bricks105, Wood092, Grass001, RoofingTiles014A, Asphalt031) and stone.jpg.

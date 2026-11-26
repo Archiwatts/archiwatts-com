@@ -19,7 +19,7 @@ const SOURCES = {
   'museum-of-emotions': { dir: 'interactive/museum-of-emotions' },
   'museum-study-2': { dir: 'interactive/museum-of-emotions/studies/study-2' },
   'museum-study-3': { dir: 'interactive/museum-of-emotions/studies/study-3' },
-  'london-1': { glb: '_source-models/london-vertical-farm/web/ifc-version-1.glb' },   // from the IFC (batched conversion)
+  'london-1': { glb: 'C:/Users/herna/Documents/Codex/archiwatts-large-files/london-vertical-farm/ifc-version-1.glb' },   // from the IFC (batched conversion)
   'london-2': { glb: '_source-models/london-vertical-farm/web/ifc-version-2.glb' }   // from the IFC (real geometry and Revit materials)
 };
 
@@ -29,7 +29,7 @@ async function io() {
 }
 function bytes(slug) {
   const s = SOURCES[slug];
-  if (s.glb) return new Uint8Array(fs.readFileSync(ROOT + s.glb));
+  if (s.glb) return new Uint8Array(fs.readFileSync(/^[A-Za-z]:\//.test(s.glb) ? s.glb : ROOT + s.glb));   // absolute paths: big sources kept outside the repo
   const dir = ROOT + s.dir + '/';
   const parts = fs.readdirSync(dir).filter(f => /^model-part-\d+\.js$/.test(f)).sort();
   const bufs = parts.map(f => { const t = fs.readFileSync(dir + f, 'latin1'); return Buffer.from(t.slice(t.indexOf('"') + 1, t.lastIndexOf('"')), 'base64'); });

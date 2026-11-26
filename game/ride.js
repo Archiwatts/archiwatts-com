@@ -17,7 +17,9 @@ export function init(W){
     spin:0, spinV:0, flip:'', flipName:'', flipT:0, flipDur:.4, flipN:1, grab:0, manual:false, bal:0, balT:0,
     grind:false, gx:0, gz:-1, gs:0, gsp:0, gT:0, gName:'', gSide:false, gCool:0,
     bail:0, bailYaw:0, boardOff:0, boardV:0, landT:0, trickBuf:0, lastLook:-1e9, pitch:0, safeT:0, lastPos:V(1e9,0,0),
-    mvG:false, mvWas:false, mvPreVy:0};
+    mvG:false, mvWas:false, mvPreVy:0, vOff:0, squash:0, tuck:0, carve:0};   // vOff: the board's drawn yaw minus its real one, eased out after a snap (landing, locking onto a rail)
+  const net = () => R.yaw + (R.fakie ? PI : 0) + (R.grind && R.gSide ? PI/2 : 0);                // which way the board itself points
+  const eased = n0 => { R.vOff = ad(R.vOff + n0 - net(), 0); };                                  // keep drawing it where it was, then ease it round
 
   // ================= trick score: names, base points × number of tricks; a combo banks when you roll clean for a moment =================
   const C = {names:[], base:0, mult:0, total:0, best:0, dirty:true, flash:0, flashTop:'', flashPts:'', flashCls:''};
@@ -76,7 +78,7 @@ export function init(W){
   function startGrind(e){
     let dx = e.dx, dz = e.dz, s = e.s; if (dx*P.vel.x + dz*P.vel.z < 0){ dx = -dx; dz = -dz; s = -s; }
     if (R.flip && R.flipT < .75){ bail('Caught the rail mid-flip'); return; }
-    const hv = Math.hypot(P.vel.x, P.vel.z), along = dx*P.vel.x + dz*P.vel.z, f = R.inF, sk = R.mode === 'skate';
+    const n0 = net(), hv = Math.hypot(P.vel.x, P.vel.z), along = dx*P.vel.x + dz*P.vel.z, f = R.inF, sk = R.mode === 'skate';
     let rel = Math.abs(ad(R.yaw, yawOf(dx, dz))); if (rel > PI/2) rel = PI - rel;               // how the board meets the edge (it is the same either way round)
     R.gSide = sk && rel > .95;
     R.gName = sk ? (R.gSide ? 'BOARDSLIDE' : f > .4 ? 'NOSEGRIND' : f < -.4 ? '5-0 GRIND' : rel > .45 ? 'SMITH GRIND' : '50-50 GRIND')
@@ -84,10 +86,11 @@ export function init(W){
     finishAir();
     R.grind = true; R.gx = dx; R.gz = dz; R.gs = s; R.gsp = clamp(R.gSide ? hv*.85 : Math.max(along, hv*.6), 3.2, R.K.maxV); R.gT = 0;
     R.bal = (Math.random() - .5)*.3; R.balT = 0; R.manual = false; R.popped = false; R.air = 0;
-    P.pos.set(e.qx, e.qy, e.qz); R.yaw = yawOf(dx, dz); P.vel.set(dx*R.gsp, s*R.gsp, dz*R.gsp); P.ground = false;
+    P.lift += P.pos.y - e.qy;                                                                   // the board (and the camera) ease onto the edge
+    P.pos.set(e.qx, e.qy, e.qz); R.yaw = yawOf(dx, dz); P.vel.set(dx*R.gsp, s*R.gsp, dz*R.gsp); P.ground = false; eased(n0);
     trick(R.gName, 100);
   }
-  function endGrind(){ R.grind = false; R.gCool = .22; R.landT = 0; R.air = 0; R.popped = false; }
+  function endGrind(){ const n0 = net(); R.grind = false; eased(n0); R.gCool = .22; R.landT = 0; R.air = 0; R.popped = false; }
   function stepGrind(dt, f, s){
     const K = R.K; R.gT += dt;
     R.gsp += (-GRAV*R.gs/Math.sqrt(1 + R.gs*R.gs)*.85 - (R.gSide ? 1.2 : .55))*dt;             // a sloping rail speeds you up going down
@@ -102,7 +105,8 @@ export function init(W){
     if (!n || (e.qx - P.pos.x)*R.gx + (e.qz - P.pos.z)*R.gz < st*.3){                            // off the end of it: fly on
       P.pos.set(px, py, pz); P.vel.set(R.gx*R.gsp, Math.max(0, R.gs*R.gsp), R.gz*R.gsp); endGrind(); return; }
     let dx = e.dx, dz = e.dz, sl = e.s; if (dx*R.gx + dz*R.gz < 0){ dx = -dx; dz = -dz; sl = -sl; }
-    R.gx += (dx - R.gx)*.5; R.gz += (dz - R.gz)*.5; const l = Math.hypot(R.gx, R.gz); R.gx /= l; R.gz /= l; R.gs += (sl - R.gs)*.5;   // follows curves and kinks
+    const kf = 1 - Math.exp(-dt*40);                                                             // follows curves and kinks (the same at any frame rate)
+    R.gx += (dx - R.gx)*kf; R.gz += (dz - R.gz)*kf; const l = Math.hypot(R.gx, R.gz); R.gx /= l; R.gz /= l; R.gs += (sl - R.gs)*kf;
     P.pos.set(e.qx, e.qy, e.qz); P.vel.set(R.gx*R.gsp, R.gs*R.gsp, R.gz*R.gsp); R.yaw = yawOf(R.gx, R.gz); P.ground = false;
   }
   // balance on a grind or a manual: the needle runs away from the middle faster the longer you hold it; push back against it
@@ -144,7 +148,9 @@ export function init(W){
       const lx0 = vel.x - hx*sp, lz0 = vel.z - hz*sp, a = Math.abs(sp), rate = a < .4 ? K.turn*.7 : K.turn + (K.turnHi - K.turn)*Math.min(1, a/14);
       R.yaw -= R.steer*rate*dt*(R.manual ? .75 : 1); hx = -Math.sin(R.yaw); hz = -Math.cos(R.yaw);   // carve: the speed turns with the board
       if (f > .15 && !R.manual){
-        if (sp < K.top){ const ph = R.pushT % 1; R.push = true; if (ph < K.on) sp += K.push/K.on*f*dt*(1 - Math.max(0, sp)/K.top*.5); R.pushT += dt/K.cycle; } else R.pushT = 0; }
+        if (sp < K.top){ const ph = R.pushT % 1; R.push = true;   // each kick swells in and fades out (a sin² pulse, same average) instead of a hard on/off surge
+          if (ph < K.on){ const sw = Math.sin(PI*ph/K.on); sp += K.push/K.on*2*sw*sw*f*dt*(1 - Math.max(0, sp)/K.top*.5); }
+          R.pushT += dt/K.cycle; } else R.pushT = 0; }
       else { R.pushT = 0; if (f < -.15 && !R.manual && a > .05){ R.brake = true; sp -= Math.sign(sp)*Math.min(a, K.brake*-f*dt); } }
       sp -= Math.sign(sp)*Math.min(Math.abs(sp), (.2 + .009*sp*sp)*dt);                         // rolling resistance and air
       if (P.gN.y < .995) sp += GRAV*(P.gN.x*hx + P.gN.z*hz)*P.gN.y*dt;                         // gravity rolls the board down a slope
@@ -192,11 +198,13 @@ export function init(W){
     R.spin = R.spinV = R.grab = 0; R.flip = '';
   }
   function land(preVy){
-    const hv = Math.hypot(P.vel.x, P.vel.z), ty = yawOf(P.vel.x, P.vel.z);
+    const hv = Math.hypot(P.vel.x, P.vel.z), ty = yawOf(P.vel.x, P.vel.z), n0 = net();
     if (R.flip && R.flipT < .78) return bail('Caught the board late');
     if (-preVy > 17.5) return bail('Too big a drop');
     if (hv > 1.5){ const d = Math.abs(ad(R.yaw, ty));
       if (d < .8) R.yaw = ty; else if (d > PI - .8){ R.yaw = ty; R.fakie = !R.fakie; } else return bail('Landed sideways'); }
+    eased(n0);                                                                                   // the board swings into line over a moment, not in one frame
+    R.squash = Math.max(R.squash, clamp(-preVy/10, .25, 1));                                     // the knees soak up the landing
     finishAir(); R.popped = false; R.landT = 0; if (-preVy > 9) P.dip = .45;
   }
   function bail(why){
@@ -207,10 +215,10 @@ export function init(W){
   function stepBail(dt){
     R.bail -= dt; const k = Math.exp(-dt*2.4); P.vel.x *= k; P.vel.z *= k; P.vel.y -= GRAV*dt; move(dt, true); P.ground = R.mvG;
     R.boardOff += R.boardV*dt; R.boardV *= Math.exp(-dt*1.6);
-    if (R.bail <= 0){ R.bail = 0; R.boardOff = 0; R.fakie = false; R.yaw = R.bailYaw; P.vel.x = P.vel.z = 0; }   // back on the board
+    if (R.bail <= 0){ R.bail = 0; R.boardOff = 0; R.fakie = false; R.yaw = R.bailYaw; P.vel.x = P.vel.z = 0; R.vOff = 0; }   // back on the board
   }
   function resetMotion(){
-    R.grind = R.manual = R.popped = false; R.flip = ''; R.bail = R.spin = R.spinV = R.grab = R.air = R.boardOff = R.pushT = 0; R.gCool = .3; clearCombo();
+    R.grind = R.manual = R.popped = false; R.flip = ''; R.bail = R.spin = R.spinV = R.grab = R.air = R.boardOff = R.pushT = R.vOff = R.squash = 0; R.gCool = .3; clearCombo();
   }
 
   // ================= the frame (called by game.js while riding) =================
@@ -242,7 +250,7 @@ export function init(W){
   const PAPER = new THREE.MeshStandardMaterial({color:0xf4efe4, roughness:1}), GOLD = new THREE.MeshStandardMaterial({color:0xe0b057, roughness:.7});
   function part(parent, geo, mat, x, y, z, rx, rz, line){
     const g = new THREE.Group(), m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
-    if (line){ const l = new THREE.Mesh(geo, LINE); l.scale.set(line[0], line[1], line[2]); g.add(l); }
+    if (line){ const l = new THREE.Mesh(line.isBufferGeometry ? line : geo, LINE); if (!line.isBufferGeometry) l.scale.set(line[0], line[1], line[2]); g.add(l); }   // a scale, or its own outline shell
     g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); parent.add(g); return g;
   }
   const nest = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
@@ -250,28 +258,43 @@ export function init(W){
     const root = new THREE.Group(), pitch = nest(root, 0, 0, rear), turn = nest(pitch, 0, 0, -rear);
     root.visible = false; root.userData.noCollide = true; scene.add(root); return {root, pitch, turn};
   }
+  // a deck in one piece: rounded nose and tail in plan, both ends bent up in a smooth kick from `kick` metres out (kick > L/2: flat)
+  function deckGeo(w, t, L, kick){
+    const g = new THREE.BoxGeometry(w, t, L, 8, 1, 36), a = g.attributes.position, h = L/2, r = w/2;
+    for (let i = 0; i < a.count; i++){
+      const u = Math.abs(a.getZ(i)), e = u - (h - r), d = Math.max(0, u - kick);
+      if (e > 0) a.setX(i, a.getX(i)*Math.sqrt(Math.max(.03, 1 - (e/r)*(e/r))));
+      a.setY(i, a.getY(i) + d*d*1.6);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  // a wheel with a rounded running edge (a lathe profile turned about x)
+  function wheelGeo(r, w, n){
+    const pts = []; for (let i = 0; i <= 8; i++){ const t = -PI/2 + PI*i/8; pts.push(new THREE.Vector2(r*.72 + r*.28*Math.cos(t), w/2*Math.sin(t))); }
+    pts.unshift(new THREE.Vector2(.001, -w/2)); pts.push(new THREE.Vector2(.001, w/2));
+    const g = new THREE.LatheGeometry(pts, n); g.rotateZ(PI/2); return g;
+  }
   const SK = rig(.25); {
-    SK.flip = nest(SK.turn, 0, .09, 0); const b = nest(SK.flip, 0, -.09, 0), WL = [1.08, 1.12, 1.25];
-    const deck = new THREE.BoxGeometry(.21, .022, .54), kick = new THREE.BoxGeometry(.2, .022, .17);
-    part(b, deck, PAPER, 0, .095, 0, 0, 0, [1.06, 1.9, 1.02]);
-    part(b, kick, PAPER, 0, .127, -.349, .38, 0, [1.06, 1.9, 1.05]); part(b, kick, PAPER, 0, .127, .349, -.38, 0, [1.06, 1.9, 1.05]);
-    part(b, new THREE.BoxGeometry(.19, .006, .52), GOLD, 0, .081, 0);                             // the painted underside, seen in a flip
-    const wheel = new THREE.CylinderGeometry(.028, .028, .036, 10), truck = new THREE.BoxGeometry(.17, .028, .05);
-    for (const z of [-.24, .24]){ part(b, truck, INK, 0, .058, z); for (const x of [-.088, .088]) part(b, wheel, PAPER, x, .028, z, 0, PI/2, WL); }
+    SK.flip = nest(SK.turn, 0, .09, 0); const b = nest(SK.flip, 0, -.09, 0), WL = [1.1, 1.08, 1.08];
+    part(b, deckGeo(.21, .022, .86, .25), PAPER, 0, .095, 0, 0, 0, deckGeo(.223, .042, .878, .25));
+    part(b, deckGeo(.19, .006, .84, .25), GOLD, 0, .081, 0);                                      // the painted underside, seen in a flip
+    const wheel = wheelGeo(.028, .036, 20), axle = new THREE.CylinderGeometry(.011, .011, .2, 10), base = new THREE.BoxGeometry(.06, .014, .07), hang = new THREE.CylinderGeometry(.012, .018, .03, 10);
+    for (const z of [-.24, .24]){ part(b, base, INK, 0, .077, z); part(b, hang, INK, 0, .057, z); part(b, axle, INK, 0, .028, z, 0, PI/2);
+      for (const x of [-.088, .088]) part(b, wheel, PAPER, x, .028, z, 0, 0, WL); }
   }
   const SCO = rig(.26); {
     SCO.whip = nest(SCO.turn, 0, 0, -.33); const d = nest(SCO.whip, 0, 0, .33), WL = [1.12, 1.1, 1.12];   // the deck turns about the stem in a tailwhip
-    part(d, new THREE.BoxGeometry(.12, .035, .5), PAPER, 0, .085, 0, 0, 0, [1.1, 1.5, 1.03]);
-    part(d, new THREE.BoxGeometry(.1, .005, .42), INK, 0, .105, .01);                             // grip tape
-    part(d, new THREE.BoxGeometry(.06, .012, .1), GOLD, 0, .108, .27, -.15);                      // the rear brake
-    part(d, new THREE.BoxGeometry(.06, .05, .08), INK, 0, .09, -.28);
-    const wheel = new THREE.CylinderGeometry(.05, .05, .028, 14);
-    part(d, wheel, PAPER, 0, .05, .27, 0, PI/2, WL);
-    part(SCO.turn, wheel, PAPER, 0, .05, -.33, 0, PI/2, WL);
-    part(SCO.turn, new THREE.CylinderGeometry(.016, .016, .9, 8), INK, 0, .5, -.33);
+    part(d, deckGeo(.12, .035, .5, 1), PAPER, 0, .085, 0, 0, 0, deckGeo(.132, .052, .515, 1));
+    part(d, deckGeo(.1, .005, .42, 1), INK, 0, .105, .01);                                        // grip tape
+    part(d, deckGeo(.06, .012, .12, 1), GOLD, 0, .108, .27, -.15);                                // the rear brake
+    part(d, new THREE.CylinderGeometry(.03, .035, .08, 14), INK, 0, .09, -.28, PI/2);             // the neck under the stem
+    const wheel = wheelGeo(.05, .028, 28);
+    part(d, wheel, PAPER, 0, .05, .27, 0, 0, WL);
+    part(SCO.turn, wheel, PAPER, 0, .05, -.33, 0, 0, WL);
+    part(SCO.turn, new THREE.CylinderGeometry(.016, .016, .9, 16), INK, 0, .5, -.33);
     SCO.bar = nest(SCO.turn, 0, .95, -.33);                                                       // the bars turn about the stem in a barspin
-    part(SCO.bar, new THREE.CylinderGeometry(.014, .014, .52, 8), INK, 0, 0, 0, 0, PI/2);
-    const grip = new THREE.CylinderGeometry(.021, .021, .1, 8); part(SCO.bar, grip, GOLD, -.22, 0, 0, 0, PI/2, WL); part(SCO.bar, grip, GOLD, .22, 0, 0, 0, PI/2, WL);
+    part(SCO.bar, new THREE.CylinderGeometry(.014, .014, .52, 14), INK, 0, 0, 0, 0, PI/2);
+    const grip = new THREE.CylinderGeometry(.021, .021, .1, 14); part(SCO.bar, grip, GOLD, -.22, 0, 0, 0, PI/2, WL); part(SCO.bar, grip, GOLD, .22, 0, 0, 0, PI/2, WL);
   }
 
   // the rider's pose, read by figures.js (joint angles in the rig's own terms: hips/shoulders + swing forward, knees - bend, spine + leans back)
@@ -286,10 +309,15 @@ export function init(W){
     const hx = -Math.sin(R.yaw), hz = -Math.cos(R.yaw);
     let pitch = 0; if (R.manual) pitch = .26 + R.bal*.1; else if (R.grind) pitch = Math.atan(R.gs); else if (P.ground) pitch = -Math.atan2(P.gN.x*hx + P.gN.z*hz, P.gN.y);
     R.pitch += (pitch - R.pitch)*(1 - Math.exp(-dt*14));
-    B.root.position.copy(P.pos); B.root.rotation.set(0, R.yaw + (R.grind && R.gSide ? PI/2 : 0), 0); B.pitch.rotation.x = R.pitch;
-    const fe = R.flip ? ease(Math.min(1, R.flipT)) : 0, tuck = air ? (R.grab > .12 ? .22 : R.flip ? .16 + Math.sin(PI*R.flipT)*.08 : .1) : 0;
+    R.vOff *= Math.exp(-dt*12); R.squash *= Math.exp(-dt*5.5);
+    R.tuck += ((air ? (R.grab > .12 ? .22 : R.flip ? .16 + Math.sin(PI*R.flipT)*.08 : .1) : 0) - R.tuck)*(1 - Math.exp(-dt*(air ? 16 : 40)));   // the board rises to the feet in the air, and is down again at once on landing
+    const vl = P.lift > 0 ? P.lift : P.lift*.35;                                                 // off a kerb or down a step: the board follows the camera's eased drop (a step up stays crisp)
+    B.root.position.copy(P.pos); B.root.position.y += vl; B.root.rotation.set(0, R.yaw + (R.grind && R.gSide ? PI/2 : 0) + R.vOff, 0); B.pitch.rotation.x = R.pitch;
+    const fe = R.flip ? ease(Math.min(1, R.flipT)) : 0, tuck = R.tuck;
     B.root.position.y += tuck;
     B.turn.rotation.y = (R.fakie ? PI : 0) + (R.flip === 'shove' ? PI*R.flipN*fe : 0);
+    R.carve += ((P.ground && !R.manual && R.bail <= 0 ? -lean*.13 : 0) - R.carve)*(1 - Math.exp(-dt*10));   // the deck tips into a carve on its trucks
+    if (sk) SK.turn.rotation.z = R.carve*(R.fakie ? -1 : 1);
     if (sk) SK.flip.rotation.z = R.flip === 'kick' ? PI*2*R.flipN*fe : R.flip === 'heel' ? -PI*2*R.flipN*fe : R.bail > 0 ? Math.min(PI, (1.4 - R.bail)*7) : 0;
     else { SCO.whip.rotation.y = R.flip === 'whip' ? PI*2*R.flipN*fe : 0; SCO.bar.rotation.y = R.flip === 'bar' ? PI*2*R.flipN*fe : 0;
       SCO.turn.rotation.z = R.bail > 0 ? Math.min(1.5, (1.4 - R.bail)*6) : -lean*.12*(P.ground ? 1 : 0); }
@@ -301,7 +329,7 @@ export function init(W){
       const t = 1.4 - R.bail; p.face = R.bailYaw; p.lift = 0; p.flipX = R.bail > .35 ? -Math.min(1.45, t*4) : 0; p.hipsY = R.bail > .35 ? .45 : .8; p.lean = 0;
       legs(.5, .3, -.4, -.2); arms(2.6, 2.4, .2, .2, -.3, .3);
     } else if (sk){   // side-on, left foot at the nose (regular)
-      p.face = R.grind && R.gSide ? R.yaw : yaw - PI/2; p.neckY = R.grind && R.gSide ? 0 : R.fakie ? -1.1 : 1.1;
+      p.face = R.grind && R.gSide ? yaw : yaw - PI/2; p.neckY = R.grind && R.gSide ? 0 : R.fakie ? -1.1 : 1.1;
       legs(.35, .35, -.6, -.6); p.hipZL = -.22; p.hipZR = .22; arms(.15, .15, .35, .35, -.5, .5); p.lean = -.12 - lean*.28; p.hipsY = .9;
       if (R.grind){ legs(.55, .55, -1, -1); arms(.2, .2, .3, .3, -1.25, 1.25); p.hipsY = .84; if (R.gSide) p.roll = R.bal*.35; else p.lean = -.15 + R.bal*.35; }
       else if (R.manual){ legs(.15, .6, -.35, -1.1); arms(.7, -.2, .4, .3, -.6, .6); p.lean = .22 + R.bal*.25; p.hipsY = .88; }
@@ -322,6 +350,8 @@ export function init(W){
         if (ph < on){ p.hipR = .45 - ph/on*1.05; p.kneeR = -.12; } else { const u = (ph - on)/(1 - on); p.hipR = -.6 + u*1.05; p.kneeR = -.15 - Math.sin(PI*u)*1.1; }
         p.hipL = .2; p.kneeL = -.45; }
     }
+    if (R.bail <= 0){ const q = R.squash;                                                         // follow the board's eased turn and height; bend at the knees after a landing
+      p.face += R.vOff; p.lift += vl; p.hipsY -= q*.13; p.hipL += q*.35; p.hipR += q*.35; p.kneeL -= q*.6; p.kneeR -= q*.6; p.lean -= q*.12; }
     P.rideLift = R.bail > 0 ? 0 : K.deck; P.rideRoll = sk ? -lean*.04 : -lean*.07;
   }
 
