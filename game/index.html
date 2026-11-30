@@ -33,7 +33,7 @@
   #card button{width:100%;margin-bottom:6px}
   #modes{bottom:14px;left:50%;transform:translateX(-50%);padding:8px;display:flex;gap:6px;align-items:center}
   #hint{color:var(--dim);font-size:12px;padding:0 8px;max-width:38vw}
-  #found{bottom:76px;left:50%;transform:translateX(-50%);padding:10px 14px;display:flex;gap:12px;align-items:center;border-color:var(--pink)}
+  #found{bottom:118px;left:50%;transform:translateX(-50%);padding:10px 14px;display:flex;gap:12px;align-items:center;border-color:var(--pink)}
   #leave{top:104px;left:50%;transform:translateX(-50%);padding:10px 14px;display:flex;gap:12px;align-items:center;border-color:var(--pink)}
   #load{inset:0;display:grid;place-items:center;border:0;border-radius:0;background:rgba(20,21,24,.86);font-size:15px;z-index:5}
   #welcome{left:50%;bottom:84px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));padding:16px 18px;border-color:var(--pink)}
@@ -70,6 +70,12 @@
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
   [hidden]{display:none!important}
   @media (max-width:760px){#list{display:none}#card{top:auto;bottom:76px;right:12px;left:12px;width:auto}#card img{display:none}#hint{display:none}}
+  /* touch: every control a thumb can hit (44 px), the file's close and tabs included */
+  @media (pointer:coarse){#hint{display:none}
+    #found button,#leave button,#welcome .row button,#card button,#card a{min-height:44px}
+    #hud .btns a,#hud .btns button{min-height:44px;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}
+    #hud .tabs button{padding:12px 0 10px!important}
+    #hx{right:4px!important;top:2px!important;min-width:44px;min-height:44px;display:grid!important;place-items:center}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Roboto+Mono:wght@300;400&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -91,7 +97,7 @@
   <h3 id="cname"></h3>
   <p id="csite"></p>
   <button id="cshake" type="button" hidden>Shake the globe</button>
-  <a id="copen" href="#">Open project →</a>
+  <a id="copen" href="#" target="_blank" rel="noopener">Open project →</a>
   <button id="cback" type="button">Back to the world</button>
 </div>
 
@@ -138,7 +144,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const $ = id => document.getElementById(id);
 // cache key for the city data and the game's modules: a fresh copy every load while working locally, a fixed one online so phones
 // keep what they downloaded on the first visit (bump BUILD when city.json, ground.png or a module changes)
-const BUILD = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? String(Date.now()) : 'r9'; window.__BUILD = BUILD;
+const BUILD = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? String(Date.now()) : 'r11'; window.__BUILD = BUILD;
 const SEA = -.15, LAND = 1.2;
 // the Option B plan (game/citydata, made by the plan generator): a 0.85 m raster of land + ground type, and the city's buildings, roads, bridges, trees
 const TEX = .85, X0 = -255, Z0 = -34, NX = 1820, NZ = 1860;
@@ -193,10 +199,10 @@ function isLand(x,z){
   return LANDBOXES.some(s => sdRound(x-s.x, z-s.z, s.hx+GROW, s.hz+GROW, 70) + wob < 0);
 }
 let ownTex, landTex, cityUniforms;
-async function buildGrid(manifest){
+async function buildGrid(manifest, groundP){
   SITES.forEach(s => { const m = manifest[s.slug], P = PLACE[s.slug], turn = P && Math.abs(Math.sin(P[2])) > .7;
     if (s.hx === undefined) s.hx = m ? (turn ? m.d : m.w)/2 + 4 : 40; if (s.hz === undefined) s.hz = m ? (turn ? m.w : m.d)/2 + 4 : 40; });
-  const img = await createImageBitmap(await (await fetch('citydata/ground.png?v=' + BUILD)).blob());   // (img.decode() stalls in a background tab)
+  const img = await createImageBitmap(await (groundP || fetch('citydata/ground.png?v=' + BUILD).then(r => r.blob())));   // (img.decode() stalls in a background tab)
   const cv = document.createElement('canvas'); cv.width = NX; cv.height = NZ; const cx = cv.getContext('2d', {willReadFrequently:true}); cx.drawImage(img, 0, 0);
   const px = cx.getImageData(0, 0, NX, NZ).data;                            // R ground type, G land
   const own = new Uint8Array(NX*NZ*4), land = new Uint8Array(NX*NZ*4);
@@ -223,6 +229,11 @@ const PAINT = {value:1}, NIGHTU = {value:0}, ITALY = {value:new THREE.Vector4(18
 // Two texture arrays, colour (ambient occlusion baked in) and normal + roughness, one 1 m-scaled layer per surface; phones load the
 // half-size set (1.2 MB instead of 5 MB). Two samplers instead of twelve keep every city shader well under WebGL's 16 texture units.
 const SMALL = matchMedia('(pointer:coarse)').matches || innerWidth <= 900;
+// one device tier for every module (W.tier): kind phone / tablet / desktop, and the graphics level it starts on (realism.js).
+// The GPU is named once the renderer exists (below); realism.js steps an auto-picked level down if the first seconds run slow.
+const TIER = (() => { const coarse = matchMedia('(pointer:coarse)').matches, side = Math.min(screen.width, screen.height);
+  const kind = coarse ? (side >= 600 ? 'tablet' : 'phone') : 'desktop';
+  return {kind, coarse, small:SMALL, desk:!coarse && innerWidth > 900, cores:navigator.hardwareConcurrency || 4, mem:navigator.deviceMemory || 0, gpu:'', quality:'low'}; })();
 const PBR = (() => {
   const S = SMALL ? 512 : 1024, N = 12, dir = 'textures/pbr/' + (SMALL ? 'm/' : '');
   const mk = () => { const t = new THREE.DataArrayTexture(null, S, S, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
@@ -324,9 +335,10 @@ function cityMaterial(mat, own, ctx=0, y=0, layer=0){   // layer (own -1 only): 
         float win = mix(wBox(.22, .78, f.x, fw.x) * wBox(.3, .78, f.y, fw.y), .27, smoothstep(.12, .4, max(fw.x, fw.y)));
         return win * (r > .94 ? vec3(1., .24, .5) : r > .88 ? vec3(.3, .9, .95) : vec3(1., .8, .48) * (.45 + r * .55)); }\n` + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        vec2 cuv = (vCityP.xz - uGrid.xy) / uGrid.zw; float cL = (cuv.x < 0. || cuv.y < 0. || cuv.x > 1. || cuv.y > 1.) ? 0. : texture2D(uLand, cuv).r;
-        vec4 cC = texture2D(uOwn, cuv); float cO = floor(cC.r * 255. + .5) - 1.;
-        if (cityOwn > -1.5) {
+        vec2 cuv = (vCityP.xz - uGrid.xy) / uGrid.zw; vec4 cC = vec4(0.);
+        if (cityOwn > -1.5) {   // (project models, own -2, skip both grid reads)
+          float cL = (cuv.x < 0. || cuv.y < 0. || cuv.x > 1. || cuv.y > 1.) ? 0. : texture2D(uLand, cuv).r;
+          cC = texture2D(uOwn, cuv); float cO = floor(cC.r * 255. + .5) - 1.;
           if (cL < .5) discard;
           if (cityOwn > -.5 && abs(cO - cityOwn) > .5) discard;
           if (cityOwn < -.5 && texture2D(uLand, cuv).b > .5 && cityLayer < 1.5) discard;
@@ -376,7 +388,8 @@ function cityMaterial(mat, own, ctx=0, y=0, layer=0){   // layer (own -1 only): 
               float reveal = 1. - .45 * (1. - smoothstep(.3, .4, pf.y)) - .25 * (1. - smoothstep(.22, .29, pf.x));   // the wall's thickness shades the top and side of the glass: depth
               vec3 glass = mix(vec3(.11,.13,.16), vec3(.48,.58,.68), smoothstep(.32, .78, pf.y) * (.55 + .45 * cn2(vCityP.xz * .07 + 3.))) * reveal;
               float mul = (1. - smoothstep(.012, .012 + fw.x, abs(pf.x - .5))) + (1. - smoothstep(.012, .012 + fw.y, abs(pf.y - .6)));
-              vec3 det = mix(cc, vec3(.84,.83,.8), frm); if (itq > .5) det = mix(det, vec3(.24,.36,.27) * (.85 + .3 * fract(sin(dot(floor(pq), vec2(7.1, 3.3))) * 91.7)), (BOX(.06, .2, pf.x, fw.x) + BOX(.8, .94, pf.x, fw.x)) * BOX(.3, .78, pf.y, fw.y));   // Venice quarter: green louvred shutters folded back beside every window det = mix(det, vec3(.78,.76,.72), sill); det = mix(det, mix(glass, vec3(.82,.81,.78), clamp(mul, 0., 1.)), win);
+              vec3 det = mix(cc, vec3(.84,.83,.8), frm); if (itq > .5) det = mix(det, vec3(.24,.36,.27) * (.85 + .3 * fract(sin(dot(floor(pq), vec2(7.1, 3.3))) * 91.7)), (BOX(.06, .2, pf.x, fw.x) + BOX(.8, .94, pf.x, fw.x)) * BOX(.3, .78, pf.y, fw.y));   // Venice quarter: green louvred shutters folded back beside every window
+              det = mix(det, vec3(.78,.76,.72), sill); det = mix(det, mix(glass, vec3(.82,.81,.78), clamp(mul, 0., 1.)), win);   // sill, then glass with mullions (these had slipped into the comment: no glass was drawn)
               float far = smoothstep(.12, .4, max(fw.x, fw.y));   // windows smaller than a pixel: the facade's average colour
               cc = mix(det, mix(cc, vec3(.3,.35,.4), .2), far); }
             if (abs(cn.y) <= .75 && ch > 1.) { float fl = fract((vCityP.y - cityY) / 3.3), fwl = fwidth((vCityP.y - cityY) / 3.3); cc *= 1. - .18 * (1. - smoothstep(.06 - fwl, .06 + fwl, fl)) * (1. - smoothstep(.15, .45, fwl)); }
@@ -401,7 +414,7 @@ function cityMaterial(mat, own, ctx=0, y=0, layer=0){   // layer (own -1 only): 
           diffuseColor.rgb = col * col * mix(1., .38, cityNight); }   // streets go dark at night so the lights carry the scene`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (cRough >= 0.) roughnessFactor = clamp(cRough, .04, 1.);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (dot(cPert, cPert) > 0.) { vec3 cg = normalize(cross(dFdx(vCityP), dFdy(vCityP))); normal = normalize((viewMatrix * vec4(normalize(cg + cPert), 0.)).xyz); }')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gemWindows(vCityP, cityY, cityNrm()) * cityNight * step(.5, cityCtx) * step(cityCtx, 2.5) * .8 + nightLight(vCityP) * (diffuseColor.rgb + .03) * cityNight * 6.;');   // window glow, 25% lower than before
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (cityNight > .001) { totalEmissiveRadiance += nightLight(vCityP) * (diffuseColor.rgb + .03) * cityNight * 6.; if (cityCtx > .5 && cityCtx < 2.5) totalEmissiveRadiance += gemWindows(vCityP, cityY, cityNrm()) * cityNight * .8; }');   // (by day: no window or light-map work at all)   // window glow, 25% lower than before
   };
   mat.userData.own = own;   // the game's collisions clip each piece the same way the shader does
   mat.customProgramCacheKey = () => 'city23'; return mat;
@@ -438,8 +451,18 @@ const PLACE = {   // Option B: plan sites (reference px x 0.85 m)
 
 // ---------- scene ----------
 const canvas = $('c');
+// logarithmic depth stays on: it costs the GPU its early depth test, but a 2026-11-30 test with a normal depth buffer (near plane
+// following the orbit distance) lost the city ground to the sea from the orbit view
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, logarithmicDepthBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+{ // the device tier's starting graphics: phones Low; tablets Medium (High without AO) when strong, else Low; computers Ultra only on
+  // a strong discrete GPU, Medium on integrated graphics, High otherwise
+  const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const g = TIER.gpu = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+  const strongDesk = /RTX|Quadro|GTX ?(9[78]0|10[678]0|16[56]0|TITAN)|Radeon (RX ?(5[67]|6[6-9]|7[6-9])\d\d|Pro)|Apple M\d+ (Pro|Max|Ultra)|Arc.*A7/i.test(g);
+  const weakDesk = /Intel|UHD|Iris|HD Graphics|Radeon\(TM\) Graphics|Radeon Vega|Vega \d|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(g);
+  const strongTab = /Adreno.*(7[3-9]\d|8\d\d)|Mali-G7[1-9]|Mali-G[7-9]\d\d|Immortalis|Xclipse/i.test(g) || (/Apple/i.test(g) && TIER.cores >= 8) || (TIER.cores >= 8 && TIER.mem >= 6);
+  TIER.quality = TIER.kind === 'phone' ? 'low' : TIER.kind === 'tablet' ? (strongTab ? 'medium' : 'low') : strongDesk ? 'ultra' : weakDesk ? 'medium' : 'high'; }
 const SKY = new THREE.Color(0xa9c3d1), SKY_IN = new THREE.Color(0xdfe9ef);
 const scene = new THREE.Scene(); scene.background = SKY.clone(); scene.fog = new THREE.Fog(0xa9c3d1,4000,11000);
 const camera = new THREE.PerspectiveCamera(45,1,.3,30000);
@@ -566,6 +589,18 @@ function buildArch(){
   pl.rotation.y = turn; pl.position.set(px, 1.5, pz); a.add(pl);
   const back = box(.05,.64,.86,0,0,0,std(0x3a2e1f,{roughness:.5,metalness:.4})); back.rotation.y = turn + Math.PI/2; back.position.set(px + Math.cos(.3)*.03, 1.5, pz + Math.sin(.3)*.03);
   box(.07,1.2,.07, px + .05, 0, pz, std(0x3a2e1f,{roughness:.5,metalness:.4}));
+  mergeByMaterial(a);   // ~60 stone pieces -> a handful of draw calls (same geometry, nothing cut)
+}
+// one mesh per material for a group of simple untextured parts (the arch): fewer draw calls, identical geometry
+function mergeByMaterial(group){
+  group.updateMatrixWorld(true); const by = new Map();
+  for (const o of group.children){ if (!o.isMesh || o.material.map || !o.geometry.attributes.uv) continue;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrix);
+    for (const k of Object.keys(g.attributes)) if (!/^(position|normal|uv)$/.test(k)) g.deleteAttribute(k);
+    if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push([o, g]); }
+  for (const [m, list] of by){ if (list.length < 2){ list.forEach(([, g]) => g.dispose()); continue; }
+    const merged = mergeGeometries(list.map(x => x[1])); list.forEach(([, g]) => g.dispose()); if (!merged) continue;
+    list.forEach(([o]) => { group.remove(o); o.geometry.dispose(); }); const mm = new THREE.Mesh(merged, m); mm.name = 'arch ' + (m.name || 'part'); group.add(mm); }
 }
 
 // ---------- the arrival dock: timber planks, piles, edge beams, lamps and bollards ----------
@@ -573,7 +608,8 @@ function buildDock(){
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d');
   for (let i = 0; i < 8; i++){ const v = 92 + ((i*37)%5)*10; x.fillStyle = `rgb(${v+34},${v+2},${v-36})`; x.fillRect(i*32,0,31,64); x.fillStyle = 'rgba(38,24,12,.6)'; x.fillRect(i*32+31,0,1,64); x.fillRect(i*32,(i*23)%64,31,1); }
   const tex = new THREE.TextureLoader().load('textures/wood.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8; tex.rotation = Math.PI/2;   // photo timber decking (CC0)
-  const x0 = -306 + AX, x1 = -286.3 + AX, len = x1-x0, top = LAND+.3;   // a 20 m timber pier out over the river   // the timber dock ends where the stone quay in front of the arch begins (no overlap) tex.repeat.set(6, len/2);
+  const x0 = -306 + AX, x1 = -286.3 + AX, len = x1-x0, top = LAND+.3;   // a 20 m timber pier out over the river   // the timber dock ends where the stone quay in front of the arch begins (no overlap)
+  tex.repeat.set(6, len/2);   // (this line had slipped into the comment above, so the planks were stretched)
   const wood = new THREE.MeshStandardMaterial({map:tex, roughness:.92}), dark = std(0x4a3524,{roughness:.9}), iron = std(0x2a2b30,{roughness:.6});
   const dk = new THREE.Group(); dk.position.z = AZ; scene.add(dk);
   const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px,py,pz); dk.add(m); return m; };
@@ -641,7 +677,9 @@ function buildCity(CITY){
     mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); })).catch(e => console.warn('[yc-skate]', e));
   // two free-standing ad boards by the dock square
   // (the two ad boards beside the arch were removed at the user's request, 2026-11-18)
-  scene.add(buildTrees({THREE, trees:CITY.trees.filter(t => isLand(t[0], t[1]) && isLand(t[0]+2, t[1]) && isLand(t[0]-2, t[1]) && isLand(t[0], t[1]+2) && isLand(t[0], t[1]-2)), TOP}));
+  const TG = buildTrees({THREE, trees:CITY.trees.filter(t => isLand(t[0], t[1]) && isLand(t[0]+2, t[1]) && isLand(t[0]-2, t[1]) && isLand(t[0], t[1]+2) && isLand(t[0], t[1]-2)), TOP, nearR:SMALL ? 250 : 0}); scene.add(TG);
+  if (TG.userData.update){ const lastT = new THREE.Vector3(1e9, 0, 0);   // phones: full trees within 250 m of the camera, low-poly beyond (re-sorted every 20 m of travel)
+    window.__world.frameHooks.push(() => { if (camera.position.distanceToSquared(lastT) < 400) return; lastT.copy(camera.position); TG.userData.update(lastT.x, lastT.y, lastT.z); }); }
   { // every street tree grows from a planting bed: a grass circle with a low stone edge (no palm stands on concrete)
     const T = CITY.trees.filter(t => isLand(t[0], t[1])), n = T.length;
     const gm = new THREE.MeshStandardMaterial({color:0xffffff, roughness:1});
@@ -654,7 +692,7 @@ function buildCity(CITY){
  vec3 gq = pbr(vBedW.xz / 3.1, 8., 1.); diffuseColor.rgb = gq * gq * 1.25;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  normal = normalize((viewMatrix * vec4(normalize(vec3(0., 1., 0.) + pbrN(vec3(0., 1., 0.), .5)), 0.)).xyz);`); };
     const bed = new THREE.InstancedMesh(new THREE.CircleGeometry(1.7, 20).rotateX(-Math.PI/2), gm, n);
-    const ring = new THREE.InstancedMesh(new THREE.TorusGeometry(1.78, .09, 4, 24).rotateX(Math.PI/2), std(0xc9c4b8, {roughness:.85}), n);
+    const ring = new THREE.InstancedMesh(new THREE.TorusGeometry(1.78, .09, SMALL ? 3 : 4, SMALL ? 14 : 24).rotateX(Math.PI/2), std(0xc9c4b8, {roughness:.85}), n);
     const M = new THREE.Matrix4();
     const Sc = new THREE.Matrix4(); T.forEach(([x, z, , r = 1.7], k) => { const f = r / 1.7; Sc.makeScale(f, 1, f); M.makeTranslation(x, TOP + .02, z).multiply(Sc); bed.setMatrixAt(k, M); M.makeTranslation(x, TOP + .05, z).multiply(Sc); ring.setMatrixAt(k, M); });   // each bed sized to stay off the road (city.json trees[3])
     bed.receiveShadow = true; bed.userData.noCollide = ring.userData.noCollide = true; scene.add(bed, ring); }
@@ -682,7 +720,7 @@ function snow(n, r, size, y0){
 const miniSnow = snow(450, 10.5, .03, 5.5); shaker.add(miniSnow);
 const globeHit = new THREE.Mesh(new THREE.SphereGeometry(1.6,12,8), new THREE.MeshBasicMaterial({visible:false})); globeHit.position.set(GLOBE.x, LAND+1.5, GLOBE.z); scene.add(globeHit);
 const brass = new THREE.Mesh(new THREE.TorusGeometry(782,9,12,128), std(0xb08d57,{roughness:.35,metalness:.6})); brass.rotation.x = Math.PI/2;
-const inside = new THREE.Group(); inside.position.copy(INSIDE); scene.add(inside);
+const inside = new THREE.Group(); inside.position.copy(INSIDE); inside.visible = false; scene.add(inside);   // shown only while you are in the globe (16 km away, but inside the camera's reach)
 const dome = new THREE.Mesh(new THREE.SphereGeometry(780,64,32), new THREE.MeshPhysicalMaterial({color:0xdff0ff, transparent:true, opacity:.1, roughness:.05, clearcoat:1, depthWrite:false, side:THREE.DoubleSide}));
 inside.add(dome);
 const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(790,820,60,96), std(0x3d2f25,{roughness:.6})); domeBase.position.y = -30.5; inside.add(domeBase);
@@ -743,7 +781,7 @@ function worldTexMat([L, rk], sx, sy, tint, rough, key){   // sx, sy: metres per
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
  roughnessFactor = pbrNR.b * ${rk.toFixed(2)}${L === 10 ? ' * (1. - .75 * wNight)' : ''};`)   // asphalt goes wet and glossy at night
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize((viewMatrix * vec4(normalize(gn + pbrN(gn, .8)), 0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * wNight * 6.;'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (wNight > .001) totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * wNight * 6.;'); };
   m.customProgramCacheKey = () => 'worldtex3-' + key; return m; }
 function nzMaterials(root){
   const M = {'NZS wall':worldTexMat(NZ_TEX.brick, 2.2, 1.1, 0xffffff, .9, 'brick'), 'NZS timber':worldTexMat(NZ_TEX.timber, 2.4, 2.4, 0xffffff, .65, 'timber'),
@@ -790,7 +828,7 @@ function groundMaterial(layer){
         vec3 gc;${paint}
         diffuseColor.rgb = gc * mix(1., .38, gNight);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (gRough >= 0.) roughnessFactor = clamp(gRough, .04, 1.);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * gNight * 6.;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (gNight > .001) totalEmissiveRadiance += nightLight(vWP) * (diffuseColor.rgb + .03) * gNight * 6.;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (dot(gPert, gPert) > 0.) normal = normalize((viewMatrix * vec4(normalize(vec3(0., 1., 0.) + gPert), 0.)).xyz);');
   };
   m.customProgramCacheKey = () => 'ground-f' + layer; m.userData.own = -1; return m;
@@ -798,6 +836,8 @@ function groundMaterial(layer){
 
 // ---------- loading ----------
 async function load(){
+  // the plan data downloads alongside the manifest (it used to wait for it, then for itself)
+  const cityP = fetch('citydata/city.json?v=' + BUILD).then(r => r.json()), groundP = fetch('citydata/ground.png?v=' + BUILD).then(r => r.blob());
   const manifest = await (await fetch('models/manifest.json?v=' + BUILD)).json();   // the game's own uncut project models (build-game.cjs)
   // nearest first (from the arrival dock), a few at a time: the city around the player fills in before the far side. Phones take the
   // light copies in models/phone/ (tools/make-phone-models.cjs: same parts and names, fewer triangles, small textures). The downloads
@@ -808,16 +848,23 @@ async function load(){
   const bytes = {}, getBytes = s => bytes[s] || (bytes[s] = fetch(url(s, manifest[s])).then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }));
   { let i = 0; const next = () => { while (i < slugs.length && bytes[slugs[i]]) i++; if (i < slugs.length) getBytes(slugs[i++]).catch(() => {}).finally(next); };
     for (let k = 0; k < (SMALL ? 3 : 4); k++) next(); }
-  const CITY = await (await fetch('citydata/city.json?v=' + BUILD)).json(); window.__world.city = CITY;
-  await buildGrid(manifest);
+  const CITY = await cityP; window.__world.city = CITY;
+  await buildGrid(manifest, groundP);
   const nFill = buildCity(CITY); window.__world.filler = nFill; window.__world.fillerMesh = filler; if (DESK) shadowAll(); intro = 0; setMode('orbit'); $('load').classList.add('chip'); requestAnimationFrame(frame);   // show the city straight away; the models drop in as they arrive
+  if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(SMALL ? 1 : 2);   // meshopt decoding off the main thread
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // run first: play starts once the city and the nearest few models are in; the rest keep arriving, and each becomes solid
+  // (its own collider, game.js W.onPiece) as soon as it is set up. The museum pieces wait for their mound, dirt and slopes.
+  const EARLY = SMALL ? 3 : 4, finished = new Set(), POST = /^museum-(of-emotions|study-2|study-3)$/; let earlyGo; const early = new Promise(r => earlyGo = r);
+  const finish = slug => { finished.add(slug); if (slugs.slice(0, EARLY).every(s => finished.has(s))) earlyGo(); };
+  const ready = slug => { const p = pieces[slug]; if (!p) return; p.ready = true; if (window.__world.onPiece) window.__world.onPiece(slug); if (window.__world.started) placeProjects(); };
   const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length) await fn(items[i++]); })); };
-  await pool(slugs, SMALL ? 2 : 4, async slug => { try {
+  const all = pool(slugs, SMALL ? 2 : 4, async slug => { try {
     const m = manifest[slug], gltf = await loader.parseAsync(await getBytes(slug), ''), ci = SITES.findIndex(s => s.slug===slug);
     const gy = (PLACE[slug] ? PLACE[slug][3] : LAND) + (m.ground || 0) + (GROUND_FIX[slug] || 0), painted = slug !== 'phalanstery';
     gltf.scene.traverse(o => { if (!o.isMesh) return;
-      o.material.side = THREE.DoubleSide; if (!o.geometry.attributes.normal) { o.material.flatShading = true; o.geometry.computeVertexNormals(); }   // shadows need a normal on every vertex
+      o.material.side = THREE.DoubleSide; if (!o.geometry.attributes.normal) { o.material.flatShading = true; if (DESK) o.geometry.computeVertexNormals(); }   // shadows need a normal on every vertex (desktop only: phones have no shadows, and flat shading takes the face's own direction, so the normals were ~30 MB of nothing)
+      if (o.material.transmission > 0) { o.material.transmission = 0; o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, .38); o.material.depthWrite = false; }   // glass as see-through glass: three.js draws the whole scene a second time for any refractive (transmission) material in view (Hive's glass: 1938 -> 1076 draws)
       if (/^water/.test(o.name)) { o.material.roughness = .6; o.position.y += .02; if (slug === 'hive') o.visible = false; }
       if (slug === 'museum-study-2' && o.material.name === 'Landscape') o.material.name = 'Landscape lawn';   // the study's park ground is lawn
       if (slug === 'venice-apartments' && !/^(project|context)/.test(o.name)) { o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; }   // Venice: the project and its own quarter (trimmed to whole buildings in veniceQuarter)   // Venice: just the project buildings   // Hive's canals are redrawn as the city's rivers
@@ -836,11 +883,11 @@ async function load(){
       setTimeout(() => populateInside(big), 9000);   // after the arrival, in small batches, so loading is not held up
       pieces[slug] = {slug, m, g:inside, col:big};
     } else {
-      const P = PLACE[slug] || [0,0,0,LAND], g = new THREE.Group(); g.add(gltf.scene); g.position.set(P[0],P[3] + (GROUND_FIX[slug] || 0),P[1]); g.rotation.y = P[2]; scene.add(g);
+      const P = PLACE[slug] || [0,0,0,LAND], g = new THREE.Group(); g.add(gltf.scene); g.position.set(P[0],P[3] + (GROUND_FIX[slug] || 0),P[1]); g.rotation.y = P[2]; g.userData.piece = slug; scene.add(g);
       pieces[slug] = {slug, m, g};
       if (slug === 'museum-of-emotions') await addMoeSite(gltf.scene, g, loader, gy);
       if (slug === 'venice-apartments') veniceQuarter(gltf.scene, g);
-      if (slug === 'venice-apartments') addTrunks(gltf.scene, /foliage|project trees/i);
+      if (slug === 'venice-apartments'){ const tr = addTrunks(gltf.scene, /foliage|project trees/i); if (tr){ tr.userData.piece = slug; pieces[slug].extra = [tr]; } }   // (solid with Venice's own collider)
       if (slug === 'venice-apartments') gltf.scene.traverse(o => { if (o.isMesh && /project trees/i.test(o.material.name || '')){ o.material = o.material.clone(); o.material.vertexColors = false; o.material.color.set(0x5d8e43); o.material.roughness = .9; o.material.needsUpdate = true; } });   // the page's watercolour tints (lilac, pink) read wrong in the real city: foliage green   // the page's tree crowns have no trunks: complete each tree down to the ground   // user-approved mock: whole buildings within 85 m, none standing in the water, city roof colours   // its circular park: lawns, paths and pond from the viewer model
     }
     if (slug === 'net-zero-school') nzMaterials(gltf.scene);   // matched to the renders (user-approved mock)
@@ -848,11 +895,15 @@ async function load(){
     if (slug === 'hive') hiveLook(gltf.scene);   // as on Hive's page: its baked light sheets drawn unlit (lit again they went black)   // a real waterline: navy boot-top band, red anti-fouling below it
     if (slug === 'net-zero-school') gltf.scene.traverse(o => { if (o.isMesh && /site_road/i.test(o.name) && o.material.color) ASPH.value.copy(o.material.color); });   // city asphalt = Net Zero's road colour
     if (DESK) shadowAll(); $('load').textContent = 'Loading models… ' + (++done) + ' / ' + slugs.length;
-  } catch (e) { console.error('model failed', slug, e); } });
-  studyHill('museum-study-2', CITY);   // user-approved mock: one smooth mound around Study 2 instead of its cut-off hill
-  sinkDirt(['museum-of-emotions','museum-study-2','museum-study-3']);
-  slopeSkirt(['museum-study-3'], CITY);   // no cliffs: the studies' raised ground eases down to the street (user-approved mock)
-  return nFill;
+    if (!POST.test(slug)) ready(slug);
+  } catch (e) { console.error('model failed', slug, e); } finally { finish(slug); } }).then(() => {
+    studyHill('museum-study-2', CITY);   // user-approved mock: one smooth mound around Study 2 instead of its cut-off hill
+    sinkDirt(['museum-of-emotions','museum-study-2','museum-study-3']);
+    slopeSkirt(['museum-study-3'], CITY);   // no cliffs: the studies' raised ground eases down to the street (user-approved mock)
+    ['museum-of-emotions','museum-study-2','museum-study-3'].forEach(ready); if (DESK) shadowAll();
+    return nFill; });
+  all.then(earlyGo);   // (fewer models than EARLY, or some failed: still start)
+  await early; return {nFill, all};
 }
 
 // Venice's own quarter (user-approved mock v2): whole buildings only, never sliced. A building is kept when its centre lies within 85 m of the
@@ -908,7 +959,7 @@ function addTrunks(root, matRe){
   const geo = new THREE.CylinderGeometry(.75, 1, 1, 8); geo.translate(0, .5, 0);
   const im = new THREE.InstancedMesh(geo, bark, trunks.length), M = new THREE.Matrix4();
   trunks.forEach(([x, y, z, r, hh], k) => { M.makeScale(r, hh, r).setPosition(x, y, z); im.setMatrixAt(k, M); });
-  im.castShadow = im.receiveShadow = true; im.name = 'tree trunks'; scene.add(im); console.log('[trunks]', trunks.length); }
+  im.castShadow = im.receiveShadow = true; im.name = 'tree trunks'; scene.add(im); console.log('[trunks]', trunks.length); return im; }
 function veniceQuarter(root, g){   // Venice's own neighbours: models/venice-apartments.glb keeps only the block the long team building is built into (tools/venice-context.cjs, whole pieces); here street-level ground is the only thing left out
   g.updateMatrixWorld(true); const pb = new THREE.Box3(); root.traverse(o => { if (o.isMesh && /^project/.test(o.name) && !/_lod$/.test(o.name)) pb.expandByObject(o); }); if (pb.isEmpty()) return;
   const GR = 25, gy = pb.min.y, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -947,7 +998,7 @@ async function addMoeSite(scene0, g, loader, gy){
   const drop = []; scene0.traverse(o => { if (o.isMesh && /^Stone/.test(o.name)) drop.push(o); }); drop.forEach(o => o.parent.remove(o));   // the game's Stone was cropped to the building; the viewer's is the whole paved site
   site.traverse(o => { if (!o.isMesh) return;
     if (!/^(Landscape|Paths|Water|Stone)/.test(o.name)) { o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; return; }
-    o.material = o.material.clone(); o.material.side = THREE.DoubleSide;
+    o.material = o.material.clone(); o.material.side = THREE.DoubleSide; if (!o.geometry.attributes.normal) o.material.flatShading = true;   // the phone copy carries no normals
     o.userData.box = [840, 225, 1030, 375];   // the museum's own park, cut to its rectangular site (no ring)
     if (/^Landscape/.test(o.name)) o.material.name = 'Landscape lawn';   // the museum's own park, cut to its rectangular site (no ring)   // stop the site's lawn apron at the park edge, so the ring road keeps its kerb and pavement
     if (/^Stone/.test(o.name)) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; o.material.polygonOffsetUnits = -4; }   // the park paving wins over roof edges at the same level (no flickering seams)
@@ -1013,6 +1064,7 @@ function slopeSkirt(slugs, CITY){
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
     const lawn = lawn0;
     const m = new THREE.Mesh(geo, lawn || std(0x6a9a3a)); m.name = 'slope-' + slug; m.receiveShadow = true; scene.add(m);   // walkable: the player can climb it
+    m.userData.piece = slug; (p.extra = p.extra || []).push(m);   // solid with its project's collider
   });
 }
 
@@ -1053,6 +1105,7 @@ function studyHill(slug, CITY){
     const a = V(i,j), b = V(i+1,j), c = V(i+1,j+1), d = V(i,j+1); if (Math.max(pos[a*3+1], pos[b*3+1], pos[c*3+1], pos[d*3+1]) <= GRADE+.08) continue; idx.push(a,d,b, b,d,c); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, lawn || std(0x6a9a3a)); m.name = 'hill-' + slug; m.receiveShadow = m.castShadow = true; scene.add(m);   // solid: you can walk up it
+  m.userData.piece = slug; (p.extra = p.extra || []).push(m);   // solid with its project's collider
   // site ground outside the mound and the building goes back to the city (lawn, pavements), so there is no seam
   const gr = window.__world.grid; if (!gr) return; let changed = 0;
   for (let j = 0; j < gr.NZ; j++) for (let i = 0; i < gr.NX; i++){ const x = gr.X0 + (i+.5)*gr.TEX, z = gr.Z0 + (j+.5)*gr.TEX; if (x < x0 || z < z0 || x >= x0+N || z >= z0+N) continue;
@@ -1098,17 +1151,21 @@ let aim = -1, walkGoal = null, stamina = 1, winded = false, third = false;   // 
 let walked = false;
 let mode = 'orbit', selected = -1, near = -1, ctxMode = 0, intro = 1, introT = performance.now();   // intro: 1 overview, 2 flying down to the dock, 0 done
 const stopIntro = () => { if (intro){ intro = 0; g.t.copy(HOME.t); g.r = HOME.r; g.ph = .62; } };
+// run first: a tap during the arrival skips to its end (on foot at the dock, welcome open) instead of cancelling it into the overview
+const skipIntro = () => { if (!intro) return false; intro = 0; g.t.set(START[0], LAND+1.6, START[1]); g.r = 60; g.ph = 1.1; g.th = Math.PI; o.t.copy(g.t); o.r = g.r; o.ph = g.ph; o.th = g.th;
+  setMode('walk'); $('welcome').hidden = false; return true; };
 const HOME = {t:new THREE.Vector3(520,0,760), r:1900};
 const o = {th:Math.PI/2, ph:.15, r:6500, t:HOME.t.clone()}, g = {th:Math.PI/2, ph:.62, r:HOME.r, t:HOME.t.clone()};
 const walk = {pos:new THREE.Vector3(), yaw:0, pitch:0}, keys = {};
 const hits = new THREE.Group(); scene.add(hits);
-const hitMat = new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false});
+const hitMat = new THREE.MeshBasicMaterial({visible:false});   // pick boxes: raycasts only, never drawn (they were drawn as invisible blended boxes)
 window.__world = {view:g, home:HOME};
 
 function placeProjects(){
   PROJECTS.forEach(pr => {
     if (pr.piece === 'globe'){ pr.pos = GLOBE.clone(); pr.top = 2.4; pr.rad = 3; }
-    else { const p = pieces[pr.piece], b = pr.box || p.m.project || [-p.m.w/2,0,-p.m.d/2,p.m.w/2,10,p.m.d/2], rot = p.g.rotation.y;
+    else { const p = pieces[pr.piece]; if (!p) return;   // still loading (run first): placed when it arrives
+      const b = pr.box || p.m.project || [-p.m.w/2,0,-p.m.d/2,p.m.w/2,10,p.m.d/2], rot = p.g.rotation.y;
       let cx = (b[0]+b[3])/2, cz = (b[2]+b[5])/2, w = b[3]-b[0], d = b[5]-b[2];
       const c = Math.cos(rot), s = Math.sin(rot); [cx,cz] = [cx*c + cz*s, -cx*s + cz*c]; if (Math.abs(s) > .7) [w,d] = [d,w];
       pr.pos = new THREE.Vector3(p.g.position.x+cx, p.g.position.y, p.g.position.z+cz); pr.top = b[4]; pr.rad = Math.max(12, Math.hypot(w,d)/2);
@@ -1146,9 +1203,11 @@ function startWalk(){ walk.pos.set(START[0], LAND+1.6, START[1]); walk.yaw = -Ma
 function setMode(m){
   mode = m; $('mOrbit').setAttribute('aria-pressed', m==='orbit'); $('mWalk').setAttribute('aria-pressed', m==='walk');
   $('hint').textContent = m==='orbit' ? 'Drag to orbit · right-drag to move · scroll zooms to the cursor · double-click to fly there · click a project' : 'W A S D move · Shift sprint · Space jump / climb · C slide · E interact · V view · O orbit · H help';
-  $('found').hidden = true; if (m==='walk' && !inGlobe){ selected = -1; $('hud').hidden = true; ring.visible = false; document.querySelectorAll('#list button').forEach(b => b.classList.remove('on')); if (!walked){ walked = true; startWalk(); } }   // coming back from orbit, you are where you left off
+  $('found').hidden = true; shownNear = -2; if (m==='walk' && !inGlobe){ selected = -1; $('hud').hidden = true; ring.visible = false; document.querySelectorAll('#list button').forEach(b => b.classList.remove('on')); if (!walked){ walked = true; startWalk(); } }   // coming back from orbit, you are where you left off
   if (m==='walk' && inGlobe){ walk.pos.set(INSIDE.x+60, LAND+1.6, INSIDE.z+330); walk.yaw = .25; walk.pitch = .05; }   // inside the courtyard, facing the towers
+  if (m==='orbit' && TIER.coarse && !orbitHinted && window.__world.game && !intro){ orbitHinted = true; window.__world.game.toast('Drag to turn · pinch to zoom · two fingers to move · double-tap to fly there'); }   // touch: once, the first time the player orbits
 }
+var orbitHinted = false;   // (var: setMode may run before this line is reached)
 function setCtx(){
   const grey = new THREE.Color(0xb9bcc2), names = ['Context: colour','Context: grey','Context: hidden'];
   PAINT.value = ctxMode===0 ? 1 : 0;
@@ -1159,7 +1218,7 @@ function setCtx(){
 function shake(){ if (shakeT >= 0 || inGlobe) return; if (mode==='orbit'){ g.t.set(GLOBE.x, LAND+1.6, GLOBE.z); g.r = 4.5; g.ph = 1.3; } shakeT = 0; }
 function enterGlobe(){
   $('flash').style.opacity = 1;
-  setTimeout(() => { inGlobe = true; $('hud').hidden = true; ring.visible = false; PROJECTS.forEach(p => p.label.visible = false);
+  setTimeout(() => { inGlobe = true; inside.visible = true; $('hud').hidden = true; ring.visible = false; PROJECTS.forEach(p => p.label.visible = false);
     scene.background.copy(SKY_IN); scene.fog.color.copy(SKY_IN); scene.fog.near = 900; scene.fog.far = 3200;
     if (mode==='walk') setMode('walk'); else { g.t.set(INSIDE.x, 60, INSIDE.z); g.r = 1250; g.ph = .95; o.t.copy(g.t); o.r = 300; o.ph = 1.2; }
     $('leave').hidden = false; $('flash').style.opacity = 0; }, 480);
@@ -1167,7 +1226,7 @@ function enterGlobe(){
 let leaving = false;
 function leaveGlobe(quick){
   if (leaving) return;
-  const back = () => { inGlobe = false; leaving = false; $('leave').hidden = true; PROJECTS.forEach(p => p.label.visible = true);
+  const back = () => { inGlobe = false; inside.visible = false; leaving = false; $('leave').hidden = true; PROJECTS.forEach(p => p.label.visible = true);
     scene.background.copy(SKY); scene.fog.color.copy(SKY); scene.fog.near = 4000; scene.fog.far = 11000;
     if (mode==='walk'){ walk.pos.set(GLOBE.x-3.5, LAND+1.6, GLOBE.z); walk.yaw = -Math.PI/2; walk.pitch = -.15; } else { g.t.set(GLOBE.x, LAND+1.6, GLOBE.z); g.r = 6; g.ph = 1.25; o.t.copy(g.t); o.r = 6; } };
   if (quick) return back();
@@ -1203,6 +1262,7 @@ function adCanvas([big, small, bg, fg, ac], k){
   return c;
 }
 async function buildAds(){
+  if (!adSpots.length){ window.__world.setNight(NIGHTU.value); return; }   // no boards placed: skip the twelve 768 px canvases and the font wait
   await Promise.all([document.fonts.load('700 112px Rajdhani'), document.fonts.load('400 27px "Share Tech Mono"')]).catch(() => {});
   const mats = AD.map((a,k) => { const t = new THREE.CanvasTexture(adCanvas(a,k)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshBasicMaterial({map:t, toneMapped:false}); ads.push(m); return m; });
   const frame = std(0x16161c,{roughness:.6});
@@ -1226,16 +1286,24 @@ let hudLayout = 'side', hudTab = 'over', hudI = -1;
 function hud(i){
   PROJECTS[i].seen = true; hudI = i; hudTab = 'over'; const pr = PROJECTS[i], h = $('hud'); h.className = hudLayout; h.hidden = false;
   $('hkick').textContent = 'Hidden Gems City · project file ' + no2(pr.no); $('hname').textContent = pr.name; $('harch').style.backgroundImage = pr.img ? `url(${pr.img})` : 'none';
-  $('hbtns').innerHTML = (pr.piece==='globe' ? '<button type="button" class="pri" id="hshake">Shake the globe</button>' : '') +
-    `<a class="${pr.piece==='globe' ? '' : 'pri'}" href="${pr.url}">Open the 3D model</a><button type="button" data-t="story">Read the story</button><button type="button" data-t="draw">Drawings and renders</button>`;
+  $('hbtns').innerHTML = (pr.piece==='globe' ? '<button type="button" class="pri" id="hshake">Shake the globe</button>' : '') +   // the project page opens in a new tab: the run stays where it is
+    `<a class="${pr.piece==='globe' ? '' : 'pri'}" href="${pr.url}" target="_blank" rel="noopener">Open the 3D model ↗</a><button type="button" data-t="story">Read the story</button><button type="button" data-t="draw">Drawings and renders</button>`;
   hudBody();
 }
+// the project file's facts: written per project here; empty ones are not shown. SHOW_TODO = true shows the empty slots
+// ("[Add year]" ...) and the placeholder paragraphs again while the files are being written.
+const SHOW_TODO = false;
+const FACTS = {};   // e.g. 'net-zero-school': {Year:'2024', Place:'Miami, Florida', Type:'K-12 school', Size:'', Role:''}
+const TODO_FACTS = {Year:'[Add year]', Place:'[Add location]', Type:'[Add type]', Size:'[Add size]', Role:'[Add your role]'};
 function hudBody(){
   const pr = PROJECTS[hudI]; document.querySelectorAll('#htabs button').forEach(b => b.classList.toggle('on', b.dataset.t===hudTab));
-  const facts = '<div class="facts"><div><dt>Year</dt><dd>[Add year]</dd></div><div><dt>Place</dt><dd>[Add location]</dd></div><div><dt>Type</dt><dd>[Add type]</dd></div><div><dt>Size</dt><dd>[Add size]</dd></div><div><dt>Role</dt><dd>[Add your role]</dd></div></div>';
-  $('hbody').innerHTML = hudTab==='over' ? facts + `<p>${[pr.note, '[Two or three sentences on the idea behind the project. Placeholder until you write it.]'].filter(Boolean).join(' ')}</p>`
-    : hudTab==='story' ? '<p>[The project story reads here, inside the game: the brief, the idea and how it developed. Placeholder.]</p>' + (pr.story ? `<p><a href="${pr.story}">Open the full story page →</a></p>` : '')
-    : (pr.img ? `<img class="pic" src="${pr.img}" alt="">` : '') + '<p>[Drawings and renders flip through here. Placeholder.]</p>';
+  const f = FACTS[pr.piece] || {}, rows = Object.keys(TODO_FACTS).map(k => [k, f[k] || (SHOW_TODO ? TODO_FACTS[k] : '')]).filter(r => r[1]);
+  const facts = rows.length ? '<div class="facts">' + rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</div>' : '';
+  const idea = [pr.note, SHOW_TODO ? '[Two or three sentences on the idea behind the project. Placeholder until you write it.]' : ''].filter(Boolean).join(' ') || 'Open the 3D model to walk through the project, or read its story.';
+  const page = `<p><a href="${pr.url}" target="_blank" rel="noopener">Open the project page ↗</a></p>`;
+  $('hbody').innerHTML = hudTab==='over' ? facts + `<p>${idea}</p>`
+    : hudTab==='story' ? (SHOW_TODO ? '<p>[The project story reads here, inside the game: the brief, the idea and how it developed. Placeholder.]</p>' : '') + (pr.story ? `<p><a href="${pr.story}" target="_blank" rel="noopener">Open the full story page ↗</a></p>` : '<p>The story is told on the project page.</p>' + page)
+    : (pr.img ? `<img class="pic" src="${pr.img}" alt="">` : '') + (SHOW_TODO ? '<p>[Drawings and renders flip through here. Placeholder.]</p>' : '<p>More drawings and renders are on the project page.</p>' + page);
 }
 $('hud').addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t){ hudTab = t.dataset.t; hudBody(); } if (e.target.id==='hshake'){ $('hud').hidden = true; shake(); } });
 $('hx').onclick = () => { $('hud').hidden = true; };
@@ -1245,8 +1313,9 @@ const markers = new THREE.Group(); scene.add(markers); let markerMode = 'arch';
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 function wrap(x, text, maxW){ const out = []; let line = ''; text.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); out.push(line); return out; }
 function markerCanvas(style, pr, gem, pic){
-  const c = document.createElement('canvas'); c.width = 512; c.height = 768; const x = c.getContext('2d'), GOLD = '#c9a063', INK = '#161516', name = pr.name.replace(' · ',' ').toUpperCase(), num = no2(pr.no);
-  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const MK = SMALL ? .5 : 1;   // phones: half-size marker canvases (a quarter of the memory; they are 1.5 m boards)
+  const c = document.createElement('canvas'); c.width = 512*MK; c.height = 768*MK; const x = c.getContext('2d'), GOLD = '#c9a063', INK = '#161516', name = pr.name.replace(' · ',' ').toUpperCase(), num = no2(pr.no);
+  x.scale(MK, MK); x.textAlign = 'center'; x.textBaseline = 'middle';
   const title = (cx, y, color, size, maxW, align='center') => { x.font = `300 ${size}px "Josefin Sans", sans-serif`; x.letterSpacing = '5px'; x.fillStyle = color; x.textAlign = align; wrap(x, name, maxW).slice(0,4).forEach((l,k) => x.fillText(l, cx, y + k*size*1.35)); x.letterSpacing = '0px'; x.textAlign = 'center'; };
   if (style === 0){          // 1 · gold-framed plate on a post
     x.fillStyle = INK; x.fillRect(246,430,20,338); x.fillRect(46,30,420,410); x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(49,33,414,404); x.lineWidth = 2; x.strokeRect(68,52,376,366);
@@ -1289,27 +1358,51 @@ $('cback').onclick = () => select(-1); $('mOrbit').onclick = () => setMode('orbi
 // the Context toggle is gone: the city always shows its realistic, coloured version (ctxMode stays 0)
 $('cshake').onclick = shake;
 if (matchMedia('(pointer:coarse)').matches) $('fopen').textContent = 'Look closer';
-if (matchMedia('(pointer:coarse)').matches) $('welcome').querySelector('p').innerHTML = 'Run the city. Drag on the <b>left</b> of the screen to move and on the <b>right</b> to look. <b>Jump</b> climbs ledges and kicks off walls, <b>Slide</b> slides, <b>View</b> swaps first and third person. Find the golden gem hidden at every project and tap <b>Look closer</b> near one to open its file. <b>Projects</b> in the bar below flies you to any of them.';   // phones and tablets: touch, not keys
+if (matchMedia('(pointer:coarse)').matches) $('welcome').querySelector('p').innerHTML = 'Run the city. Drag the <b>left</b> side to move (push all the way to sprint), the <b>right</b> side to look. <b>Jump</b> climbs ledges and kicks off walls, <b>Slide</b> slides, <b>View</b> swaps first and third person. Follow the <b>pink arrow</b> at the top to the next project and tap <b>Look closer</b> there to open its file. <b>Projects</b> in the bar below flies you to any of them.';   // phones and tablets: touch, not keys
 $('wWalk').onclick = () => { $('welcome').hidden = true; canvas.focus(); };
 $('wOrbit').onclick = () => { $('welcome').hidden = true; setMode('orbit'); o.t.set(-290,LAND,4); o.r = 60; select(-1); };
 document.querySelectorAll('#list button, #modes button').forEach(b => b.addEventListener('click', () => { stopIntro(); $('welcome').hidden = true; }, true)); $('bleave').onclick = () => leaveGlobe(false);
 $('fopen').onclick = () => interact();
 
-let down = null, moved = 0; const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+let down = null, moved = 0, downId = null, pinch = null, lastTap = null; const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), ptrs = new Map();
+// touch: one finger turns (orbit) or looks (on foot); in orbit two fingers pinch to zoom and drag together to move; a double-tap flies there
+const grabPan = (dx, dy) => { const k = g.r*.0016, s = Math.sin(g.th), c = Math.cos(g.th); g.t.x += (-s*dx - c*dy)*k; g.t.z += (c*dx - s*dy)*k; };   // the map follows the hand
+const flyAt = (cx, cy) => { v2.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(v2,camera); if (ray.ray.intersectPlane(wheelFloor, wheelHit)){ g.t.set(wheelHit.x, LAND, wheelHit.z); g.r = Math.min(g.r, 140); } };
+const two = () => { const [a, b] = [...ptrs.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, x:(a[0]+b[0])/2, y:(a[1]+b[1])/2}; };
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('pointerdown', e => { stopIntro(); $('welcome').hidden = true; down =[e.clientX,e.clientY,e.shiftKey||e.button===2||e.button===1]; moved = 0; canvas.setPointerCapture(e.pointerId); if (e.button === 1) e.preventDefault(); });
+canvas.addEventListener('pointerdown', e => {
+  if (skipIntro()) return;
+  $('welcome').hidden = true; ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (ptrs.size === 2 && mode==='orbit'){ pinch = two(); moved = 99; return; }
+  if (downId !== null && ptrs.size > 1) return;   // a second finger never takes over the look
+  downId = e.pointerId; down = [e.clientX,e.clientY,e.shiftKey||e.button===2||e.button===1]; moved = 0; if (e.button === 1) e.preventDefault(); });
+const lift = e => { ptrs.delete(e.pointerId);
+  if (pinch && ptrs.size < 2){ pinch = null; const p = [...ptrs.entries()][0]; if (p && down){ downId = p[0]; down[0] = p[1][0]; down[1] = p[1][1]; } } };   // back to one finger: it carries on turning
+canvas.addEventListener('pointercancel', e => { lift(e); if (e.pointerId === downId){ downId = null; down = null; } });
 canvas.addEventListener('pointermove', e => {
-  if (!down) return; const dx = e.clientX-down[0], dy = e.clientY-down[1]; down[0] = e.clientX; down[1] = e.clientY; moved += Math.abs(dx)+Math.abs(dy);
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && ptrs.size >= 2){ const t = two(); g.r = Math.min(3200, Math.max(6, g.r*pinch.d/t.d)); grabPan(t.x - pinch.x, t.y - pinch.y); pinch = t; return; }
+  if (!down || (downId !== null && e.pointerId !== downId)) return; const dx = e.clientX-down[0], dy = e.clientY-down[1]; down[0] = e.clientX; down[1] = e.clientY; moved += Math.abs(dx)+Math.abs(dy);
   if (mode==='walk'){ walk.yaw -= dx*.004; walk.pitch = Math.min(1.2, Math.max(-1.2, walk.pitch - dy*.004)); }
-  else if (down[2]){ const k = g.r*.0016, s = Math.sin(g.th), c = Math.cos(g.th); g.t.x += (-s*dx - c*dy)*k; g.t.z += (c*dx - s*dy)*k; }   // grab the map: it follows the hand
+  else if (down[2]) grabPan(dx, dy);   // grab the map: it follows the hand
   else { g.th += dx*.006; g.ph = Math.min(1.5, Math.max(.12, g.ph - dy*.005)); }
 });
+const closeFile = () => { selected = -1; $('hud').hidden = true; ring.visible = false; document.querySelectorAll('#list button').forEach(b => b.classList.remove('on')); };
 canvas.addEventListener('pointerup', e => {
-  if (document.pointerLockElement === canvas){ down = null; if (aim >= 0 && e.button === 0) interact(); return; }   // mouse captured by the game: a click acts on what the reticle points at
-  if (down && moved<6 && !(mode==='walk' && window.__world.step && !matchMedia('(pointer:coarse)').matches)){   // on a computer, a click in the game captures the mouse instead v2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(v2,camera);
+  lift(e);
+  if (document.pointerLockElement === canvas){ down = null; downId = null; if (aim >= 0 && e.button === 0) interact(); return; }   // mouse captured by the game: a click acts on what the reticle points at
+  if (downId !== null && e.pointerId !== downId) return; downId = null;
+  if (down && moved<6 && !(mode==='walk' && window.__world.step && !matchMedia('(pointer:coarse)').matches)){   // on a computer, a click in the game captures the mouse instead
+    v2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(v2,camera);   // (had slipped into the comment: clicks used a stale ray)
     if (!inGlobe && ray.intersectObject(globeHit,false).length) shake();
     else if (!inGlobe){ const h = ray.intersectObjects([...markers.children, ...hits.children, ...PROJECTS.map(p => p.label)],false)[0];
-      const i = h ? (h.object.userData.pi ?? PROJECTS.findIndex(p => p.label===h.object)) : -1; if (mode==='orbit') select(i); else if (i >= 0) inspect(i); else if (!window.__world.clickHooks.some(f => f(e))) { $('hud').hidden = true; document.querySelectorAll('#list button').forEach(b => b.classList.remove('on')); } } }
+      const i = h ? (h.object.userData.pi ?? PROJECTS.findIndex(p => p.label===h.object)) : -1;
+      if (mode==='orbit'){
+        if (i >= 0 || !TIER.coarse) select(i);   // (a click on nothing, with a mouse: back to the whole city, as before)
+        else { const t = performance.now();   // touch: a tap on nothing closes the file without moving the camera; a second tap there flies to it
+          if (lastTap && t - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){ lastTap = null; flyAt(e.clientX, e.clientY); }
+          else { lastTap = {t, x:e.clientX, y:e.clientY}; closeFile(); } } }
+      else if (i >= 0) inspect(i); else if (!window.__world.clickHooks.some(f => f(e))) { $('hud').hidden = true; document.querySelectorAll('#list button').forEach(b => b.classList.remove('on')); } } }
   down = null;
 });
 // zoom: in proportion to how far the wheel or trackpad scrolled, toward the point under the cursor (on foot, game.js sets the camera distance)
@@ -1319,14 +1412,16 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode!=='orbit') 
   const r = Math.min(3200, Math.max(6, g.r*Math.exp(dy*.0018))), f = r/g.r; g.r = r;
   v2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(v2,camera);
   if (ray.ray.intersectPlane(wheelFloor, wheelHit)){ g.t.x = wheelHit.x + (g.t.x - wheelHit.x)*f; g.t.z = wheelHit.z + (g.t.z - wheelHit.z)*f; } }, {passive:false});
-canvas.addEventListener('dblclick', e => { if (mode!=='orbit') return; v2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(v2,camera);   // fly to a spot
-  if (ray.ray.intersectPlane(wheelFloor, wheelHit)){ g.t.set(wheelHit.x, LAND, wheelHit.z); g.r = Math.min(g.r, 140); } });
+canvas.addEventListener('dblclick', e => { if (mode!=='orbit' || TIER.coarse) return; flyAt(e.clientX, e.clientY); });   // fly to a spot (touch: the double-tap above)
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code==='KeyE' && mode==='walk') interact(); if (e.code==='Escape'){ if (inGlobe) leaveGlobe(false); else select(-1); } });
 addEventListener('keyup', e => keys[e.code] = false);
 // glow: only bright things (windows, neon, ads, lamps) bloom, and only at night
 const composer = new EffectComposer(renderer), bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .55, .72);
 composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
-function resize(){ composer.setSize(innerWidth,innerHeight); renderer.setSize(innerWidth,innerHeight,false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+if (SMALL){ const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(Math.max(1, Math.round(w/2)), Math.max(1, Math.round(h/2))); }   // phones: the glow at half resolution (it is a blur: nobody sees the difference)
+// the composer keeps the pixel ratio it was made with: follow the renderer's (realism.js drops it to 1 on phones; at 1.5 the night
+// view rendered 2.25x the pixels the screen shows)
+function resize(){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth,innerHeight); renderer.setSize(innerWidth,innerHeight,false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 // top-down plan picture for the markup sheet (saved by the local test server)
@@ -1347,7 +1442,8 @@ window.__world.shot = async (name, w=1600, h=900, labels=false) => {
   await fetch('/__save?name=' + name, {method:'POST', body:url}); return name;
 };
 
-let last = performance.now(), shadowTick = 0;
+let last = performance.now(), shadowTick = 0, shownNear = -2;
+const showNear = () => { if (near === shownNear) return; shownNear = near; $('found').hidden = near<0; if (near>=0) $('fname').textContent = PROJECTS[near].name; };   // DOM only when it changes
 function frame(now){
   const rdt = Math.min(.5,(now-last)/1000), dt = Math.min(.05,rdt); last = now;   // rdt: real time, so the shake lasts the same on a slow machine
   if (mode==='orbit'){
@@ -1358,7 +1454,7 @@ function frame(now){
     window.__world.step(dt, now);
     near = -1;
     if (!inGlobe){ let best = 1e9; PROJECTS.forEach((p,i) => { if (!p.pos) return; const d = Math.hypot(p.pos.x-walk.pos.x, p.pos.z-walk.pos.z) - p.rad; if (d<40 && d<best){ best = d; near = i; } }); }
-    $('found').hidden = near<0; if (near>=0) $('fname').textContent = PROJECTS[near].name;
+    showNear();
   } else {
     const f = (keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0), s = (keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
     const run = (keys.ShiftLeft||keys.ShiftRight) && (f || s);
@@ -1370,20 +1466,20 @@ function frame(now){
     if (third){ camera.position.set(walk.pos.x + sy*4.6, walk.pos.y + .9, walk.pos.z + cy*4.6); avatar.position.set(walk.pos.x, walk.pos.y - 1.6, walk.pos.z); avatar.rotation.y = walk.yaw; }
     near = -1;
     if (!inGlobe){ let best = 1e9; PROJECTS.forEach((p,i) => { if (!p.pos) return; const d = Math.hypot(p.pos.x-walk.pos.x, p.pos.z-walk.pos.z) - p.rad; if (d<40 && d<best){ best = d; near = i; } }); }
-    $('found').hidden = near<0; if (near>=0) $('fname').textContent = PROJECTS[near].name;
+    showNear();
   }
   if (shakeT >= 0){
     shakeT += rdt; const a = Math.exp(-shakeT*1.1) * Math.min(1, shakeT*6);
     shaker.rotation.z = Math.sin(shakeT*19)*.22*a; shaker.rotation.x = Math.sin(shakeT*15+1)*.16*a; shaker.position.y = Math.abs(Math.sin(shakeT*19))*1.6*a;
     stepSnow(miniSnow, dt, shakeT < 1.4);
     if (shakeT > 2.6){ shakeT = -1; shaker.rotation.set(0,0,0); shaker.position.y = 0; enterGlobe(); }
-  } else stepSnow(miniSnow, dt, false);
+  } else if (camera.position.distanceToSquared(GLOBE) < 3600) stepSnow(miniSnow, dt, false);   // the settled snow only needs stepping when someone is close enough to see it
   if (inGlobe){
     stepSnow(bigSnow, dt, false); const t = now/1000;
     insideBoats.forEach(o => { o.b.position.copy(o.base).addScaledVector(o.dir, Math.sin(t*.06+o.ph)*14); o.b.position.y = o.base.y + Math.sin(t*1.3+o.ph)*.12; });
     if (mode==='walk' && Math.hypot(walk.pos.x-INSIDE.x, walk.pos.z-INSIDE.z) > 735) leaveGlobe(false);   // walking out through the glass also leaves
   }
-  if (intro === 1 && now - introT > 1800){ intro = 2; g.t.set(START[0], LAND+1.6, START[1]); g.r = 14; g.ph = 1.42; g.th = Math.PI; }   // fly down to the dock
+  if (intro === 1 && now - introT > (TIER.coarse ? 900 : 1800)){ intro = 2; g.t.set(START[0], LAND+1.6, START[1]); g.r = 14; g.ph = 1.42; g.th = Math.PI; }   // fly down to the dock (phones: after a shorter look at the whole city)
   if (intro === 2 && o.r < 20){ intro = 0; setMode('walk'); $('welcome').hidden = false; }
   avatar.visible = third && mode === 'walk';
   window.__world.frameHooks.forEach(h => h(now, rdt));
@@ -1407,7 +1503,7 @@ $('mView').onclick = () => setThird(!third); addEventListener('keydown', e => { 
 
 // ---------- hook-up point for the HUD (hud.js): the city's state and the few actions the HUD may take ----------
 Object.assign(window.__world, {THREE, scene, camera, renderer, canvas, PROJECTS, markers, hits, globeHit, walk, sun, LAND, isLand, frameHooks:[], clickHooks:[],
-  NIGHTMAP, NIGHTG, SMALL, keys, pieces, avatar, composer, bloom, hemi:scene.children.find(o => o.isHemisphereLight), ENV_NIGHT, ENV_DAY, sea, ring, globe, inside, SEA, INSIDE, ARCH_X, ARCH_Z, START, ROAD, TOP, ASPH, orbit:o, goal:g, interact, setThird,
+  NIGHTMAP, NIGHTG, SMALL, tier:TIER, keys, pieces, avatar, composer, bloom, hemi:scene.children.find(o => o.isHemisphereLight), ENV_NIGHT, ENV_DAY, sea, ring, globe, inside, SEA, INSIDE, ARCH_X, ARCH_Z, START, ROAD, TOP, ASPH, orbit:o, goal:g, interact, setThird,
   setAim: i => { aim = i; }, select, setMode,
   setNight: n => { NIGHTU.value = n; scene.environment = n > .5 ? ENV_NIGHT : ENV_DAY; if (neon) neon.visible = n > .4; sea.material.color.set(0x6f9bb3).lerp(new THREE.Color(0x0d1a26), n); lamps.forEach(l => l.material.color.set(0x8d8473).lerp(new THREE.Color(0xffe1ad), n)); if (streetLamps) streetLamps.material.color.set(0x8d8473).lerp(new THREE.Color(0xffd29a), n); ads.forEach(m => m.color.setScalar(.4 + .6*n)); },
   teleport: (x,z) => { walkGoal = null; walk.pos.x = x; walk.pos.z = z; }, walkTo: (x,z) => { walkGoal = [x,z]; }});
@@ -1417,9 +1513,13 @@ const gameReady = import('./hud.js?v=' + BUILD).then(m => m.init(window.__world)
   .then(() => import('./game.js?v=' + BUILD)).then(m => m.init(window.__world)).catch(e => console.error('Game failed to load', e))
   .then(async G => { for (const [f, mod] of LATER) { try { (await mod).init(window.__world); } catch (e) { console.error(f + ' failed to load', e); } } return G; });
 
-load().then(async () => { placeProjects(); setCtx(); $('load').hidden = true; intro = 1; introT = performance.now(); await buildMarkers(); await buildAds(); const G = await gameReady; if (G) G.worldLoaded(); })
+const T0 = performance.now();
+load().then(async ({all}) => { placeProjects(); setCtx(); $('load').hidden = true; intro = 1; introT = performance.now(); await buildMarkers(); await buildAds(); const G = await gameReady;
+  window.__world.started = true; if (G) await G.worldLoaded(); window.__world.loadTimes = {play:Math.round(performance.now() - T0)}; console.log('[load] playable after', window.__world.loadTimes.play, 'ms');
+  await all; placeProjects(); await buildMarkers(); window.__world.allLoaded = true; if (G && G.allLoaded) G.allLoaded();
+  window.__world.loadTimes.all = Math.round(performance.now() - T0); console.log('[load] every model in after', window.__world.loadTimes.all, 'ms'); })
   .catch(e => { $('load').textContent = 'Could not load the models: ' + e.message; console.error(e); });
 </script>
-<script src="site-bar.js?v=8"></script>
+<script src="site-bar.js?v=10"></script>
 </body>
 </html>

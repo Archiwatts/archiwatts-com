@@ -20,14 +20,6 @@
         "game/markup/serve_markup.py"
       ],
       "port": 8125
-    },
-    {
-      "name": "covers",
-      "runtimeExecutable": "C:\\Users\\herna\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
-      "runtimeArgs": [
-        "C:\\Users\\herna\\AppData\\Local\\Temp\\claude\\fd9fa047545a0060\\153c96f3-7531-442f-a1a2-96c629b60c0f\\scratchpad\\cover_server.py"
-      ],
-      "port": 8127
     }
   ]
 }

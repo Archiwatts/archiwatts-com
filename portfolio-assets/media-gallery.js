@@ -6,7 +6,7 @@
     var dialog = document.getElementById('media-dialog'); if (!dialog) return;
     var image = dialog.querySelector('img');
     document.querySelectorAll('.image-open').forEach(function (b) {
-      b.addEventListener('click', function () { var s = b.querySelector('img'); image.src = s.currentSrc || s.src; image.alt = s.alt; dialog.showModal(); });
+      b.addEventListener('click', function () { var s = b.querySelector('img'); image.src = s.src;   /* the full-size file, not the phone copy picked from srcset */ image.alt = s.alt; dialog.showModal(); });
     });
     var close = dialog.querySelector('button'); if (close) close.onclick = function () { dialog.close(); };
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });

@@ -6,6 +6,7 @@ export function init(W){
   const {THREE, scene, camera, canvas, renderer, PROJECTS, LAND} = W, $ = id => document.getElementById(id);
   const GOLD = '#e0b057', CYAN = '#4fe3f2', INK = '#0c0c10', PINK = '#ff3d7f', MAPB = {x0:-300, z0:-80, x1:1340, z1:1600}, BIG = {cx:520, cz:760, r:880};   // the compact city (markup/minimap.png covers MAPB)
   const no2 = n => String(n).padStart(2,'0'), byTour = [...PROJECTS].sort((a,b) => a.no - b.no);
+  const COARSE = matchMedia('(pointer:coarse)').matches;
 
   document.head.insertAdjacentHTML('beforeend', `<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"><style>
     #top{display:none}
@@ -66,9 +67,18 @@ export function init(W){
     #ghBig{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;padding:12px 12px 8px}
     #gh #ghBig canvas{display:block;height:min(74vh,820px);width:auto;aspect-ratio:900/1000;cursor:crosshair}
     #ghBig small{display:block;color:${CYAN};font:400 11px "Share Tech Mono",monospace;text-transform:none;letter-spacing:0;padding-top:6px}
-    #ghToast{left:50%;top:22%;transform:translateX(-50%);display:none;border-left-color:${PINK};font-size:14px}
+    #ghToast{left:50%;top:22%;transform:translateX(-50%);display:none;border-left-color:${PINK};font-size:14px;width:max-content;max-width:min(560px,92vw);text-align:center;box-sizing:border-box}
     #gh [hidden]{display:none!important}
-    @media (max-width:980px){#ghMap,#ghTools,#ghBars,#ghObj{display:none!important}#gh #ghCompass{width:calc(100vw - 40px)}#hud.side{top:104px}}
+    #ghBig .gmX{all:unset;position:absolute;right:4px;top:2px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;color:${PINK};font:300 26px "Share Tech Mono",monospace;z-index:1}
+    /* phones and tablets: the objective as one line under the compass, with an arrow to the next project; tap it for the project list */
+    #ghNext{display:none;left:50%;transform:translateX(-50%);top:calc(14px + var(--cmpw,calc(100vw - 40px))*.1154);pointer-events:auto;cursor:pointer;align-items:center;gap:8px;min-height:40px;box-sizing:border-box;
+      max-width:calc(100vw - 24px);padding:6px 14px 6px 10px;font:600 14px/1.2 Rajdhani,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;white-space:nowrap;border-left-color:${PINK}}
+    #ghNext span{overflow:hidden;text-overflow:ellipsis}#ghNext em{font:400 12px "Share Tech Mono",monospace;font-style:normal;color:${GOLD};letter-spacing:0}
+    #ghNext i{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid ${PINK};flex:none;transition:transform .12s linear}
+    @media (max-width:980px),(pointer:coarse){#ghMap,#ghTools,#ghBars,#ghObj{display:none!important}#gh #ghCompass{width:var(--cmpw,calc(100vw - 40px))}#hud.side{top:104px}
+      body[data-mode=walk] #ghNext{display:flex}
+      #ghPrompt{max-width:calc(50vw - 44px);overflow:hidden;text-overflow:ellipsis}
+      #gh #ghBig canvas{height:auto;width:min(calc(100vw - 48px),calc((100dvh - 240px)*.9))}}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="gh">
     <canvas id="ghCompass" width="1040" height="120"></canvas>
@@ -87,7 +97,8 @@ export function init(W){
       <button data-k="1"><b>1</b>Fast travel</button><button data-k="2"><b>2</b>City map</button><button data-k="3"><b>3</b>Call vehicle<em>later step</em></button>
       <span class="tag" style="margin:4px 0 0">Q closes</span></div>
     <div id="ghTravel" class="pn" hidden><span class="tag">// FAST_TRAVEL · tour order</span></div>
-    <div id="ghBig" class="pn" hidden><canvas id="ghBigC" width="900" height="1000"></canvas><small>click anywhere on land to travel there · M or Esc closes</small></div>
+    <div id="ghNext" class="pn" role="button" tabindex="0" aria-label="Next project: open the project list"><i></i><span id="ghNextT">—</span></div>
+    <div id="ghBig" class="pn" hidden><button class="gmX" type="button" aria-label="Close map">×</button><canvas id="ghBigC" width="900" height="1000"></canvas><small>${COARSE ? 'tap land to travel there' : 'click anywhere on land to travel there · M or Esc closes'}</small></div>
     <div id="ghToast" class="pn"></div>
   </div>`);
 
@@ -100,8 +111,9 @@ export function init(W){
 
   // ---------- compass ribbon with project waypoints ----------
   const cc = $('ghCompass').getContext('2d');
+  let cK = 1;   // how much the ribbon is shrunk on screen (about 3 on a phone): its letters grow by that much so they stay readable
   function compass(){
-    const w = 1040, h = 120, hd = heading(), span = 62 * Math.PI/180, P = where();
+    const w = 1040, h = 120, hd = heading(), span = 62 * Math.PI/180, P = where(), big1 = Math.min(40, Math.max(26, 12*cK)), big2 = Math.min(32, Math.max(17, 10*cK)), lab = Math.min(44, Math.max(22, 12.5*cK));
     cc.clearRect(0,0,w,h); cc.fillStyle = 'rgba(12,12,16,.72)'; cc.beginPath(); cc.moveTo(0,16); cc.lineTo(w-18,16); cc.lineTo(w,34); cc.lineTo(w,66); cc.lineTo(18,66); cc.lineTo(0,48); cc.closePath(); cc.fill();
     cc.fillStyle = GOLD; cc.fillRect(0,16,w-18,2); cc.fillRect(18,64,w-18,2);
     cc.textAlign = 'center'; cc.textBaseline = 'middle';
@@ -109,15 +121,15 @@ export function init(W){
       let a = d*Math.PI/180 - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > span) continue;
       const x = w/2 + a/span*w/2, big = d % 45 === 0;
       cc.fillStyle = big ? CYAN : 'rgba(79,227,242,.45)'; cc.fillRect(x-1, big ? 22 : 26, 2, big ? 12 : 6);
-      if (big){ cc.font = (d % 90 === 0 ? '600 26px' : '500 17px') + ' Rajdhani, sans-serif'; cc.fillStyle = d === 0 ? PINK : '#fff'; cc.fillText(['N','NE','E','SE','S','SW','W','NW'][d/45], x, 50); }
+      if (big){ cc.font = (d % 90 === 0 ? `600 ${big1}px` : `500 ${big2}px`) + ' Rajdhani, sans-serif'; cc.fillStyle = d === 0 ? PINK : '#fff'; cc.fillText(['N','NE','E','SE','S','SW','W','NW'][d/45], x, 50); }
     }
     let best = null;
     if (!W.inGlobe) PROJECTS.forEach(p => { if (!p.pos) return; let a = Math.atan2(p.pos.x-P.x, -(p.pos.z-P.z)) - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > span) return;
       const x = w/2 + a/span*w/2, nx = p === next; cc.fillStyle = nx ? PINK : p.seen ? GOLD : INK; cc.strokeStyle = nx ? PINK : GOLD; cc.lineWidth = 2; cc.beginPath(); cc.moveTo(x,2); cc.lineTo(x+9,12); cc.lineTo(x,22); cc.lineTo(x-9,12); cc.closePath(); cc.fill(); cc.stroke();
       if (!best || Math.abs(a) < best.a) best = {a:Math.abs(a), p}; });
     cc.fillStyle = PINK; cc.beginPath(); cc.moveTo(w/2-8,70); cc.lineTo(w/2+8,70); cc.lineTo(w/2,60); cc.closePath(); cc.fill();
-    if (best && best.a < .12){ const m = Math.round(Math.hypot(best.p.pos.x-P.x, best.p.pos.z-P.z)); cc.font = '500 22px Rajdhani, sans-serif'; cc.letterSpacing = '3px'; cc.fillStyle = '#fff';
-      cc.shadowColor = INK; cc.shadowBlur = 6; cc.fillText(`N° ${no2(best.p.no)}  ${best.p.name.toUpperCase()}  //  ${m} M`, w/2, 98); cc.shadowBlur = 0; cc.letterSpacing = '0px'; }
+    if (best && best.a < .12){ const m = Math.round(Math.hypot(best.p.pos.x-P.x, best.p.pos.z-P.z)); cc.font = `500 ${lab}px Rajdhani, sans-serif`; cc.letterSpacing = cK > 1.6 ? '1px' : '3px'; cc.fillStyle = '#fff';
+      cc.shadowColor = INK; cc.shadowBlur = 6; cc.fillText(`N° ${no2(best.p.no)}  ${best.p.name.toUpperCase()}  //  ${m} M`, w/2, Math.min(h - lab*.5, 98), w - 20); cc.shadowBlur = 0; cc.letterSpacing = '0px'; }
   }
 
   // ---------- maps: the corner map follows you; the full map (M) shows the whole city. Click either to travel. ----------
@@ -147,7 +159,9 @@ export function init(W){
     ray.setFromCamera(mid, camera); ray.far = 90; const h = ray.intersectObjects([...W.markers.children, W.globeHit, ...W.hits.children], false)[0];
     const i = !h ? -1 : h.object === W.globeHit ? PROJECTS.findIndex(p => p.piece === 'globe') : h.object.userData.pi;
     W.setAim(i); $('ghReticle').classList.toggle('on', i >= 0);
-    if (i >= 0){ const p = PROJECTS[i]; $('ghPrompt').innerHTML = p.piece === 'globe' ? '<b>E</b>Shake the globe' : `<b>E</b>Open file · N° ${no2(p.no)} ${p.name}`; }
+    if (i >= 0){ const p = PROJECTS[i], k = COARSE ? 'TAP' : 'E';   // touch: the key is the Look closer button
+      $('ghPrompt').innerHTML = COARSE ? (p.piece === 'globe' ? `<b>${k}</b>Look closer · shake the globe` : `<b>${k}</b>Look closer · N° ${no2(p.no)} ${p.name}`)
+        : p.piece === 'globe' ? `<b>${k}</b>Shake the globe` : `<b>${k}</b>Open file · N° ${no2(p.no)} ${p.name}`; }
   }
 
   // ---------- ground rings: hover the street, click to walk there ----------
@@ -167,6 +181,12 @@ export function init(W){
   byTour.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${no2(p.no)}</b>${p.name}`; b.onclick = () => { $('ghTravel').hidden = true; W.select(PROJECTS.indexOf(p)); }; p.tb = b; $('ghTravel').appendChild(b); });
   const callIn = k => { $('ghCall').hidden = true; if (k === '1') $('ghTravel').hidden = false; else if (k === '2') $('ghBig').hidden = false; else if (k === '3') toast('Vehicles arrive in a later step.'); };
   $('ghCall').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) callIn(b.dataset.k); });
+  $('ghBig').querySelector('.gmX').addEventListener('click', () => $('ghBig').hidden = true);
+  W.openMap = () => { $('ghCall').hidden = $('ghTravel').hidden = true; $('ghBig').hidden = false; drawMap(bc, 900, BIG.cx, BIG.cz, BIG.r, 450, 500, 15); };   // the Controls sheet's City map
+  // the objective chip: tap it for the project list (the phone sheet), or the fast-travel list on a computer
+  const openList = () => { if (window.__siteBar && window.__siteBar.open('projects')) return; $('ghCall').hidden = $('ghBig').hidden = true; $('ghTravel').hidden = false; };
+  $('ghNext').addEventListener('click', openList); $('ghNext').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openList(); } });
+  ['pointerdown','wheel'].forEach(t => $('ghNext').addEventListener(t, e => e.stopPropagation()));
   addEventListener('keydown', e => {
     if (e.code === 'KeyQ'){ const open = $('ghCall').hidden; $('ghTravel').hidden = $('ghBig').hidden = true; $('ghCall').hidden = !open; }
     else if (!$('ghCall').hidden && /^Digit[123]$/.test(e.code)) callIn(e.code.slice(5));
@@ -208,27 +228,36 @@ export function init(W){
     const c = camera.position, low = c.y < 140 && !W.inGlobe, S = SEASONS[season] || SEASONS.autumn;
     const ri = low ? Math.min(1, zone(RAIN_Z, c.x, c.z)*2.2) * S[0] : 0, si = low ? Math.min(1, zone(SNOW_Z, c.x, c.z)*2.2) * S[1] : 0;
     rain.visible = ri > .02; snowP.visible = si > .02; rain.material.opacity = ri*.6; snowP.material.opacity = si*.95;
-    if (rain.visible){ const p = rainGeo.attributes.position.array; for (let i = 0; i < NR; i++){ ry[i] = (ry[i] - 30*dt + BOX) % BOX; const x = wrap(rx[i], c.x), z = wrap(rz[i], c.z), y = c.y - 14 + ry[i]; p.set([x, y, z, x + .06, y + .9, z], i*6); } rainGeo.attributes.position.needsUpdate = true; }
+    if (rain.visible){ const p = rainGeo.attributes.position.array; for (let i = 0; i < NR; i++){ ry[i] = (ry[i] - 30*dt + BOX) % BOX; const x = wrap(rx[i], c.x), z = wrap(rz[i], c.z), y = c.y - 14 + ry[i]; const j = i*6; p[j] = x; p[j+1] = y; p[j+2] = z; p[j+3] = x + .06; p[j+4] = y + .9; p[j+5] = z; } rainGeo.attributes.position.needsUpdate = true; }
     if (snowP.visible){ const p = snowGeo.attributes.position.array, t = now*.001; for (let i = 0; i < NS; i++){ sy[i] = (sy[i] - 1.7*dt + BOX) % BOX; p[i*3] = wrap(sx[i] + Math.sin(t + i)*.6, c.x); p[i*3+1] = c.y - 14 + sy[i]; p[i*3+2] = wrap(sz[i] + Math.cos(t*.8 + i)*.6, c.z); } snowGeo.attributes.position.needsUpdate = true; }
     $('ghWx').textContent = ri > .05 ? 'rain' : si > .05 ? 'snow' : 'clear';
   }
 
   // ---------- every frame ----------
-  let n = 0, next = null;
+  let n = 0, next = null, lastMode = '', mapShown = true, lastG = null, cH = 1e9, cX = 1e9, cZ = 1e9, chipShown = false, chipDeg = null, chipTxt = '';
   W.frameHooks.push((now, rdt) => {
-    document.body.dataset.mode = W.mode;
-    compass(); if (n++ % 2 === 0){ const P = where(); drawMap(mc, 392, P.x, P.z, MR, 196, 196, 13); }
+    if (W.mode !== lastMode){ lastMode = W.mode; document.body.dataset.mode = W.mode; }
+    if (n % 30 === 0){ mapShown = getComputedStyle($('ghMap')).display !== 'none';   // phones hide the corner map: do not draw it
+      const cw = $('ghCompass').clientWidth, k = cw ? 1040/cw : 1; if (Math.abs(k - cK) > .05){ cK = k; cH = 1e9; } chipShown = getComputedStyle($('ghNext')).display !== 'none'; }
+    if (chipShown && next && n % 3 === 0){   // the chip's arrow: where the next project lies, relative to where you face
+      const P = where(), a = Math.atan2(next.pos.x-P.x, -(next.pos.z-P.z)) - heading(), deg = Math.round(Math.atan2(Math.sin(a), Math.cos(a))*180/Math.PI/3)*3;
+      if (deg !== chipDeg){ chipDeg = deg; $('ghNext').firstElementChild.style.transform = `rotate(${deg}deg)`; } }
+    { const hd = heading(), P = where(); if (Math.abs(hd - cH) > .003 || Math.abs(P.x - cX) + Math.abs(P.z - cZ) > .5 || n % 15 === 0){ cH = hd; cX = P.x; cZ = P.z; compass(); } }   // the ribbon only when the view turned or moved
+    if (n++ % 2 === 0 && mapShown){ const P = where(); drawMap(mc, 392, P.x, P.z, MR, 196, 196, 13); }
     if (!$('ghBig').hidden && n % 3 === 0) drawMap(bc, 900, BIG.cx, BIG.cz, BIG.r, 450, 500, 15);
     reticle(now);
-    $('ghMap').style.display = W.inGlobe ? 'none' : '';
+    if (W.inGlobe !== lastG){ lastG = W.inGlobe; $('ghMap').style.display = W.inGlobe ? 'none' : ''; mapShown = !W.inGlobe && getComputedStyle($('ghMap')).display !== 'none'; }
     if (!W.inGlobe){ scene.background.copy(sky); scene.fog.color.copy(sky); }
     if (rings.visible) rings.children.forEach((r,k) => r.scale.setScalar(1 + .12*Math.sin(now*.005 - k)));
     weather(now, Math.min(.05, rdt || .016));
     if (n % 20 === 0){
       const seen = PROJECTS.filter(p => p.seen).length; $('ghCount').textContent = no2(seen) + ' / ' + PROJECTS.length; $('ghFill').style.width = seen/PROJECTS.length*100 + '%';
       next = byTour.find(p => !p.seen && p.pos) || null; byTour.forEach(p => p.tb.classList.toggle('seen', !!p.seen));
-      if (next){ const P = where(); $('ghObjName').textContent = `N° ${no2(next.no)} ${next.name}`; $('ghObjDist').textContent = 'visit and open its file · ' + Math.round(Math.hypot(next.pos.x-P.x, next.pos.z-P.z)) + ' m'; }
-      else { $('ghObjName').textContent = 'Tour complete'; $('ghObjDist').textContent = 'every file opened'; }
+      let chip;
+      if (next){ const P = where(), m = Math.round(Math.hypot(next.pos.x-P.x, next.pos.z-P.z)); $('ghObjName').textContent = `N° ${no2(next.no)} ${next.name}`; $('ghObjDist').textContent = 'visit and open its file · ' + m + ' m';
+        chip = `N° ${no2(next.no)} ${next.name} · ${m} m · ${seen}/${PROJECTS.length}`; }
+      else { $('ghObjName').textContent = 'Tour complete'; $('ghObjDist').textContent = 'every file opened'; chip = `Tour complete · ${seen}/${PROJECTS.length} files opened`; }
+      if (chip !== chipTxt){ chipTxt = chip; $('ghNextT').textContent = chip; $('ghNext').firstElementChild.style.visibility = next ? '' : 'hidden'; }
     }
   });
 }

@@ -1,0 +1,193 @@
+/* ArchiWatts design system: one dark set of tokens (one pink, #e0557c, with --aw-pink-text as its tint for small text on panels, 4.5:1+), the sheet-index navigation, the title block, buttons and the content
+   pages (stories, galleries, collections). It replaces the old override stack (story, tree, site-polish, theme-v6, layout-v8,
+   polish-v10, brand-v13, review-r2, additions). Content-page rules are scoped to body.aw-page; the nav, bar, title block and
+   button classes are global so the home page and the 3D pages can use them too. Link it last.
+   Fonts: Archivo (text) and IBM Plex Mono (sheet numbers, coordinates, layer names), loaded by each page's <link>. */
+
+:root{
+  --aw-bg:#1c1b1e; --aw-panel:#26242a; --aw-panel-2:#302d35; --aw-raise:#3b3742; --aw-well:#141316;
+  --aw-line:#4d4953; --aw-line-2:#6f6a76;
+  --aw-ink:#f2f0f4; --aw-text:#e6e2ea; --aw-mute:#c9c4d0; --aw-dim:#a8a2b0; --aw-on-ink:#1c1b1e; --aw-on-ink-mute:#5a5560;
+  --aw-pink:#e0557c; --aw-pink-text:#f07a9c; --aw-focus:#ffd0dd; --aw-tile:#d4d2d6;
+  --aw-font:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --aw-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --aw-nav-w:192px; --aw-bar-h:68px; --aw-r:6px; --aw-r-lg:10px; --aw-tap:44px;
+}
+
+/* ---------- navigation rail (desktop) ---------- */
+.aw-rail{position:fixed;inset:0 auto 0 0;z-index:40;box-sizing:border-box;width:var(--aw-nav-w);padding:20px 12px 28px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;background:var(--aw-panel);border-right:1px solid var(--aw-line);color:var(--aw-ink);font-family:var(--aw-font);scrollbar-width:thin;scrollbar-color:var(--aw-line) transparent}
+:is(.aw-rail,.aw-links,.aw-models,.aw-model,.aw-titleblock),:is(.aw-rail,.aw-links,.aw-models,.aw-model,.aw-titleblock) *{box-sizing:border-box}
+.aw-mark{display:block;flex:none;width:62px;height:86px;margin:0 auto;padding:6px;background:var(--aw-tile);border:1px solid #99949e;border-radius:8px}
+.aw-mark svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 .6px #fff)}
+.aw-mark:focus-visible{outline:2px solid var(--aw-focus);outline-offset:4px}
+.aw-bar-title,.aw-menu{display:none}
+.aw-menu{font-family:var(--aw-font)}
+.aw-index{display:block}
+.aw-links,.aw-sub,.aw-models{list-style:none;margin:0;padding:0}
+.aw-links{display:flex;flex-direction:column;gap:8px}
+.aw-links a,.aw-models a{color:var(--aw-ink);text-decoration:none}
+.aw-no{font-family:var(--aw-mono);font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* level 1: sheet tiles, the sheet number above the title */
+.aw-l1>a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:48px;padding:6px 10px 7px;border:1.5px solid var(--aw-line);border-radius:var(--aw-r);background:var(--aw-panel-2);transition:background .2s,border-color .2s,color .2s}
+.aw-l1>a .aw-no{font-size:10px;line-height:1.2;color:var(--aw-dim)}
+.aw-l1>a .aw-t{font:700 14px/1.2 var(--aw-font)}
+.aw-l1>a:hover{background:var(--aw-raise);border-color:var(--aw-pink)}
+.aw-tag{position:absolute;right:7px;top:6px;padding:2px 7px;border-radius:999px;background:var(--aw-pink);color:var(--aw-on-ink);font:700 9px/1.3 var(--aw-font);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+/* selection is white (owner rule): the current sheet, and the top-level set it belongs to */
+.aw-l1.aw-path>a,.aw-l1>a[aria-current=page]{background:var(--aw-ink);border-color:var(--aw-ink);color:var(--aw-on-ink)}
+.aw-l1.aw-path>a .aw-no,.aw-l1>a[aria-current=page] .aw-no{color:var(--aw-on-ink-mute)}
+/* deeper levels: a sheet list with the number in its own column */
+.aw-sub{display:none;flex-direction:column;gap:1px;margin:6px 0 2px 8px;padding-left:8px;border-left:1px solid var(--aw-line)}
+.aw-path>.aw-sub{display:flex}
+.aw-sub a,.aw-models a{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:7px 6px;border-radius:4px;font-size:12px;line-height:1.35;color:var(--aw-mute)}
+.aw-sub a .aw-no,.aw-models a .aw-no{font-size:10px;color:var(--aw-dim)}
+.aw-sub .aw-sub{margin:2px 0 4px;padding-left:0;border-left:0}
+.aw-sub a:hover,.aw-models a:hover{color:#fff;background:var(--aw-raise)}
+.aw-sub .aw-path>a{color:var(--aw-ink);font-weight:700}
+.aw-sub a[aria-current=page],.aw-models a[aria-current=page],.aw-model-now{background:var(--aw-ink)!important;color:var(--aw-on-ink)!important;font-weight:700}
+.aw-sub a[aria-current=page] .aw-no,.aw-models a[aria-current=page] .aw-no,.aw-model-now .aw-no{color:var(--aw-on-ink-mute)}
+.aw-rail a:focus-visible,.aw-index a:focus-visible{outline:2px solid var(--aw-focus);outline-offset:2px}
+/* the 3D model page, marked inside its project's sheet, with prev / next through every model */
+.aw-model{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.aw-model-now{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:7px 6px;border-radius:4px;font-size:12px;line-height:1.35;text-decoration:none}
+.aw-step{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}
+.aw-count{grid-column:1/-1;text-align:center;font:500 10px/1.4 var(--aw-mono);color:var(--aw-dim)}
+.aw-step a{display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 4px;border:1.5px solid var(--aw-line);border-radius:var(--aw-r);background:var(--aw-panel-2);color:var(--aw-ink);font:700 12px var(--aw-font);text-decoration:none;white-space:nowrap}
+.aw-step a:hover{border-color:var(--aw-pink)}
+@media (pointer:coarse){.aw-sub a,.aw-models a,.aw-model-now{min-height:var(--aw-tap);align-items:center}.aw-step a{min-height:var(--aw-tap)}}
+/* touch screens of any width (a 1024 px tablet keeps the rail): 14 px rail labels, a logo hit area past its tile, a 44 px rights link */
+@media (pointer:coarse){
+  .aw-rail:not(.aw-rail--3d) :is(.aw-sub a,.aw-model-now,.aw-step a){font-size:14px}
+  .aw-rail:not(.aw-rail--3d)>.aw-mark{position:relative}
+  .aw-rail:not(.aw-rail--3d)>.aw-mark::after{content:"";position:absolute;inset:-5px -6px}
+  .aw-titleblock .aw-tb-legal{font-size:12.5px}
+  .aw-titleblock .aw-tb-legal a{display:inline-flex;align-items:center;min-height:var(--aw-tap)}
+}
+
+/* ---------- phones and small tablets: one dark top bar, the sheet index opens as a full sheet below it ---------- */
+@media (max-width:900px){
+  .aw-rail{position:sticky;top:0;inset:auto;z-index:60;width:auto;height:calc(var(--aw-bar-h) + env(safe-area-inset-top,0px));flex-direction:row;align-items:center;gap:12px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));overflow:visible;border-right:0;border-bottom:1px solid var(--aw-line)}
+  .aw-mark{width:36px;height:50px;padding:4px;margin:0;border-radius:7px}
+  .aw-bar-title{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;margin:0;line-height:1.2}
+  .aw-bar-title .aw-no{font-size:10px;color:var(--aw-pink-text);letter-spacing:.08em}
+  .aw-bar-title .aw-t{font:700 15px/1.25 var(--aw-font);color:var(--aw-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aw-menu{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:var(--aw-tap);min-width:92px;padding:0 18px;border:1.5px solid var(--aw-ink);border-radius:999px;background:transparent;color:var(--aw-ink);font:700 14px var(--aw-font);cursor:pointer}
+  .aw-menu:focus-visible{outline:2px solid var(--aw-focus);outline-offset:3px}
+  .aw-rail.aw-open .aw-menu{background:var(--aw-ink);color:var(--aw-on-ink)}
+  .aw-index{display:none;position:fixed;left:0;right:0;bottom:0;top:calc(var(--aw-bar-h) + env(safe-area-inset-top,0px));z-index:61;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--aw-panel);border-top:1px solid var(--aw-line)}
+  .aw-rail.aw-open .aw-index{display:block}
+  .aw-index .aw-links{gap:10px;max-width:560px}
+  .aw-index .aw-sub{display:flex}
+  .aw-index .aw-sub a,.aw-models a{min-height:var(--aw-tap);align-items:center;font-size:14px;grid-template-columns:48px minmax(0,1fr)}
+  .aw-index .aw-sub a .aw-no{font-size:11px}
+  .aw-index .aw-step a{min-height:var(--aw-tap)}
+  html.aw-lock,html.aw-lock body{overflow:hidden}
+}
+
+/* ---------- buttons: one family. Default is the outline button; --primary is filled white; --accent is the one pink action ---------- */
+.aw-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--aw-tap);padding:0 16px;border:1.5px solid var(--aw-line-2);border-radius:var(--aw-r);background:transparent;color:var(--aw-ink);font:700 14px/1.2 var(--aw-font);text-decoration:none;text-align:center;cursor:pointer;transition:background .18s,border-color .18s,color .18s;box-sizing:border-box}
+.aw-btn:hover{border-color:var(--aw-ink);background:var(--aw-raise)}
+.aw-btn--primary{background:var(--aw-ink);border-color:var(--aw-ink);color:var(--aw-on-ink)}
+.aw-btn--primary:hover{background:var(--aw-focus);border-color:var(--aw-focus)}
+.aw-btn--accent{background:var(--aw-pink);border-color:var(--aw-pink);color:var(--aw-on-ink)}
+.aw-btn--accent:hover{background:var(--aw-focus);border-color:var(--aw-focus);color:var(--aw-on-ink)}
+.aw-btn:focus-visible{outline:3px solid var(--aw-focus);outline-offset:3px}
+
+/* ---------- title block (replaces the floating copyright box) ---------- */
+.aw-titleblock{display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(0,2.4fr) auto;margin:64px 0 0;border:1.5px solid var(--aw-line);border-radius:var(--aw-r);background:var(--aw-panel);color:var(--aw-ink);font-family:var(--aw-font)}
+.aw-titleblock>div{min-width:0;padding:10px 14px;border-right:1px solid var(--aw-line)}
+.aw-titleblock>div:last-child{border-right:0}
+.aw-tb-k{display:block;margin-bottom:3px;font:500 9.5px/1.2 var(--aw-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--aw-dim)}
+.aw-tb-v{display:block;font:600 13px/1.3 var(--aw-font)}
+.aw-tb-no .aw-tb-v{font:600 17px/1.2 var(--aw-mono);color:var(--aw-pink-text)}
+.aw-tb-legal{font-size:11.5px;line-height:1.5;color:var(--aw-mute)}
+.aw-tb-legal a{color:var(--aw-ink)}
+@media (max-width:700px){.aw-titleblock{grid-template-columns:auto minmax(0,1fr)}.aw-titleblock>div{border-right:0;border-bottom:1px solid var(--aw-line)}.aw-titleblock .aw-tb-no{border-right:1px solid var(--aw-line)}.aw-tb-legal,.aw-tb-set{grid-column:1/-1}.aw-titleblock>div:last-child{border-bottom:0}}
+
+/* ---------- content pages ---------- */
+body.aw-page{color-scheme:dark;margin:0;min-height:100vh;background:var(--aw-bg);color:var(--aw-ink);font:400 16px/1.6 var(--aw-font);-webkit-text-size-adjust:100%}
+.aw-page *,.aw-page *::before,.aw-page *::after{box-sizing:border-box}
+.aw-page a{color:inherit}
+:where(.aw-page,.aw-rail,.aw-titleblock) :is(button,input,select,textarea){font-family:inherit}
+.aw-page :focus-visible{outline:3px solid var(--aw-focus);outline-offset:3px}
+.aw-page main{display:block;margin-left:var(--aw-nav-w);padding:44px clamp(20px,4vw,64px) 36px;max-width:none;width:auto;min-height:100vh}
+.aw-page h1{margin:12px 0 14px;font:800 clamp(34px,5.4vw,76px)/1.04 var(--aw-font);letter-spacing:-.03em;text-wrap:balance}
+.aw-page h2{margin:0 0 10px;font-size:clamp(21px,2.3vw,30px);line-height:1.2;text-wrap:balance}
+.aw-page h3{line-height:1.25}
+.aw-page .eyebrow,.aw-page .addition-tag{display:inline-block;font:500 12px/1.35 var(--aw-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--aw-pink-text)}
+.aw-page .intro{max-width:34ch;margin:0 0 12px;font-size:clamp(20px,2.4vw,32px);line-height:1.25}
+.aw-page .summary,.aw-page .addition-intro,.aw-page main>p,.aw-page .gallery-description{max-width:72ch;color:var(--aw-text);line-height:1.75}
+.aw-page .summary{font-size:17px}
+.aw-page p a,.aw-page li a{text-underline-offset:3px}
+/* section anchors and actions are outline buttons */
+.aw-page :is(.story-section-nav a,main a.action,.addition-links a,.pp-pdf-links a,dialog>button,.book-modal-close,.book-controls button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--aw-tap);padding:0 16px;border:1.5px solid var(--aw-line-2);border-radius:var(--aw-r);background:transparent;color:var(--aw-ink);font:700 14px/1.2 var(--aw-font);text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s}
+.aw-page :is(.story-section-nav a,main a.action,.addition-links a,.pp-pdf-links a,dialog>button,.book-modal-close,.book-controls button):hover{border-color:var(--aw-ink);background:var(--aw-raise)}
+.aw-page .book-controls button:disabled{opacity:.4;cursor:default}
+.aw-page .story-section-nav{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 32px}
+.aw-page .addition-links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.aw-page main>nav[aria-label="Portfolio editions"]{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.aw-page .gallery-story{margin:12px 0 24px}
+/* the explore-in-3D card */
+.aw-page .story-interactive .explore{margin-top:0}
+.aw-page .explore{display:grid;grid-template-columns:60% 40%;width:100%;min-height:32vh;margin:28px 0 44px;overflow:hidden;background:var(--aw-panel);border:1.5px solid var(--aw-line);border-radius:var(--aw-r-lg);color:var(--aw-ink);text-decoration:none;transition:border-color .2s}
+.aw-page .explore:hover{border-color:var(--aw-pink)}
+.aw-page .explore img{width:100%;height:100%;min-height:32vh;object-fit:contain;background:var(--aw-panel-2)}
+.aw-page .explore div{display:flex;flex-direction:column;justify-content:center;padding:8%}
+.aw-page .explore strong{font-size:clamp(24px,2.4vw,32px);line-height:1.15}
+.aw-page .explore span:not(.eyebrow){margin-top:16px;color:var(--aw-mute);line-height:1.7}
+/* concept, facts, narrative */
+.aw-page :is(.story-concept,.project-documents,.project-visuals){margin:56px 0}
+.aw-page .editable,.aw-page .project-facts div{padding:18px 20px;background:var(--aw-panel);border:1.5px solid var(--aw-line);border-radius:var(--aw-r)}
+.aw-page .editable{margin:24px 0}
+.aw-page .editable p{max-width:72ch;color:var(--aw-text)}
+.aw-page .project-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.aw-page .project-facts dt{font:500 10.5px/1.3 var(--aw-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--aw-pink-text)}
+.aw-page .project-facts dd{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--aw-text)}
+.aw-page .narrative{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.aw-page .narrative h2{font-size:22px;margin-top:6px}
+.aw-page .narrative p{font-size:15px;line-height:1.75;color:var(--aw-text)}
+.aw-page .project-documents label{display:grid;gap:9px;font-size:14px}
+.aw-page .document-select{width:100%;max-width:100%;min-height:var(--aw-tap);padding:10px 12px;font:inherit;background:var(--aw-panel-2);color:var(--aw-ink);border:1.5px solid var(--aw-line-2);border-radius:var(--aw-r)}
+/* unfinished copy stays in the source but is not shown until it is written */
+.aw-page .placeholder,.aw-page .project-badge[title*="placeholder" i]{display:none!important}
+.aw-page .project-facts>div:has(.placeholder){display:none}
+.aw-page .project-badge{display:inline-grid;place-items:center;width:58px;height:58px;margin-right:12px;border:1.5px solid var(--aw-line-2);border-radius:50%;font:700 18px var(--aw-font);vertical-align:middle}
+/* images, galleries, figures */
+.aw-page figure{margin:40px 0}
+.aw-page figure img{display:block;width:100%;max-height:650px;object-fit:contain;background:var(--aw-well)}
+.aw-page figcaption{margin-top:10px;font-size:12px;line-height:1.5;color:var(--aw-mute);overflow-wrap:anywhere}
+.aw-page .image-open{display:block;width:100%;padding:0;border:0;background:var(--aw-well);cursor:zoom-in}
+.aw-page :is(.process-grid,.gallery-grid){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(16px,2vw);row-gap:34px;align-items:start}
+.aw-page .gallery-grid figure{margin:0;min-width:0}
+.aw-page .gallery-grid img{height:auto;max-height:none;cursor:zoom-in}
+.aw-page .gallery-project{margin:48px 0 64px;padding-top:32px;border-top:1px solid var(--aw-line)}
+.aw-page .portfolio-year{margin:56px 0}
+.aw-page .portfolio-year .gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aw-page .transparent-drawing{background:#08090c!important}
+.aw-page .other{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:28px 0}
+.aw-page .other a{padding:22px;border:1.5px solid var(--aw-line);border-radius:var(--aw-r);text-decoration:none}
+.aw-page .credit{padding-top:24px;border-top:1px solid var(--aw-line);font-size:12px;line-height:1.8;color:var(--aw-mute)}
+.aw-page dialog{max-width:95vw;max-height:94vh;padding:14px;border:1px solid var(--aw-line-2);border-radius:var(--aw-r);background:#19181b;color:var(--aw-ink)}
+.aw-page dialog::backdrop{background:#000b}
+.aw-page dialog img{display:block;max-width:88vw;max-height:80vh}
+.aw-page dialog>button{margin-bottom:10px}
+/* collection pages (formerly additions.css) */
+.aw-page .addition-intro{max-width:75ch;line-height:1.65}
+.aw-page .addition-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;margin:30px 0}
+.aw-page .addition-card{display:block;overflow:hidden;background:var(--aw-panel);border:1.5px solid var(--aw-line);border-radius:var(--aw-r-lg);color:var(--aw-ink);text-decoration:none;transition:border-color .2s}
+.aw-page .addition-card:hover{border-color:var(--aw-pink)}
+.aw-page .addition-card img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;background:var(--aw-well)}
+.aw-page .addition-card h2,.aw-page .addition-card p{margin:14px 18px;color:var(--aw-ink)}
+.aw-page .addition-card h2{font-size:21px}
+.aw-page .addition-card p{font-size:13px;line-height:1.5;color:var(--aw-mute)}
+.aw-page .addition-section{margin:56px 0}
+.aw-page .addition-section summary{min-height:var(--aw-tap);font-size:20px;cursor:pointer}
+.aw-page .addition-image{display:block;width:100%}
+.aw-page .addition-grid figure{margin:0}
+.aw-page .addition-grid button{width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.aw-page .addition-grid figcaption{margin-top:9px}
+.aw-page .addition-video{width:100%;max-height:650px;background:var(--aw-well)}
+@media (max-width:950px){.aw-page .project-facts{grid-template-columns:1fr 1fr}.aw-page :is(.narrative,.process-grid,.gallery-grid,.other,.portfolio-year .gallery-grid){grid-template-columns:1fr}.aw-page .explore{grid-template-columns:1fr}.aw-page .explore img{min-height:0;height:auto}}
+@media (max-width:900px){.aw-page main{margin-left:0;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-height:0}.aw-page .explore div{padding:22px}.aw-page .editable,.aw-page .project-facts div{padding:14px}}
+@media (min-width:1800px){.aw-page main{font-size:1.05vw}.aw-page :is(.summary,.narrative p){font-size:1vw}}
+@media (prefers-reduced-motion:reduce){.aw-rail *,.aw-btn,.aw-page *{transition:none!important}}

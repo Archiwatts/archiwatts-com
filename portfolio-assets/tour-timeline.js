@@ -11,15 +11,22 @@
       var bar = document.querySelector('.mm-bottom'); if (!bar) { if ((mobileTimeline.n = (mobileTimeline.n || 0) + 1) < 40) setTimeout(mobileTimeline, 500); return; }
       if (document.querySelector('.pc-mtl')) return;
       var st = document.createElement('style');
-      st.textContent = '.pc-mtl{position:fixed;left:8px;right:8px;z-index:60;padding:4px 6px;border:1px solid #4d4953;border-radius:10px;background:rgba(31,29,34,.9);color:#f2f0f4;font:600 11px Archivo,system-ui,sans-serif;transition:opacity .25s;box-sizing:border-box}' +
-        '.pc-mtl.idle{opacity:.7}.pc-mtl .r1{display:grid;grid-template-columns:auto 28px minmax(0,1fr) 30px;gap:6px;align-items:center}' +
-        '.pc-mtl button{min-height:26px;border:1px solid #4d4953;border-radius:6px;background:#29262d;color:inherit;font:inherit;padding:0 6px}.pc-mtl button[aria-pressed=true]{background:#e0567f;border-color:#e0567f}' +
-        '.pc-mtl .sw{display:flex;gap:3px}.pc-mtl .ln{position:relative;height:28px}.pc-mtl .ln:before{content:"";position:absolute;left:0;right:0;top:19px;height:3px;border-radius:2px;background:#4d4953}' +
-        '.pc-mtl .fl{position:absolute;left:0;top:19px;height:3px;border-radius:2px;background:#e0567f}.pc-mtl .mk{position:absolute;top:15px;width:10px;height:11px;margin-left:-5px;padding:0;min-height:0;border:0;border-radius:3px;background:#f2f0f4}' +
-        '.pc-mtl .mk.on{background:#e0567f}.pc-mtl .nw{position:absolute;left:0;right:0;top:1px;font-size:9px;line-height:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;pointer-events:none}' +
-        // phone on its side: the bottom bar becomes a column on the right edge, the timeline stays docked under the header
+      // touch sizes: every button is at least 44 x 44, each stop marker is a 32 x 44 hit area around its small visible tick,
+      // the status line is 12 px sentence case (it was 9 px capitals)
+      st.textContent = '.pc-mtl{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:60;padding:4px 6px;border:1px solid #4d4953;border-radius:12px;background:rgba(31,29,34,.92);color:#f2f0f4;font:600 13px Archivo,system-ui,sans-serif;transition:opacity .25s;box-sizing:border-box}' +
+        '.pc-mtl.idle{opacity:.88}.pc-mtl .r1{display:grid;grid-template-columns:auto 44px minmax(0,1fr) 44px;gap:6px;align-items:center}' +
+        '.pc-mtl button{min-width:44px;min-height:44px;border:1px solid #4d4953;border-radius:8px;background:#29262d;color:inherit;font:inherit;padding:0 10px;touch-action:manipulation}.pc-mtl button[aria-pressed=true]{background:#e0567f;border-color:#e0567f;color:#1c1b1e}' +
+        '.pc-mtl button:focus-visible{outline:3px solid #ffd0dd;outline-offset:2px}' +
+        '.pc-mtl .sw{display:flex;gap:4px}.pc-mtl .ln{position:relative;height:44px}.pc-mtl .ln:before{content:"";position:absolute;left:0;right:0;top:30px;height:4px;border-radius:2px;background:#4d4953}' +
+        '.pc-mtl .fl{position:absolute;left:0;top:30px;height:4px;border-radius:2px;background:#e0567f}' +
+        '.pc-mtl .mk{position:absolute;top:0;width:32px;height:44px;min-width:0;min-height:0;margin-left:-16px;padding:0;border:0;border-radius:0;background:transparent}' +
+        '.pc-mtl .mk:before{content:"";position:absolute;left:10px;top:25px;width:12px;height:14px;border-radius:3px;background:#f2f0f4}.pc-mtl .mk.on:before{background:#e0567f}' +
+        '.pc-mtl .nw{position:absolute;left:0;right:0;top:4px;font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92;pointer-events:none}' +
+        // phone on its side: the bottom bar becomes a column on the right edge, and the timeline docks at the bottom of the screen
+        // (it stays clear of the header, so the model keeps the middle of a short screen)
         '@media (orientation:landscape) and (max-height:520px){.mm-bottom{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:64px!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px)) 4px!important;padding-right:calc(4px + env(safe-area-inset-right,0px))!important}' +
-        '.mm-bottom>*{flex:0 0 auto!important;width:100%!important}.mm-top{right:calc(64px + env(safe-area-inset-right,0px))!important;width:auto!important}.pc-mtl{right:calc(72px + env(safe-area-inset-right,0px))}}';
+        '.mm-bottom>*{flex:0 0 auto!important;width:100%!important}.mm-top{right:calc(64px + env(safe-area-inset-right,0px))!important;width:auto!important}' +
+        '.pc-mtl{top:auto!important;bottom:calc(6px + env(safe-area-inset-bottom,0px));right:calc(72px + env(safe-area-inset-right,0px));max-width:620px}}';
       document.head.appendChild(st);
       var box = document.createElement('div'); box.className = 'pc-mtl idle'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Tour timeline');
       var r1 = document.createElement('div'); r1.className = 'r1'; var sw = document.createElement('div'); sw.className = 'sw';
@@ -46,7 +53,10 @@
         fl.style.width = on && s.total ? (100 * s.t / s.total) + '%' : '0';
         var cur = null; if (on) s.markers.forEach(function (mk) { if (mk.t <= s.t + .3) cur = mk; });
         Array.prototype.forEach.call(ln.querySelectorAll('.mk'), function (e, i) { e.classList.toggle('on', !!(on && c && c.markers[i] === cur)); });
-        nw.textContent = s.preparing ? 'Preparing the route…' : on ? (cur ? cur.label + '  ·  ' : '') + fmt(s.t) + ' / ' + fmt(s.total) : (m === 'walk' ? 'Walk-through' : 'Fly-through') + ' · tap ▶ or Tour to start' + (c ? ', or a marker to jump in' : '');
+        // short status (the Walk | Fly switch already names the mode): fits the narrow track on a phone
+        nw.textContent = s.preparing ? 'Preparing the route…' : on ? fmt(s.t) + ' / ' + fmt(s.total) + (cur ? '  ·  ' + cur.label : '') : (c ? 'Tap ▶ or a stop' : 'Tap ▶ to start');
+        var al = 'Tour timeline: ' + (m === 'walk' ? 'walk-through' : 'fly-through') + (cur ? ', ' + cur.label : '');
+        if (box.getAttribute('aria-label') !== al) box.setAttribute('aria-label', al);
       }
       ln.addEventListener('click', function (ev) { if (ev.target.closest('.mk')) return; var s = W.state(); if (!s.playing || !s.total) return; var r = ln.getBoundingClientRect(); W.seek((ev.clientX - r.left) / r.width * s.total); });
       // the bar's Tour button now drives this timeline

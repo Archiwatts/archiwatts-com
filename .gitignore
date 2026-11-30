@@ -4,3 +4,8 @@ _source-models/north-beach-youth-center/revit/tris.bin
 *.ifc
 *.rvt
 *.bin.tmp
+
+# Source models and build tools: kept locally only, not published on the site (decided 2026-11-30)
+_source-models/
+# Old build output folder from the world mock
+_world-mock/

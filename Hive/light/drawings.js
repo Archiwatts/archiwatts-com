@@ -24,7 +24,7 @@
       { src: B + 'pdf-books/capstone-sunpath/page-01.webp', t: 'Sun path, sheet 1' },
       { src: B + 'pdf-books/capstone-sunpath/page-02.webp', t: 'Sun path, sheet 2' },
       { src: B + 'pdf-books/view-pannels-only-diagram/page-01.webp', t: 'View panels diagram' },
-      { src: B + 'model/overview.png', t: 'Model overview' }
+      { src: B + 'model/overview.webp', t: 'Model overview' }
     ] },
     { id: 'book', name: 'Capstone book', items: BOOK }
   ];

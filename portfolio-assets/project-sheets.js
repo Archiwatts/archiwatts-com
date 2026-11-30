@@ -19,10 +19,17 @@
   var cur = SETS[0], at = 0; dw.querySelector('h2').textContent = CFG.title;
   var tabs = dw.querySelector('.tabs'), grid = dw.querySelector('.grid'), lb = dw.querySelector('.lb'), lbi = lb.querySelector('img'), cap = lb.querySelector('.cap');
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  /* grid thumbnails use the phone-sized copies (name-800.webp / name-1200.webp) made beside photos in img/ and portfolio-assets/;
+     the lightbox below keeps the full-size file */
+  function copies(s) {
+    if (!/(^|\/)(img|portfolio-assets)\/[^?#]+\.(webp|jpe?g)$/i.test(s) || /\/logos\/|\/share\/|card-model|\/model\/overview/.test(s)) return '';   // these are small already
+    var v = function (w) { return s.replace(/\.(webp|jpe?g)$/i, '-' + w + '.webp'); };
+    return ' srcset="' + v(800) + ' 800w, ' + v(1200) + ' 1200w" sizes="(max-width:800px) 50vw, 25vw"';
+  }
   function renderTabs() { tabs.innerHTML = SETS.map(function (s) { return '<button type="button" role="tab" data-id="' + s.id + '" aria-pressed="' + (s === cur) + '">' + s.name + ' (' + s.items.length + ')</button>'; }).join(''); }
   function renderGrid() {
     if (!cur.items.length) { grid.innerHTML = '<p class="empty">Nothing has been added to this group yet.</p>'; return; }
-    grid.innerHTML = cur.items.map(function (it, i) { return '<figure data-i="' + i + '"><img loading="lazy" decoding="async" src="' + it.src + '" alt="' + esc(it.t) + '"><figcaption>' + esc(it.t) + '</figcaption></figure>'; }).join('');
+    grid.innerHTML = cur.items.map(function (it, i) { return '<figure data-i="' + i + '"><img loading="lazy" decoding="async" src="' + it.src + '"' + copies(it.src) + ' alt="' + esc(it.t) + '"><figcaption>' + esc(it.t) + '</figcaption></figure>'; }).join('');
   }
   function show(i) { at = (i + cur.items.length) % cur.items.length; var it = cur.items[at]; lbi.src = it.src; lbi.alt = it.t; cap.textContent = it.t + '  (' + (at + 1) + ' of ' + cur.items.length + ')'; lb.classList.add('open'); }
   tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (!b) return; cur = SETS.filter(function (s) { return s.id === b.dataset.id; })[0]; renderTabs(); renderGrid(); grid.scrollTop = 0; });

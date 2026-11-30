@@ -430,7 +430,7 @@ export function buildRoads({THREE, CITY, ROAD, TOP, X0, Z0, W, H, isLand, asphMa
 
 
 // =================== trees: palms with leaflet fronds, broadleaf trees with full rounded crowns ===================
-export function buildTrees({THREE, trees, TOP}){
+export function buildTrees({THREE, trees, TOP, nearR = 0}){   // nearR > 0 (phones): full trees only within nearR metres of the camera, low-poly ones beyond (G.userData.update)
   const G = new THREE.Group(), R = (i, k) => { const s = Math.sin(i*127.1 + k*311.7)*43758.5453; return s - Math.floor(s); };
   const palms = [], broad = [];
   trees.forEach((t, i) => (t[2] === 2.6 || R(i, 1) < .3 ? palms : broad).push([t[0], t[1], i]));
@@ -442,13 +442,15 @@ export function buildTrees({THREE, trees, TOP}){
     x.strokeStyle = '#6b7f3a'; x.lineWidth = 4; x.beginPath(); x.moveTo(64, 510); x.lineTo(64, 8); x.stroke(); }
   const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
   // ---- palm crown: 18 arching fronds in two tiers, each a folded strip ----
-  const pos = [], uv = [], idx = [], N = 18, SEG = 8;
+  const palmCrown = (N, SEG) => { const pos = [], uv = [], idx = [];
   for (let f = 0; f < N; f++){ const tier = f % 2, a = f/N*Math.PI*2 + (f*2.4 % 1)*.25, ca = Math.cos(a), sa = Math.sin(a), L = 3.1 + (f % 3)*.35, e0 = tier ? .95 : .3, dr = tier ? .85 : 1.3, base = pos.length/3;
     for (let s = 0; s <= SEG; s++){ const t = s/SEG, r = L*t*(1 - .15*t), y = L*(Math.sin(e0)*t - dr*t*t*.7), w = .48*Math.sin(Math.PI*(.06 + .92*t));
       pos.push(ca*r - sa*w, y + w*.3, sa*r + ca*w,  ca*r, y, sa*r,  ca*r + sa*w, y + w*.3, sa*r - ca*w); uv.push(0, t, .5, t, 1, t);
       if (s){ const b = base + (s-1)*3; idx.push(b, b+3, b+1, b+1, b+3, b+4, b+1, b+4, b+2, b+2, b+4, b+5); } } }
-  const crownG = new THREE.BufferGeometry(); crownG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); crownG.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); crownG.setIndex(idx); crownG.computeVertexNormals();
-  const trunkG = new THREE.CylinderGeometry(.13, .2, 1, 10, 8); trunkG.translate(0, .5, 0); { const p = trunkG.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + .35*p.getY(i)*p.getY(i)); trunkG.computeVertexNormals(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const palmTrunk = (rs, hs) => { const g = new THREE.CylinderGeometry(.13, .2, 1, rs, hs); g.translate(0, .5, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + .35*p.getY(i)*p.getY(i)); g.computeVertexNormals(); return g; };
+  const crownG = palmCrown(18, 8), trunkG = palmTrunk(10, 8);
+  const parts = [];   // (phones) each instanced part with its low-poly geometry and the trees it stands for
   const bc = document.createElement('canvas'); bc.width = 64; bc.height = 64; { const x = bc.getContext('2d'); x.fillStyle = '#8f7a5e'; x.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 8){ x.fillStyle = 'rgba(60,45,30,.55)'; x.fillRect(0, y, 64, 2); x.fillStyle = 'rgba(255,240,210,.12)'; x.fillRect(0, y + 3, 64, 2); } }
   const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(2, 9);
   if (palms.length){
@@ -458,15 +460,16 @@ export function buildTrees({THREE, trees, TOP}){
       Q.setFromAxisAngle(UP, ry); M.compose(P.set(x, TOP, z), Q, S.set(1, h, 1)); trunk.setMatrixAt(i, M);
       M.compose(P.set(x + Math.cos(ry)*.35, TOP + h - .1, z - Math.sin(ry)*.35), Q, S.set(k, k, k)); crown.setMatrixAt(i, M); });
     crown.userData.noCollide = true; crown.castShadow = trunk.castShadow = true; crown.receiveShadow = trunk.receiveShadow = true; G.add(trunk, crown);
+    if (nearR > 0) parts.push({mesh:trunk, lo:palmTrunk(5, 3), list:palms, solid:true}, {mesh:crown, lo:palmCrown(8, 3), list:palms});
   }
   // ---- broadleaf crown: four overlapping, gently lumpy spheres with smooth normals; darker underneath ----
-  const bp = [], bn = [], bcol = [], ico = new THREE.IcosahedronGeometry(1, 2).attributes.position;
+  const blob = detail => { const bp = [], bn = [], bcol = [], ico = new THREE.IcosahedronGeometry(1, detail).attributes.position;
   [[0, 0, 0, 1.75], [1.25, .25, .35, 1.25], [-1.05, .3, .65, 1.3], [.15, .55, -1.15, 1.25]].forEach(([cx, cy, cz, r], bi) => {
     for (let i = 0; i < ico.count; i++){ const x = ico.getX(i), y = ico.getY(i), z = ico.getZ(i), d = 1 + .16*Math.sin(x*5 + bi*2)*Math.sin(y*6 + bi)*Math.sin(z*5.5 + bi*3);
       const px = cx + x*r*d, py = cy + y*r*d*.85, pz = cz + z*r*d; bp.push(px, py, pz); bn.push(x, y, z);
       const sh = .5 + .5*Math.min(1, Math.max(0, (py + 1.3)/2.8)), v = .92 + .16*Math.sin(px*7.3 + pz*5.1 + py*3.7); bcol.push(.13*sh*v, .3*sh*v, .08*sh*v); } });
-  const blobG = new THREE.BufferGeometry(); blobG.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); blobG.setAttribute('normal', new THREE.Float32BufferAttribute(bn, 3)); blobG.setAttribute('color', new THREE.Float32BufferAttribute(bcol, 3));
-  const stemG = new THREE.CylinderGeometry(.13, .24, 1, 9, 1); stemG.translate(0, .5, 0);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(bn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(bcol, 3)); return g; };
+  const blobG = blob(2), stemG = new THREE.CylinderGeometry(.13, .24, 1, 9, 1); stemG.translate(0, .5, 0);
   if (broad.length){
     const crown = new THREE.InstancedMesh(blobG, new THREE.MeshStandardMaterial({vertexColors:true, roughness:.92}), broad.length);
     const stem = new THREE.InstancedMesh(stemG, new THREE.MeshStandardMaterial({color:0x6b543c, roughness:.95}), broad.length);
@@ -475,6 +478,23 @@ export function buildTrees({THREE, trees, TOP}){
       Q.setFromAxisAngle(UP, ry); M.compose(P.set(x, TOP, z), Q, S.set(k, h, k)); stem.setMatrixAt(i, M);
       M.compose(P.set(x, TOP + h + 1.2*k, z), Q, S.set(k, k, k)); crown.setMatrixAt(i, M); crown.setColorAt(i, TINT[id % TINT.length]); });
     crown.userData.noCollide = true; crown.castShadow = stem.castShadow = true; crown.receiveShadow = true; G.add(stem, crown);
+    if (nearR > 0){ const sl = new THREE.CylinderGeometry(.13, .24, 1, 5, 1); sl.translate(0, .5, 0); parts.push({mesh:stem, lo:sl, list:broad, solid:true}, {mesh:crown, lo:blob(0), list:broad}); }   // far crowns: 80 triangles, not 1280
+  }
+  if (nearR > 0){   // near / far split: the full meshes hold the trees within nearR of the camera, the low-poly twins the rest
+    for (const p of parts){ const m = p.mesh, n = p.list.length;
+      p.src = m.instanceMatrix.array.slice(); p.col = m.instanceColor ? m.instanceColor.array.slice() : null;
+      if (p.solid){ const c = new THREE.InstancedMesh(m.geometry, m.material, n); c.instanceMatrix.array.set(p.src); c.layers.set(3); c.name = 'tree collision'; G.add(c); }   // collisions only (layer 3: never drawn): every trunk stays solid
+      m.userData.noCollide = true; m.frustumCulled = false; m.count = 0;
+      const lo = p.loMesh = new THREE.InstancedMesh(p.lo, m.material, n); lo.userData.noCollide = true; lo.frustumCulled = false; lo.count = 0; lo.receiveShadow = m.receiveShadow;
+      if (p.col) lo.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n*3), 3); G.add(lo); }
+    const R2 = nearR*nearR;
+    G.userData.update = (cx, cy, cz) => { for (const p of parts){ const hm = p.mesh.instanceMatrix.array, lm = p.loMesh.instanceMatrix.array, hc = p.col && p.mesh.instanceColor.array, lc = p.col && p.loMesh.instanceColor.array, S = p.src, C = p.col;
+      let nh = 0, nl = 0; const dy = cy - TOP;
+      for (let i = 0; i < p.list.length; i++){ const t = p.list[i], dx = t[0] - cx, dz = t[1] - cz, near = dx*dx + dy*dy + dz*dz < R2, o = near ? nh++ : nl++, A = near ? hm : lm;
+        for (let k = 0; k < 16; k++) A[o*16 + k] = S[i*16 + k];
+        if (C){ const B = near ? hc : lc; B[o*3] = C[i*3]; B[o*3+1] = C[i*3+1]; B[o*3+2] = C[i*3+2]; } }
+      p.mesh.count = nh; p.loMesh.count = nl; p.mesh.instanceMatrix.needsUpdate = p.loMesh.instanceMatrix.needsUpdate = true; if (C) p.mesh.instanceColor.needsUpdate = p.loMesh.instanceColor.needsUpdate = true; } };
+    G.userData.update(1e9, 1e9, 1e9);
   }
   return G;
 }

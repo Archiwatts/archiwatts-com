@@ -392,14 +392,14 @@ export function init(W){
     #gmBal.on{display:block} #gmBal.v{transform:rotate(-90deg);margin:62px auto 60px}
     #gmBal i{position:absolute;top:-5px;left:50%;width:3px;height:15px;margin-left:-1px;background:#ff3d7f}
     #gmTrick{right:204px;bottom:118px;border-color:#4fe3f2!important}#gmRide{right:26px;bottom:282px}
-    @media (max-width:980px){#gmCombo{bottom:auto;top:128px;min-width:150px}}
+    @media (max-width:980px),(pointer:coarse){#gmCombo{bottom:auto;top:128px;min-width:150px}}
   </style>`);
   $('gm').insertAdjacentHTML('beforeend', '<div id="gmCombo" class="pn idle" hidden><div id="gmCN"></div><b id="gmCS"></b><div id="gmBal"><i></i></div></div>');
   const tz = $('gmTouch'); if (tz) tz.insertAdjacentHTML('beforeend', '<button id="gmRide" type="button">Foot</button><button id="gmTrick" type="button" hidden>Trick</button>');
   $('gmRide')?.addEventListener('click', cycle);
   $('gmTrick')?.addEventListener('pointerdown', e => { e.preventDefault(); R.trickBuf = .2; });
   const modes = $('modes'); if (modes){ const b = document.createElement('button'); b.type = 'button'; b.id = 'mRide'; b.textContent = 'Ride: On foot'; b.onclick = cycle; modes.insertBefore(b, $('hint')); }
-  const help = document.querySelector('#gmHelp dl'); if (help) help.insertAdjacentHTML('beforeend',
+  const help = document.querySelector('#gmHelp dl'); if (help && !help.hasAttribute('data-touch')) help.insertAdjacentHTML('beforeend',   // (the touch help already covers riding)
     '<dt>B</dt><dd>On foot · skateboard · scooter.</dd><dt>On wheels</dt><dd>W push, S brake, A D carve. Space ollies (hop on the scooter). In the air: A D spin, F flip trick (Shift + F heelflip, S + F shove-it, F again for a double; scooter: tailwhip, with S barspin), hold C to grab. Land on a ledge, kerb or rail to grind; A D keep your balance. C on the ground: manual, W S balance.</dd>');
 
   const cn = $('gmCN'), cs = $('gmCS'), box = $('gmCombo'), bal = $('gmBal'), needle = bal.firstElementChild; let tick = 0, lastCls = '', lastTop = null, lastPts = null;

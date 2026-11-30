@@ -59,7 +59,12 @@ const CARDS = [
 CARDS.splice(1, 0, CITY); CARDS.forEach(c => delete c.wide);
 
 /* ---------- templates ---------- */
-const img = (src, alt, extra = '') => `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" ${extra}>`;
+/* phone-sized copies (name-800.webp / name-1200.webp) sit beside every photo under img/ and portfolio-assets/; tiles are only 1000 px wide */
+const copyOf = (s, w) => s.replace(/\.(webp|jpe?g|png)(\?[^#]*)?$/i, '-' + w + '.webp');
+const hasCopies = s => /^(img|portfolio-assets)\/[^?#]+\.(webp|jpe?g)(\?v=[\w.-]+)?$/i.test(s) && !/\/logos\/|^img\/share\//.test(s);
+const srcset = (s, sizes) => hasCopies(s) ? ` srcset="${copyOf(s, 800)} 800w, ${/^img\/tiles\//.test(s) ? '' : copyOf(s, 1200) + ' 1200w, '}${s} ${/^img\/tiles\//.test(s) ? 1000 : 2048}w" sizes="${sizes}"` : '';
+const phoneMedia = matchMedia('(max-width:900px)').matches;
+const img = (src, alt, extra = '') => `<img src="${src}"${srcset(src, '(max-width:760px) 100vw, 40vw')} alt="${alt}" loading="lazy" decoding="async" ${extra}>`;
 
 const modelTile = p => `<article class="tile">
 <a class="thumb" href="${p.href || p.id + '/' + p.id + '.html'}" aria-label="${p.title}: explore in 3D" tabindex="-1">${img(p.img, p.title + ' 3D model')}</a>
@@ -69,7 +74,7 @@ const modelTile = p => `<article class="tile">
 <a class="btn alt dk-only" href="${p.story || p.id + '/story.html'}">Project story →</a>
 <a class="btn ph-only" href="${p.story || p.id + '/story.html'}">Project story →</a>
 <a class="btn alt ph-only" href="${p.href || p.id + '/' + p.id + '.html'}">Open 3D model anyway ↗</a>
-</div><p class="note">The full 3D model works best on a computer.</p></div></article>`;
+</div><p class="note">On a phone, tap &ldquo;Load 3D model&rdquo; to open the lighter phone version.</p></div></article>`;
 
 const row = (title, sub, thumb, main, links = '') => `<div class="row"><span class="t">${thumb}</span>
 <a class="m" href="${main}"><b>${title}</b><small>${sub}</small></a>${links ? `<span class="links">${links}</span>` : ''}</div>`;
@@ -119,20 +124,35 @@ for (let z = 8; z >= 0; z -= 2) {
 }
 $('home').firstElementChild.innerHTML = svg;
 
-$('links').innerHTML = `<li><a href="#arch" data-r="arch">Architecture</a>
-<ul class="sub" aria-label="Architecture categories">${CATS.map(([id, t]) => `<li><a href="#arch/${id}" data-c="${id}">${t}</a></li>`).join('')}</ul></li>
-<li class="cityli"><a class="city" href="${CITY_URL}">Hidden Gems City <em>New</em></a></li>
-<li><a href="graphic-design/index.html">Graphic Design</a></li>
-<li><a href="https://archiwatts-art.me/">Art ↗</a></li>
-<li><a href="#about" data-r="about">About &amp; Contact</a></li>`;
+/* the sheet index (aw-nav.js): the same list, numbers and targets as every other page */
+$('links').innerHTML = window.AW ? AW.links({root: '', home: true}).replace(/^<ul class="aw-links">|<\/ul>$/g, '') : '';
+const archLi = $('links').querySelector('a[data-r=arch]') && $('links').querySelector('a[data-r=arch]').parentElement;
+const SHEET = {home: ['CS', 'Cover sheet'], arch: ['A-000', 'Architecture'], about: ['I-001', 'About & Contact']};
 
 $('cards').innerHTML = CARDS.map(c => `<article class="card${c.wide ? ' wide' : ''}">
 <a class="cover" href="${c.href}"${c.href.startsWith('http') ? ' rel="noopener"' : ''}><div class="frame">${
-  c.video ? `<video src="${c.video}" poster="${c.poster}" muted loop playsinline preload="none" aria-label="${c.title.replace(' ↗','')} preview"></video>`
-          : `<img class="${c.contain ? 'contain' : ''}" src="${c.poster}" alt="${c.title} preview" loading="lazy">`}</div>
+  c.video ? `<video src="${phoneMedia ? c.video.replace(/\.mp4$/, '-480.mp4') : c.video}" poster="${phoneMedia && hasCopies(c.poster) ? copyOf(c.poster, 800) : c.poster}" muted loop playsinline preload="none" aria-label="${c.title.replace(' ↗','')} preview"></video>`
+          : `<img class="${c.contain ? 'contain' : ''}" src="${c.poster}"${srcset(c.poster, '(max-width:760px) 100vw, 60vw')} alt="${c.title} preview" loading="lazy">`}</div>
 <div class="cap"><b>${c.title}</b><span>${c.sub}</span></div></a>${c.video ? '<button class="vt" type="button">Pause preview</button>' : ''}</article>`).join('');
 
 $('tabs').innerHTML = CATS.map(([id, t]) => `<li><a href="#arch/${id}" data-c="${id}">${t}</a></li>`).join('');
+/* phones: the category strip scrolls sideways; fade the edge that has more tabs behind it, and keep the current tab in view */
+const tabs = $('tabs');
+function tabEdges() {
+  const max = tabs.scrollWidth - tabs.clientWidth;
+  tabs.dataset.edge = max < 2 ? 'none' : tabs.scrollLeft < 2 ? 'start' : tabs.scrollLeft > max - 2 ? 'end' : 'mid';
+}
+function showTab(cat) {
+  const a = tabs.querySelector(`[data-c="${cat}"]`);
+  if (a && tabs.scrollWidth > tabs.clientWidth + 1) {
+    const r = a.getBoundingClientRect(), s = tabs.getBoundingClientRect();
+    if (r.left < s.left + 16 || r.right > s.right - 16) tabs.scrollBy({left: r.left - s.left - 16, behavior: reducedMotion() ? 'auto' : 'smooth'});
+  }
+  tabEdges();
+}
+const reducedMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+tabs.addEventListener('scroll', tabEdges, {passive: true});
+addEventListener('resize', tabEdges, {passive: true});
 $('panels').innerHTML = CATS.map(([id, t, d]) => `<section class="panel" id="cat-${id}" aria-label="${t}" hidden><h2>${t}</h2><p class="lede">${d}</p>${panels[id]()}</section>`).join('');
 
 /* ---------- videos ---------- */
@@ -162,20 +182,25 @@ document.addEventListener('visibilitychange', syncVideos);
 
 /* ---------- routing ---------- */
 const views = {home: $('vHome'), arch: $('vArch'), about: $('vAbout')};
+/* phones and touch screens skip the logo intro and open straight on the home view (owner's call) */
+const skipIntro = matchMedia('(pointer:coarse), (hover:none), (max-width:760px)').matches;
 let first = true;
 function route() {
   const hash = location.hash.slice(1);
-  if (!hash) { body.classList.remove('docked', 'mo'); body.dataset.v = 'intro'; syncVideos(); return; }
+  if (!hash && skipIntro) { history.replaceState(null, '', location.pathname + location.search + '#home'); return route(); }
+  if (!hash) { body.classList.remove('docked'); window.AW && AW.close(); body.dataset.v = 'intro'; syncVideos(); return; }
   const [r, sub] = hash.split('/');
   const v = r === 'arch' ? 'arch' : (r === 'about' || r === 'contact') ? 'about' : 'home';
   body.classList.add('docked');
-  body.classList.remove('mo');
-  $('mb').setAttribute('aria-expanded', 'false');
+  window.AW && AW.close();
   body.dataset.v = v;
   for (const [k, el] of Object.entries(views)) { el.hidden = k !== v; el.inert = k !== v; }
   const cat = CATS.some(c => c[0] === sub) ? sub : 'interactive';
   document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'cat-' + cat);
-  document.querySelectorAll('[data-c]').forEach(a => { if (v === 'arch' && a.dataset.c === cat) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('[data-c]').forEach(a => { if (v === 'arch' && a.dataset.c === cat) a.setAttribute('aria-current', a.closest('#links') ? 'page' : 'true'); else a.removeAttribute('aria-current'); });
+  if (v === 'arch') showTab(cat);
+  if (archLi) archLi.classList.toggle('aw-path', v === 'arch');
+  const sh = SHEET[v]; $('bar-no').textContent = $('tb-no').textContent = sh[0]; $('bar-t').textContent = $('tb-t').textContent = sh[1];
   document.querySelectorAll('#links a[data-r]').forEach(a => { if (a.dataset.r === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = {home: 'ArchiWatts | Architecture, graphics, and art', arch: 'Architecture | ArchiWatts', about: 'About & Contact | ArchiWatts'}[v];
   scrollTo(0, 0);
@@ -185,9 +210,7 @@ function route() {
 }
 function enter() { location.hash = 'home'; }
 $('logo').addEventListener('click', enter);
-$('mb').addEventListener('click', () => { const open = body.classList.toggle('mo'); $('mb').setAttribute('aria-expanded', String(open)); });
-$('links').addEventListener('click', e => { if (e.target.closest('a')) body.classList.remove('mo'); $('mb').setAttribute('aria-expanded', 'false'); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('mo')) { body.classList.remove('mo'); $('mb').setAttribute('aria-expanded', 'false'); $('mb').focus(); } });
+/* the phone menu (Sheets button) is wired by aw-nav.js */
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.hash = a.dataset.go; }));
 addEventListener('hashchange', route);
 addEventListener('wheel', e => { if (!location.hash && e.deltaY > 20) enter(); }, {passive: true});
@@ -276,6 +299,6 @@ route();
   [...document.querySelectorAll('#cards .card')].forEach((c, i) => c.classList.add(['c-arch', 'c-city', 'c-gd', 'c-art'][i]));
   const f = document.querySelector('#cards .c-city .frame');
   if (f) { f.style.position = 'relative'; f.insertAdjacentHTML('beforeend', '<span class="citytag">New</span>'); }
-  const card = document.querySelector('#cards .c-city'); if (card) card.insertAdjacentHTML('beforeend', '<p class="citynote">Best on a computer for now. Phone controls are on the way.</p>');
+  const card = document.querySelector('#cards .c-city'); if (card) card.insertAdjacentHTML('beforeend', '<p class="citynote">Touch controls: drag to move and look.</p>');
   document.body.insertAdjacentHTML('beforeend', '<a id="entercity" href="' + url + '"><img src="game/brand/gem-mark.png" alt="">Enter Hidden Gems City</a>');
 })();

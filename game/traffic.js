@@ -33,7 +33,8 @@ export function init(W){
     trimParts.push(new THREE.BoxGeometry(2.34, .42, 1.74).translate(-.25, 1.24, 0).toNonIndexed());   // the glasshouse
     const trimG = mergeGeometries(trimParts.map(g => { g.deleteAttribute('uv'); return g; })), trimM = new THREE.MeshStandardMaterial({color:0x0d0f12, roughness:.15, metalness:.4, envMapIntensity:1.4});
     const bc = document.createElement('canvas'); bc.width = 64; bc.height = 128; const bx = bc.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 128);
-    bg.addColorStop(1, 'rgba(255,240,210,.9)'); bg.addColorStop(0, 'rgba(255,240,210,0)');   // bright at the bumper (bottom of the canvas = near end of the beam) bx.fillStyle = bg; bx.fillRect(0, 0, 64, 128);
+    bg.addColorStop(1, 'rgba(255,240,210,.9)'); bg.addColorStop(0, 'rgba(255,240,210,0)');   // bright at the bumper (bottom of the canvas = near end of the beam)
+    bx.fillStyle = bg; bx.fillRect(0, 0, 64, 128);   // (had slipped into the comment: the beams were blank)
     const bm = bx.getImageData(0, 0, 64, 128); for (let yy = 0; yy < 128; yy++) for (let xx = 0; xx < 64; xx++){ const e = Math.max(0, 1 - Math.abs(xx - 31.5) / (8 + (127 - yy) * .2)); bm.data[(yy * 64 + xx) * 4 + 3] *= e; } bx.putImageData(bm, 0, 0);
     const beamT = new THREE.CanvasTexture(bc), beamM = new THREE.MeshBasicMaterial({map:beamT, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false, opacity:0,
       polygonOffset:true, polygonOffsetFactor:-8, polygonOffsetUnits:-16});

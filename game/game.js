@@ -296,12 +296,13 @@ export function init(W){
     #gm{position:fixed;inset:0;pointer-events:none;z-index:3;font:500 13px/1.25 Rajdhani,system-ui,sans-serif;color:#fff;letter-spacing:.08em;text-transform:uppercase}
     #gm>*{position:absolute} #gm [hidden]{display:none!important}
     #gm .pn{background:linear-gradient(rgba(12,12,16,.86),rgba(12,12,16,.86));border-left:2px solid #e0b057;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));padding:8px 14px 7px 12px}
-    #gmSpeed{left:50%;bottom:118px;transform:translateX(-50%);display:none;text-align:center;min-width:150px}
-    body[data-mode=walk] #gmSpeed{display:block}
+    #gmSpeed{left:50%;bottom:184px;transform:translateX(-50%);display:none;text-align:center;min-width:150px}
+    body[data-mode=walk] #gmSpeed{display:block} body:has(#welcome:not([hidden])) #gmSpeed{display:none!important}
     #gmSpeed b{font:400 22px "Share Tech Mono",monospace;color:#4fe3f2;letter-spacing:0}#gmSpeed small{font:400 11px "Share Tech Mono",monospace;color:#a4a6ad;text-transform:none;letter-spacing:0}
     #gmSpeed span{display:block;color:#e0b057;font-size:12px;letter-spacing:.16em}#gmSpeed span.hot{color:#ff3d7f}
-    #gmToast{left:50%;top:30%;transform:translateX(-50%);display:none;border-left-color:#ff3d7f;font-size:15px;white-space:nowrap}
-    #gmHelp{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);pointer-events:auto;font-size:14px}
+    #gmToast{left:50%;top:30%;transform:translateX(-50%);display:none;border-left-color:#ff3d7f;font-size:15px;width:max-content;max-width:min(560px,92vw);text-align:center;box-sizing:border-box}
+    #gmHelp{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;pointer-events:auto;font-size:14px;z-index:6}
+    .gmX{all:unset;position:absolute;right:6px;top:4px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;color:#ff3d7f;font:300 26px "Share Tech Mono",monospace}
     #gmHelp h4{margin:0 0 8px;color:#e0b057;font-size:16px;letter-spacing:.14em}#gmHelp dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;text-transform:none;letter-spacing:.02em}
     #gmHelp dt{font:400 12px "Share Tech Mono",monospace;color:#0c0c10;background:#4fe3f2;padding:1px 6px;align-self:start;white-space:nowrap}#gmHelp dd{margin:0}
     #gmTouch{inset:0;display:none}
@@ -312,13 +313,22 @@ export function init(W){
     #gmTouch button{position:absolute;pointer-events:auto;touch-action:none;width:66px;height:66px;border-radius:50%;border:2px solid #e0b057;background:rgba(12,12,16,.55);color:#fff;font:600 12px Rajdhani,sans-serif;letter-spacing:.08em}
     #gmJump{right:22px;bottom:96px;width:84px!important;height:84px!important;border-color:#ff3d7f!important}#gmLow{right:122px;bottom:74px}#gmCam{right:26px;bottom:200px}
     #gmOrbit{right:122px;bottom:170px}
-    @media (max-width:980px){#gmSpeed{bottom:8px;min-width:110px}#gmSpeed small{display:none}
+    @media (max-width:980px),(pointer:coarse){#gmSpeed{bottom:8px;min-width:110px}#gmSpeed small{display:none}
       body[data-mode=walk] #modes{display:none} body[data-mode=walk] #found{top:52px;bottom:auto;max-width:calc(100vw - 24px)}}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="gm">
     <div id="gmSpeed" class="pn"><b id="gmV">0.0</b> <small>m/s</small><span id="gmState">READY</span></div>
     <div id="gmToast" class="pn"></div>
-    <div id="gmHelp" class="pn" hidden><h4>How to run the city</h4><dl>
+    <div id="gmHelp" class="pn" hidden><button class="gmX" type="button" aria-label="Close">×</button><h4>How to run the city</h4>${COARSE ? `<dl data-touch>
+      <dt>Left side</dt><dd>Drag to move. Push the stick all the way to sprint.</dd>
+      <dt>Right side</dt><dd>Drag to look around.</dd>
+      <dt>Jump</dt><dd>Tap to jump, again in mid-air to double jump. Facing a ledge: climb or vault it. In the air against a wall: kick up it.</dd>
+      <dt>Wall run</dt><dd>Sprint, jump, and travel along a wall. Jump again to leap off.</dd>
+      <dt>Slide</dt><dd>Hold while sprinting to slide, when slow to crouch.</dd>
+      <dt>View</dt><dd>First / third person. Hold it to choose your figure.</dd>
+      <dt>Ride</dt><dd>On foot, skateboard or scooter. On wheels the stick pushes and carves, Trick flips, Manual balances.</dd>
+      <dt>Look closer</dt><dd>Near a project: open its file. The pink arrow at the top leads to the next one.</dd>
+      <dt>Bottom bar</dt><dd>Orbit the city, walk, fly to any project, or Controls: city map, unstick, graphics, time of day.</dd></dl>` : `<dl>
       <dt>W A S D</dt><dd>Move. The mouse looks (click the view to capture it, Esc frees it).</dd>
       <dt>Shift</dt><dd>Sprint. Speed builds the longer you hold a line.</dd>
       <dt>Space</dt><dd>Jump. Again in mid-air: double jump. Facing a ledge: climb or vault it. In the air against a wall: kick up it once.</dd>
@@ -329,16 +339,22 @@ export function init(W){
       <dt>P</dt><dd>Choose your figure (on a phone: hold View).</dd>
       <dt>G</dt><dd>Graphics: Ultra / High / Low.</dd>
       <dt>X · R</dt><dd>Stroll (slow walk) · back to your last footing.</dd>
-      <dt>Q · M</dt><dd>Call-in menu (fast travel) · city map.</dd></dl></div>
+      <dt>Q · M</dt><dd>Call-in menu (fast travel) · city map.</dd></dl>`}</div>
     <div id="gmTouch" class="${COARSE ? 'on' : ''}"><div id="gmZone"><div id="gmStick"><i></i></div></div>
       <button id="gmCam" type="button">View</button><button id="gmOrbit" type="button">Orbit</button><button id="gmLow" type="button">Slide</button><button id="gmJump" type="button">Jump</button></div>
   </div>`);
   function toast(t){ const e = $('gmToast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
   if ($('ghBars')) $('ghBars').insertAdjacentHTML('beforeend', '<div class="row"><span>Gems found</span><b id="gmCount">00 / 00</b><div class="bar"><i id="gmFill"></i></div></div>');
+  // help closes with its ×, a tap anywhere outside it, or H / Esc
+  $('gmHelp').querySelector('.gmX').addEventListener('click', () => $('gmHelp').hidden = true);
+  document.addEventListener('pointerdown', e => { const h = $('gmHelp'); if (!h.hidden && !h.contains(e.target) && !(e.target.closest && e.target.closest('[data-proxy=help]'))) h.hidden = true; }, true);
+  addEventListener('keydown', e => { if (e.code === 'Escape') $('gmHelp').hidden = true; });
 
-  { const zone = $('gmZone'), stick = $('gmStick'), nub = stick.firstElementChild; let id = null, ox = 0, oy = 0;   // left thumb: a stick that appears where you touch
+  { const zone = $('gmZone'), stick = $('gmStick'), nub = stick.firstElementChild, DEAD = .12; let id = null, ox = 0, oy = 0;   // left thumb: a stick that appears where you touch
     zone.addEventListener('pointerdown', e => { id = e.pointerId; ox = e.clientX; oy = e.clientY; zone.setPointerCapture(id); const r = zone.getBoundingClientRect(); stick.style.display = 'block'; stick.style.left = ox - r.left + 'px'; stick.style.top = oy - r.top + 'px'; nub.style.transform = ''; });
-    zone.addEventListener('pointermove', e => { if (e.pointerId !== id) return; let x = (e.clientX - ox)/52, y = (e.clientY - oy)/52; const l = Math.hypot(x, y); if (l > 1){ x /= l; y /= l; } joy.x = x; joy.y = y; nub.style.transform = `translate(${x*40}px,${y*40}px)`; });
+    zone.addEventListener('pointermove', e => { if (e.pointerId !== id) return; let x = (e.clientX - ox)/52, y = (e.clientY - oy)/52; const l = Math.hypot(x, y); if (l > 1){ x /= l; y /= l; }
+      nub.style.transform = `translate(${x*40}px,${y*40}px)`;
+      const m = Math.min(1, l), k = m < DEAD ? 0 : (m - DEAD)/(1 - DEAD)/(m || 1); joy.x = x*k; joy.y = y*k; });   // a small dead zone: a resting thumb does not creep
     const end = e => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; stick.style.display = 'none'; }; zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
     $('gmJump').addEventListener('pointerdown', e => { e.preventDefault(); P.jumpBuf = .15; });
     $('gmLow').addEventListener('pointerdown', e => { e.preventDefault(); touch.low = true; lowEdge = true; }); ['pointerup','pointercancel','pointerleave'].forEach(n => $('gmLow').addEventListener(n, () => touch.low = false));
@@ -346,15 +362,18 @@ export function init(W){
     $('gmOrbit').addEventListener('click', () => { W.setMode('orbit'); W.view.t.copy(P.pos); W.view.r = 110; W.view.ph = 1.05; }); }
 
   // ================= hidden gems: one at every project =================
-  const gems = [], gemGroup = new THREE.Group(); scene.add(gemGroup); const KEY = 'hgc-run-gems';
+  const gems = [], gemGroup = new THREE.Group(); scene.add(gemGroup); const KEY = 'hgc-run-gems'; let gemGeo = null, gemMat = null, beamG = null, beamM = null;
   const loadFound = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const saveFound = () => { try { localStorage.setItem(KEY, JSON.stringify(gems.filter(g => g.found).map(g => g.key))); } catch (e) {} };
-  function placeGems(){
-    const found = loadFound(), geo = new THREE.OctahedronGeometry(.34, 0); geo.scale(1, 1.45, 1);
-    const mat = new THREE.MeshStandardMaterial({color:0xe0b057, emissive:0xe0b057, emissiveIntensity:1.6, roughness:.25, metalness:.6, flatShading:true});
-    const beamG = new THREE.CylinderGeometry(.05, .05, 26, 6, 1, true); beamG.translate(0, 13, 0);
-    const beamM = new THREE.MeshBasicMaterial({color:0xe0b057, transparent:true, opacity:.28, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide});
-    PROJECTS.forEach((p, i) => { if (!p.pos) return;
+  function placeGems(){   // one gem per placed project; called again as later models arrive (run first), adds only the missing ones
+    const found = loadFound();
+    if (!gemGeo){ gemGeo = new THREE.OctahedronGeometry(.34, 0); gemGeo.scale(1, 1.45, 1);
+      gemMat = new THREE.MeshStandardMaterial({color:0xe0b057, emissive:0xe0b057, emissiveIntensity:1.6, roughness:.25, metalness:.6, flatShading:true});
+      beamG = new THREE.CylinderGeometry(.05, .05, 26, 6, 1, true); beamG.translate(0, 13, 0);
+      beamM = new THREE.MeshBasicMaterial({color:0xe0b057, transparent:true, opacity:.28, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}); }
+    const geo = gemGeo, mat = gemMat;
+    PROJECTS.forEach((p, i) => { if (!p.pos || gems.some(g => g.key === p.piece)) return;
+      if (p.piece !== 'globe' && !(W.pieces[p.piece] && built.has(p.piece))) return;   // its model is not solid yet
       let x = p.pos.x, z = p.pos.z, y = null; if (p.piece === 'globe'){ x = W.ARCH_X; z = W.ARCH_Z || 0; }                     // Phalanstery's gem sits on top of the welcome arch
       const top = p.pos.y + (p.top || 10) + 45; o1.set(x, top, z);
       if (cast(o1, DOWN, top + 20, hit) && hit.point.y - LAND < 30) y = hit.point.y;
@@ -363,7 +382,8 @@ export function init(W){
       const gem = {key:p.piece, name:p.name, g, found:found.includes(p.piece)}; g.visible = !gem.found; gems.push(gem); });
     countGems();
   }
-  function countGems(){ const n = gems.filter(g => g.found).length, c = $('gmCount'); if (c){ c.textContent = String(n).padStart(2,'0') + ' / ' + String(gems.length).padStart(2,'0'); $('gmFill').style.width = (gems.length ? n/gems.length*100 : 0) + '%'; } return n; }
+  const TOTAL = () => Math.max(gems.length, PROJECTS.length);   // every project has a gem, placed or still loading
+  function countGems(){ const n = gems.filter(g => g.found).length, c = $('gmCount'); if (c){ c.textContent = String(n).padStart(2,'0') + ' / ' + String(TOTAL()).padStart(2,'0'); $('gmFill').style.width = n/TOTAL()*100 + '%'; } return n; }
 
   // ================= every frame (all modes) =================
   let tick = 0;
@@ -374,25 +394,36 @@ export function init(W){
     const t = now*.001; gemGroup.visible = !W.inGlobe;
     for (const g of gems){ if (g.found) continue; g.g.children[0].rotation.y = t*1.4; g.g.children[0].position.y = Math.sin(t*2 + g.g.position.x)*.12;
       if (onFoot && Math.abs(g.g.position.x - P.pos.x) < 1.5 && Math.abs(g.g.position.z - P.pos.z) < 1.5 && Math.abs(g.g.position.y - P.pos.y - .9) < 1.9){
-        g.found = true; g.g.visible = false; saveFound(); const n = countGems(); toast(n === gems.length ? 'Every gem found. The city is yours.' : `Gem found · ${g.name} · ${n} / ${gems.length}`); } }
+        g.found = true; g.g.visible = false; saveFound(); const n = countGems(); toast(n === TOTAL() ? 'Every gem found. The city is yours.' : `Gem found · ${g.name} · ${n} / ${TOTAL()}`); } }
     if (onFoot && tick++ % 4 === 0){ $('gmV').textContent = Math.hypot(P.vel.x, P.vel.z).toFixed(1); const s = $('gmState'); s.textContent = P.state; s.classList.toggle('hot', /WALL|SLIDE|CLIMB|VAULT|GRIND|MANUAL|FLIP|WHIP|SPIN|BAIL/.test(P.state)); }
   });
 
   // ================= build the colliders once the city has loaded =================
-  const pause = () => new Promise(r => setTimeout(r, 0));
+  // Run first: the city's collider is built once, then every project gets its own collider as soon as its model is set up
+  // (index.html marks it ready and calls W.onPiece), so play starts before the far models have even downloaded.
+  const pause = () => new Promise(r => setTimeout(r, 0)), built = new Set();
+  function addPiece(p){
+    if (!p || !p.ready || built.has(p.slug)) return false; built.add(p.slug);
+    const t = performance.now(); try { addCollider([p.col || p.g, ...(p.extra || [])], p.slug); } catch (e) { console.error('collider', p.slug, e); }
+    console.log('[game] collider', p.slug, Math.round(performance.now() - t) + ' ms'); return true;
+  }
+  W.onPiece = slug => { if (!ready) return; if (addPiece(W.pieces[slug])) placeGems(); };
   async function worldLoaded(){
     const ld = $('load'), t0 = performance.now(), say = t => { if (ld){ ld.hidden = false; ld.textContent = t; } };
-    const pieceRoots = new Set(Object.values(W.pieces).map(p => p.g));
-    const skip = new Set([W.sea, W.ring, W.hits, W.markers, W.globe, W.inside, W.avatar, gemGroup, ...pieceRoots]);
     say('Building the city you can touch…'); await pause();
+    const pieceRoots = new Set(Object.values(W.pieces).map(p => p.g));   // (after the pause: a model may have arrived meanwhile)
+    const skip = new Set([W.sea, W.ring, W.hits, W.markers, W.globe, W.inside, W.avatar, gemGroup, ...pieceRoots]);
+    scene.children.forEach(o => { if (o.userData.piece) skip.add(o); });   // project groups and their extras (Venice's trunks, the study mounds) go with the project's own collider
     const pave = scene.children.filter(o => o.isMesh && o.material && o.material.userData && o.material.userData.own === -3); pave.forEach(o => skip.add(o));
     addCollider(scene.children.filter(o => !skip.has(o)), 'city', skip);
     if (pave.length) addCollider(pave, 'pavement');                       // its own collider: solid except over the roads (own -3)
-    const list = Object.values(W.pieces);
-    for (const [i, p] of list.entries()){ say(`Building the city you can touch… ${i+1} / ${list.length}`); await pause(); try { addCollider([p.col || p.g], p.slug); } catch (e) { console.error('collider', p.slug, e); } }
+    const list = Object.values(W.pieces).filter(p => p.ready);
+    for (const [i, p] of list.entries()){ say(`Building the city you can touch… ${i+1} / ${list.length}`); await pause(); addPiece(p); }
     ready = true; place(); placeGems(); if (ld) ld.hidden = true;
+    for (const p of Object.values(W.pieces)) if (addPiece(p)) placeGems();   // any that became ready meanwhile
     console.log('[game] colliders', colliders.map(c => c.name + ':' + c.tris).join(' '), Math.round(performance.now() - t0) + ' ms');
   }
+  function allLoaded(){ for (const p of Object.values(W.pieces)) addPiece(p); placeGems(); }
   W.game = {P, colliders, cast, gems, respawn, collide, visibleAt, toast, joy, touch, H_STAND, get ready(){ return ready; }};   // ride.js rides on these
-  return {worldLoaded};
+  return {worldLoaded, allLoaded};
 }

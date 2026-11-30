@@ -1,5 +1,5 @@
 /* Line-and-wash render style for the light model pages.
-   Views: Watercolor (adobe washes + ink outline), Sketch (black-and-white wash), Massing (white model + outline), Diagram, Realistic.
+   Opens in Watercolor. Views: Watercolor (adobe washes + ink outline), Sketch (black-and-white wash), Massing (white model + outline), Diagram, Realistic.
    Washes are done in the material shader (no extra textures); the ink outline is a layer of screen-space line strokes built from
    precomputed feature edges (light/edges.bin). Configure with window.SKETCH_STYLE = { edges: 'light/edges', mode: 'watercolor' }.
    Line weight follows the zoom: the width is worldW metres on the model, kept between minW and maxW pixels, and edges shorter than
@@ -152,7 +152,11 @@
       paper.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:multiply;opacity:0;transition:opacity .4s;background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 55%,rgba(150,120,80,.28) 100%),url(' + c.toDataURL('image/png') + ');background-size:100% 100%,256px 256px';
     })();
     var host = ctx.renderer.domElement.parentElement || document.body; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(paper);
-    var current = CFG.mode || 'watercolor';
+    // first look: Watercolor on every model (owner's choice, 2026-11-30). ?look=<mode> in the URL, or SKETCH_STYLE.lockMode with
+    // SKETCH_STYLE.mode, picks another; every mode stays available in the project panel.
+    var asked = (location.search.match(/[?&]look=(\w+)/) || [])[1];
+    var current = asked && MODES[asked] ? asked : (CFG.lockMode && MODES[CFG.mode] ? CFG.mode : 'watercolor');
+    function syncButtons(name) { document.querySelectorAll('button[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === name)); }); }
     if (!CFG.edges) setTimeout(function () { apply(current); }, 0);   // no outline file: washes only
     function apply(name) {
       var m = MODES[name] || MODES.realistic; current = name; var phased = name === 'diagram' && !!window.hivePhases; if (phased) m = { style: 0, bg: 0xf4f1ea, edges: true, paper: .15, ink: [.17, .16, .15] };
@@ -163,9 +167,12 @@
       if (window.hivePhases) window.hivePhases.apply(phased);
       if (window.lightViews) window.lightViews.apply(name === 'diagram' && !phased ? 'paper' : 'colors');
       document.documentElement.setAttribute('data-sk', name);
+      syncButtons(name);
       redraw(ctx);
     }
     window.sketchStyle = { u: edgeU, setMode: apply, patch: patch, mode: function () { return current; }, edges: function () { return edgeMeshes; } };
     apply(current);
+    // the project panel may be built after this runs: mark the first look on its buttons once it exists
+    [600, 2000, 5000].forEach(function (t) { setTimeout(function () { syncButtons(current); }, t); });
   }
 })();

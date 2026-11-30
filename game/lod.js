@@ -7,7 +7,7 @@ import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.
 export async function init(W){
   const {THREE, camera, scene} = W;
   const MIN_TRIS = 30000, RATIO = .35, ERROR = .002;   // gentle: the projects must look like their own viewers
-  const NEAR = 520, FAR = 600;              // hysteresis (metres from the camera to the mesh surface)
+  const SMALL = !!W.SMALL, NEAR = SMALL ? 210 : 520, FAR = SMALL ? 250 : 600;   // hysteresis (metres from the camera to the mesh surface); phones swap much sooner (small screen)
   const LOW_LAYER = 2;
   try { await MeshoptSimplifier.ready; } catch (e) { console.warn('[lod] simplifier unavailable', e); return; }
 
@@ -24,6 +24,7 @@ export async function init(W){
   }
 
   function build(o){
+    if (!o.parent) return;   // removed after it was queued (e.g. the museum's cropped Stone, replaced by its site's)
     const g = o.geometry, idx = g.index.array instanceof Uint32Array ? g.index.array : Uint32Array.from(g.index.array);
     const target = Math.max(3000, Math.floor(idx.length*RATIO/3)*3);
     const pa = g.attributes.position; let pos = pa.array;
@@ -54,7 +55,7 @@ export async function init(W){
       const o = queue.shift();
       if (!o){ busy = false; return; }
       try { build(o); } catch (e) { console.warn('[lod] skipped', o.name, e); }
-      setTimeout(step, 30);   // one mesh at a time: no long freezes
+      setTimeout(step, SMALL ? 150 : 30);   // one mesh at a time: no long freezes (phones: more room between them)
     };
     step();
   }
@@ -65,6 +66,7 @@ export async function init(W){
     if ((++tick & 3) !== 0) return;
     const cp = camera.position;
     for (const e of entries){
+      e.lo.visible = e.hi.visible;   // a mesh hidden after its twin was made (e.g. Study 2's cut-off landscape) hides its twin too
       const d = cp.distanceTo(e.c) - e.r, far = e.far ? d > NEAR : d > FAR;
       if (far === e.far) continue; e.far = far;
       if (far){ e.hi.layers.set(LOW_LAYER + 1); e.lo.layers.set(0); }   // layer 3 = "hidden": no camera looks at it

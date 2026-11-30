@@ -170,8 +170,7 @@ export function init(W){
   const atlases = {}; let cur = null, night = 0;
   const KEY = 'hgc-run-figure';
   function choose(key, announce){
-    const f = FIGS.find(g => g.key === key) || FIGS[0]; cur = f; atlases[f.key] = atlases[f.key] || atlas(f);
-    mat.map = atlases[f.key].t; mat.needsUpdate = true; body.scale.set(f.s*1.02, f.s, 1); buildRig(f);
+    const f = FIGS.find(g => g.key === key) || FIGS[0]; cur = f; if (SKETCH){ atlases[f.key] = atlases[f.key] || atlas(f); mat.map = atlases[f.key].t; mat.needsUpdate = true; }   // the 2D sheet (a 2560 px canvas) only when it is shown body.scale.set(f.s*1.02, f.s, 1); buildRig(f);
     try { localStorage.setItem(KEY, f.key); } catch (e) {}
     document.querySelectorAll('.gmFig').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === f.key));
     if (announce && W.mode === 'walk' && !W.third) W.setThird(true);   // picking a figure shows it
@@ -196,7 +195,7 @@ export function init(W){
     else if (P.climb) f = 11; else if (P.slide) f = 10; else if (!P.ground || P.wr) f = 9;
     else if (hv > 6.5) f = 5 + Math.floor(ph*4); else if (hv > .5) f = 1 + Math.floor(ph*4);
     if (!P.ground && !P.climb && !P.slide && now - last > 140){ last = now; }                     // (air pose holds; boil comes from per-frame jitter)
-    mat.map.offset.set((f % ACOLS)/ACOLS, (AROWS - 1 - Math.floor(f/ACOLS))/AROWS); body.scale.x = Math.abs(body.scale.x)*flip;
+    if (mat.map) mat.map.offset.set((f % ACOLS)/ACOLS, (AROWS - 1 - Math.floor(f/ACOLS))/AROWS); body.scale.x = Math.abs(body.scale.x)*flip;
     body.position.y = rd ? W.ride.pose.lift - (f === 13 ? .29*cur.s : 0) :P.slide ? -.35 : P.low && !P.climb ? -.25 : 0;   // on wheels: stand on the deck
     mat.color.setScalar(1 - .55*night);
     // sketched shadow: long and pale at dawn and dusk, short at noon, almost gone at night
@@ -227,10 +226,15 @@ export function init(W){
     return g;
   }
   const welcome = $('welcome'); if (welcome){ const h = document.createElement('small'); h.textContent = matchMedia('(pointer:coarse)').matches ? 'Choose your figure (third person)' : 'Choose your figure (third person, V)'; h.style.cssText = 'display:block;margin-top:10px'; const row = welcome.querySelector('.row'); welcome.insertBefore(h, row); welcome.insertBefore(picker(), row); }
-  document.body.insertAdjacentHTML('beforeend', '<div id="gmPick" hidden><span>Choose your figure</span><small>Shown in third person · P or Esc closes</small></div>');
+  const COARSE = matchMedia('(pointer:coarse)').matches;
+  document.body.insertAdjacentHTML('beforeend', `<div id="gmPick" hidden><button class="gmX" type="button" aria-label="Close" style="position:absolute;right:4px;top:2px">×</button><span>Choose your figure</span><small>Shown in third person · ${COARSE ? 'tap × or outside to close' : 'P or Esc closes'}</small></div>`);
   $('gmPick').appendChild(picker());
+  $('gmPick').querySelector('.gmX').addEventListener('click', () => $('gmPick').hidden = true);
   const modes = $('modes'); if (modes){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Figure'; b.onclick = () => $('gmPick').hidden = !$('gmPick').hidden; modes.insertBefore(b, $('hint')); }
-  const cam = $('gmCam'); if (cam){ let t; cam.addEventListener('pointerdown', () => t = setTimeout(() => $('gmPick').hidden = false, 550)); ['pointerup','pointerleave'].forEach(n => cam.addEventListener(n, () => clearTimeout(t))); }   // phone: hold View
+  let held = false;   // phone: hold View to choose; the release after a hold does not also swap the view
+  const cam = $('gmCam'); if (cam){ let t; cam.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; $('gmPick').hidden = false; }, 550); }); ['pointerup','pointerleave','pointercancel'].forEach(n => cam.addEventListener(n, () => clearTimeout(t)));
+    cam.addEventListener('click', e => { if (held){ held = false; e.stopImmediatePropagation(); } }, true); }
+  document.addEventListener('pointerdown', e => { const p = $('gmPick'); if (p.hidden || p.contains(e.target) || (e.target.closest && e.target.closest('#gmCam,[data-proxy=figure]')) || (modes && modes.contains(e.target))) return; p.hidden = true; }, true);   // a tap outside closes it
   addEventListener('keydown', e => { if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.code === 'KeyP'){ document.exitPointerLock?.(); $('gmPick').hidden = !$('gmPick').hidden; } else if (e.code === 'Escape') $('gmPick').hidden = true; });
   let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -241,7 +245,7 @@ export function init(W){
   // (variant x frame), so hundreds of people cost one draw call. Hatched shadows are a second instanced mesh.
   const ALTS = ['#2f8a4a', '#d8344f', '#b07ad8', '#2f6fe0', '#e0892f'];
   const VARS = [...FIGS, ...FIGS.map((f, i) => ({...f, key:f.key + '-b', col:ALTS[i]}))], CW = 128, CH = 256, COLS = VARS.length, ROWS = 5;   // frames: stand + 4 walk
-  const sheet = document.createElement('canvas'); sheet.width = CW*COLS; sheet.height = CH*ROWS; { const x = sheet.getContext('2d');
+  const sheet = document.createElement('canvas'); if (SKETCH){ sheet.width = CW*COLS; sheet.height = CH*ROWS; } else sheet.width = sheet.height = 1; if (SKETCH){ const x = sheet.getContext('2d');   // the 2D crowd's sprite sheet: only with SKETCH on (the crowd is 3D)
     VARS.forEach((f, c) => { for (let r = 0; r < ROWS; r++){ x.save(); x.translate(c*CW, r*CH); x.scale(CW/FW, CH/FH); drawFrame(x, f, r, 0); x.restore(); } }); }
   const crowdTex = new THREE.CanvasTexture(sheet); crowdTex.colorSpace = THREE.SRGBColorSpace; crowdTex.anisotropy = 4;
   const crowdMat = new THREE.MeshBasicMaterial({map:crowdTex, alphaTest:.4, side:THREE.DoubleSide});
@@ -329,13 +333,34 @@ export function init(W){
     crowd = new THREE.InstancedMesh(geo, crowd3Mat, n); crowd.frustumCulled = false; crowd.userData.noCollide = true; crowd.castShadow = !W.SMALL;
     crowdShadow = new THREE.InstancedMesh(sg, shadowMat, n); crowdShadow.visible = false;   // (the 2D crowd's hatched shadows; the 3D crowd casts real ones)
     scene.add(crowd); console.log('[crowd]', n, '3D people in', homes.length, 'places');
+    if (W.SMALL) makeSplit(geo, n);
   }
-  (function wait(){ if (W.game && W.game.gems && W.game.gems.length) spawnCrowd(); else setTimeout(wait, 400); })();
+  // phones: full people within 250 m of the camera; beyond, a 5-sided body and a head (~40 triangles) in the person's top colour
+  let split = null;
+  function makeSplit(geo, n){
+    const body = new THREE.CylinderGeometry(.13, .17, 1.5, 5).translate(0, .75, 0).toNonIndexed(), head = new THREE.IcosahedronGeometry(.12, 0).translate(0, 1.62, 0);
+    const lg = new THREE.BufferGeometry(); for (const k of ['position', 'normal']){ const a = body.attributes[k].array, b = head.attributes[k].array, c = new Float32Array(a.length + b.length); c.set(a); c.set(b, a.length); lg.setAttribute(k, new THREE.BufferAttribute(c, 3)); }
+    const lo = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({color:0xffffff, roughness:.85}), n); lo.frustumCulled = false; lo.userData.noCollide = true; lo.count = 0;
+    lo.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n*3), 3); scene.add(lo);
+    const src = {}; ['aSkin', 'aTop', 'aBot', 'aHair', 'aShoe'].forEach(k => src[k] = geo.attributes[k].array.slice());
+    split = {lo, src, slot:new Int32Array(n), near:new Uint8Array(n), t:0}; crowd.count = 0; partition();
+  }
+  function partition(){
+    const cp = camera.position, S = split, R2 = 250*250; let nh = 0, nl = 0;
+    for (let i = 0; i < people.length; i++){ const p = people[i].p, dx = p.x - cp.x, dy = p.y - cp.y, dz = p.z - cp.z, nr = dx*dx + dy*dy + dz*dz < R2;
+      S.near[i] = nr ? 1 : 0; const o = S.slot[i] = nr ? nh++ : nl++;
+      if (nr) for (const k in S.src){ const a = crowd.geometry.attributes[k].array; a[o*3] = S.src[k][i*3]; a[o*3+1] = S.src[k][i*3+1]; a[o*3+2] = S.src[k][i*3+2]; }
+      else { const c = S.lo.instanceColor.array; c[o*3] = S.src.aTop[i*3]; c[o*3+1] = S.src.aTop[i*3+1]; c[o*3+2] = S.src.aTop[i*3+2]; } }
+    for (const k in S.src) crowd.geometry.attributes[k].needsUpdate = true; S.lo.instanceColor.needsUpdate = true;
+    crowd.count = nh; S.lo.count = nl;
+  }
+  (function wait(){ if (W.allLoaded && W.game && W.game.gems && W.game.gems.length) spawnCrowd(); else setTimeout(wait, 400); })();   // after every model is solid (run first: people never spawn inside a building that has not arrived yet)
 
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), POS = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0), fd = new THREE.Vector3(), cR = new THREE.Vector3();
   W.frameHooks.push((now, rdt) => {
     if (!crowd) return;
-    const show = !W.inGlobe; crowd.visible = show; if (!show) return;
+    const show = !W.inGlobe; crowd.visible = show; if (split) split.lo.visible = show; if (!show) return;
+    if (split && (split.t -= (rdt || .016)) <= 0){ split.t = .5; partition(); }
     const dt = Math.min(.05, rdt || .016), cam = camera.position, aPh = crowd.geometry.attributes.aPhase, aWk = crowd.geometry.attributes.aWalk;
     cR.set(1, 0, 0).applyQuaternion(camera.quaternion); cR.y = 0; cR.normalize();
     sunD.copy(W.sun.position).sub(W.sun.target.position).normalize();
@@ -358,10 +383,11 @@ export function init(W){
         q.ph += q.speed*dt*1.15/(q.s/.95);
       }
       if (pl){ const dx = q.p.x - pl.x, dz = q.p.z - pl.z, d = Math.hypot(dx, dz); if (d < .75 && d > 1e-3 && Math.abs(q.p.y - pl.y) < 1.5){ q.p.x += dx/d*(.75 - d); q.p.z += dz/d*(.75 - d); } }   // step aside for the runner
-      aPh.setX(i, q.ph); aWk.setX(i, q.idle || far ? 0 : 1);
-      Q.setFromAxisAngle(Yax, q.idle ? (i * 2.399) % 6.283 : Math.atan2(Math.cos(q.dir), Math.sin(q.dir))); S.setScalar(q.s / .95); M4.compose(q.p, Q, S); crowd.setMatrixAt(i, M4);   // faces the way it walks
+      const hiI = !split || split.near[i], si = split ? split.slot[i] : i;
+      if (hiI){ aPh.setX(si, q.ph); aWk.setX(si, q.idle || far ? 0 : 1); }
+      Q.setFromAxisAngle(Yax, q.idle ? (i * 2.399) % 6.283 : Math.atan2(Math.cos(q.dir), Math.sin(q.dir))); S.setScalar(q.s / .95); M4.compose(q.p, Q, S); (hiI ? crowd : split.lo).setMatrixAt(si, M4);   // faces the way it walks
     }
-    crowd.instanceMatrix.needsUpdate = aPh.needsUpdate = aWk.needsUpdate = true;
+    crowd.instanceMatrix.needsUpdate = aPh.needsUpdate = aWk.needsUpdate = true; if (split) split.lo.instanceMatrix.needsUpdate = true;
   });
 
   W.figures = {FIGS, choose, people};

@@ -3,7 +3,10 @@
    the old FBX for that geometry, using the page's own materials, so glass, timber, steel and concrete come straight from Revit.
    The funnels' screen panels (Revit material "White") are drawn as glass. The city context, landscape and water stay from the old model. */
 (function () {
-  var URL_MAIN = 'revit-main.bin.gz?v=4', URL_DETAIL = 'revit-detail.bin.gz?v=4';   // exported straight from Revit (tools in _source-models/)
+  var URL_MAIN = 'revit-main.bin.gz?v=4', URL_DETAIL = 'revit-detail.bin.gz?v=4', URL_LIGHT = 'revit-main.light.bin.gz?v=1';   // exported straight from Revit (tools in _source-models/)
+  /* phones load a lighter copy of the building (about 0.9M of the 3.1M triangles, same file format, every piece kept; made by
+     _source-models/tools/world/nbyc-phone.cjs) with its own baked light, and skip the detail file */
+  if (window.modelPerformance && window.modelPerformance.mobile) { URL_MAIN = 'revit-main.phone.bin.gz?v=1'; URL_LIGHT = 'revit-main.phone.light.bin.gz?v=1'; }
   var MAT_OF = { Stone: 'Stone', Metal: 'Metal', Plaster: 'Plaster', Timber: 'Timber', Glazing: 'Glazing', Planting: 'Planting', ScreenPanel: 'Glazing', Other: 'Plaster' };
   var REPLACES = ['Stone', 'Metal', 'Plaster', 'Timber', 'Glazing', 'Planting', 'Landscape'];   // the skate bowl now comes from Revit too
   /* Normals per triangle corner, smoothed across neighbouring faces that meet at less than about 35 degrees: curved surfaces (round
@@ -271,7 +274,7 @@
       btn.addEventListener('click', function () { on = !on; lines.visible = on; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); tags.forEach(function (t) { t.style.display = on ? 'block' : 'none'; }); if (on) place(); ctx.controls.dispatchEvent({ type: 'change' }); });
       if (ref && ref.parentElement) ref.parentElement.insertBefore(btn, ref.nextSibling); else { btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:20'; document.body.appendChild(btn); }
     }
-    fetch('revit-main.light.bin.gz?v=1').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
+    fetch(URL_LIGHT).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
       .then(function (b) { LIGHT = new Uint8Array(b); }, function () { LIGHT = null; })
       .then(function () { return load(URL_MAIN); }).then(function () {
       // patch: the Revit grass and dirt floors (434854, 2662756) have a 7.5 x 19 m opening west of the funnel drum; close it with lawn at

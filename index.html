@@ -17,13 +17,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Archivo+Narrow:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portfolio-assets/home.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio-assets/home.css?v=aw3">
 <style>
 /* Hidden Gems City entry and the full-width home layout */
 :root{--gold:#c9a063}
-/* fill the screen: side padding is a share of the width, so a wide or curved monitor has no empty band on the right */
-main{max-width:none;padding:32px 3.2% 28px}
+/* fill the screen: side padding is a share of the width, so a wide or curved monitor has no empty band on the right.
+   Desktop only: phones and small tablets keep home.css's 16 px + safe-area gutters (the category strip bleeds into them) */
+main{max-width:none}
+@media (min-width:901px){main{padding:32px 3.2% 28px}}
 .cards{grid-template-columns:repeat(20,1fr);gap:clamp(14px,1.2vw,24px)}
 .cards .card{grid-column:auto}
 .cards .c-arch{grid-column:span 8}.cards .c-city{grid-column:span 12}
@@ -35,7 +37,6 @@ main{max-width:none;padding:32px 3.2% 28px}
 .citytag{position:absolute;left:14px;top:14px;background:var(--pink);color:#1c1b1e;font:700 12px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
 .cards .frame img.citymark{position:absolute;right:0;bottom:0;width:min(46%,330px);height:auto;object-fit:contain;background:#161516;border:1.5px solid var(--gold);border-right:0;border-bottom:0;padding:12px 16px}
 .citynote{display:none;margin:0;padding:0 16px 14px;color:var(--mute);font-size:13px}
-#links a.city em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--pink);color:#1c1b1e;border-radius:999px;padding:2px 8px;font-weight:700}
 /* intro screen: a second way in */
 #entercity{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 74px));z-index:3;align-items:center;gap:10px;padding:10px 18px 10px 12px;border:1.5px solid var(--gold);border-radius:999px;background:#161516;color:#fff;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 #entercity img{width:26px;height:auto}
@@ -45,18 +46,20 @@ body[data-v=intro] #entercity{display:flex}
 @media (max-width:760px){
   .cards{grid-template-columns:1fr}.cards .card{grid-column:auto!important}
   .cards .c-city{order:-1}.citynote{display:block}          /* phones: the city comes first, then Architecture */
-  #links .cityli{order:-1}
   .cards .frame{height:auto;aspect-ratio:16/9}
 }
+@media (pointer:coarse){.citynote{display:block}}   /* the touch-controls note, on any touch screen */
 </style>
+<link rel="stylesheet" href="portfolio-assets/aw-system.css?v=aw3">
 </head>
 <body data-v="intro">
 <a class="skip" href="#content">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header id="side">
-<a class="mark" id="home" href="#home" aria-label="ArchiWatts home"><span></span></a>
-<button id="mb" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-<nav aria-label="Site"><ul id="links"></ul></nav>
+<header id="side" class="aw-rail">
+<a class="mark aw-mark" id="home" href="#home" aria-label="ArchiWatts home"><span></span></a>
+<p class="aw-bar-title" aria-hidden="true"><span class="aw-no" id="bar-no">CS</span><span class="aw-t" id="bar-t">Cover sheet</span></p>
+<button id="mb" class="aw-menu" type="button" aria-expanded="false" aria-controls="aw-index">Sheets</button>
+<nav class="aw-index" id="aw-index" aria-label="Sheet index"><ul id="links" class="aw-links"></ul></nav>
 </header>
 
 <div id="stage"><button id="logo" type="button" aria-label="Enter the site"><span id="shadow"></span><span class="sway"><span class="tilt" id="tilt"></span></span></button></div>
@@ -122,8 +125,9 @@ body[data-v=intro] #entercity{display:flex}
 </div>
 </section>
 
-<p class="legal">&copy; ArchiWatts. Images on this site may not be used without explicit permission from the creator of archiwatts.com. For permission requests, see <a href="#about" data-go="about">About &amp; Contact</a>.</p>
+<footer class="aw-titleblock" aria-label="Sheet title block"><div class="aw-tb-no"><span class="aw-tb-k">Sheet</span><span class="aw-tb-v" id="tb-no">CS</span></div><div class="aw-tb-title"><span class="aw-tb-k">Title</span><span class="aw-tb-v" id="tb-t">Cover sheet</span></div><div class="aw-tb-legal"><span class="aw-tb-k">Rights</span>&copy; ArchiWatts. Images on this site may not be used or altered without explicit permission from the creator. <a href="#about" data-go="about">Ask on About &amp; Contact</a></div><div class="aw-tb-set"><span class="aw-tb-k">Drawn by</span><span class="aw-tb-v">ArchiWatts &middot; Miami, FL</span></div></footer>
 </main>
-<script src="portfolio-assets/home.js?v=city5"></script>
+<script src="portfolio-assets/aw-nav.js?v=aw3"></script>
+<script src="portfolio-assets/home.js?v=aw4"></script>
 </body>
 </html>
