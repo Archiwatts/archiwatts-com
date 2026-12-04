@@ -300,5 +300,6 @@ route();
   const f = document.querySelector('#cards .c-city .frame');
   if (f) { f.style.position = 'relative'; f.insertAdjacentHTML('beforeend', '<span class="citytag">New</span>'); }
   const card = document.querySelector('#cards .c-city'); if (card) card.insertAdjacentHTML('beforeend', '<p class="citynote">Touch controls: drag to move and look.</p>');
-  document.body.insertAdjacentHTML('beforeend', '<a id="entercity" href="' + url + '"><img src="game/brand/gem-mark.png" alt="">Enter Hidden Gems City</a>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="introacts"><button id="entersheets" type="button">Open the sheet set</button><a id="entercity" href="' + url + '"><img src="game/brand/gem-mark.png" alt="">Enter Hidden Gems City</a></div>');
+  document.getElementById('entersheets').addEventListener('click', () => { location.hash = 'home'; });   // same as clicking the logo
 })();

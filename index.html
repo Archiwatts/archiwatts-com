@@ -38,10 +38,15 @@ main{max-width:none}
 .cards .frame img.citymark{position:absolute;right:0;bottom:0;width:min(46%,330px);height:auto;object-fit:contain;background:#161516;border:1.5px solid var(--gold);border-right:0;border-bottom:0;padding:12px 16px}
 .citynote{display:none;margin:0;padding:0 16px 14px;color:var(--mute);font-size:13px}
 /* intro screen: a second way in */
-#entercity{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 74px));z-index:3;align-items:center;gap:10px;padding:10px 18px 10px 12px;border:1.5px solid var(--gold);border-radius:999px;background:#161516;color:#fff;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+/* the portfolio entry is the labelled primary; the city sits beside it as the second way in */
+#introacts{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 74px));z-index:3;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;width:max-content;max-width:calc(100vw - 32px)}
+body[data-v=intro] #introacts{display:flex}
+#entersheets{box-sizing:border-box;min-height:48px;padding:0 22px;border:1.5px solid #e0557c;border-radius:999px;background:#e0557c;color:#1c1b1e;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#entersheets:hover{background:#f07a9c;border-color:#f07a9c}
+#entersheets:focus-visible,#entercity:focus-visible{outline:3px solid #ffd0dd;outline-offset:3px}
+#entercity{box-sizing:border-box;height:48px;display:flex;align-items:center;gap:10px;padding:0 18px 0 12px;border:1.5px solid var(--gold);border-radius:999px;background:#161516;color:#fff;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 #entercity img{width:26px;height:auto}
 #entercity:hover{background:var(--gold);color:#161516}
-body[data-v=intro] #entercity{display:flex}
 @media (max-width:1100px){.cards .c-arch,.cards .c-city{grid-column:span 10}.cards .c-gd{grid-column:span 12}.cards .c-art{grid-column:span 8}}
 @media (max-width:760px){
   .cards{grid-template-columns:1fr}.cards .card{grid-column:auto!important}
@@ -128,6 +133,6 @@ body[data-v=intro] #entercity{display:flex}
 <footer class="aw-titleblock" aria-label="Sheet title block"><div class="aw-tb-no"><span class="aw-tb-k">Sheet</span><span class="aw-tb-v" id="tb-no">CS</span></div><div class="aw-tb-title"><span class="aw-tb-k">Title</span><span class="aw-tb-v" id="tb-t">Cover sheet</span></div><div class="aw-tb-legal"><span class="aw-tb-k">Rights</span>&copy; ArchiWatts. Images on this site may not be used or altered without explicit permission from the creator. <a href="#about" data-go="about">Ask on About &amp; Contact</a></div><div class="aw-tb-set"><span class="aw-tb-k">Drawn by</span><span class="aw-tb-v">ArchiWatts &middot; Miami, FL</span></div></footer>
 </main>
 <script src="portfolio-assets/aw-nav.js?v=aw3"></script>
-<script src="portfolio-assets/home.js?v=aw4"></script>
+<script src="portfolio-assets/home.js?v=aw6"></script>
 </body>
 </html>

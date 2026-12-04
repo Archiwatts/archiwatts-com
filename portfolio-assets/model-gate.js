@@ -45,7 +45,7 @@
       '.model-gate::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(38,36,42,0) 45%,rgba(38,36,42,.82));pointer-events:none}' +
       '.model-gate>*{position:relative}' +
       '.model-gate p{margin:0;max-width:30em;font-size:13px;line-height:1.45;text-shadow:0 1px 3px #0008}' +
-      '.model-gate button{min-height:48px;padding:12px 26px;border:0;border-radius:999px;background:#e8467c;color:#fff;font:600 15px/1.2 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0004;cursor:pointer}' +
+      '.model-gate button{min-height:48px;padding:12px 26px;border:0;border-radius:999px;background:#e8467c;color:#1c1b1e;font:600 15px/1.2 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0004;cursor:pointer}' +
       '.model-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}';
     document.head.appendChild(css);
     var root = document.documentElement; root.classList.add('model-gated');

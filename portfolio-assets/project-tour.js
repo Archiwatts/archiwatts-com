@@ -1,6 +1,6 @@
 /* Guided tour of the 3D projects. "Take the tour" in the rail (or ?tour=1 in the address) flies the camera round the current project
    (overview, front, side, high corner), then drops to eye level and walks a loop round the site in first person using the viewer's own
-   collision-checked walk mode, then moves on to the next project and continues. Any click, key or drag takes over; Esc stops it.
+   collision-checked walk mode, then offers the next project (the visitor chooses; it never leaves on its own). Any click, key or drag takes over; Esc stops it.
    The project list and order come from site-rail.js (window.siteProjects). */
 (function () {
   function ready() { return window.newProjectViewer && window.newProjectViewer.ready && window.daylightContext && window.daylightContext.scene && window.newProjectViewer.navigation; }
@@ -18,7 +18,12 @@
     var mb = mx[0] > mn[0] ? { c: [0, 1, 2].map(function (i) { return (mn[i] + mx[i]) / 2; }), s: [0, 1, 2].map(function (i) { return mx[i] - mn[i]; }) } : null;
     if (fb && mb) return Math.max(fb.s[0], fb.s[2]) <= Math.max(mb.s[0], mb.s[2]) ? fb : mb; return fb || mb;
   }
-  function sentence() { var s = window.PROJECT_PANEL && window.PROJECT_PANEL.snapshot || ''; var m = /^[^.]+\./.exec(s); return m ? m[0] : ''; }
+  // first sentence of the snapshot; a period after an initial or a short title ("Henry S. West", "St.") does not end it
+  function sentence() {
+    var s = window.PROJECT_PANEL && window.PROJECT_PANEL.snapshot || '', re = /[.!?](?=\s|$)/g, m;
+    while ((m = re.exec(s))) { if (!/(^|[\s(])([A-Z]|St|Dr|Mr|Ms|Mt|No|Ave|Blvd)$/.test(s.slice(0, m.index))) return s.slice(0, m.index + 1); }
+    return s;
+  }
   function css() {
     var s = document.createElement('style');
     s.textContent = '#pt-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:140;display:none;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 10px 8px 16px;background:rgba(28,27,30,.93);color:#f2f0f4;border:1.5px solid #4d4953;border-radius:999px;font:600 13px Archivo,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}' +
@@ -54,7 +59,7 @@
   function dots() { ui.dots.innerHTML = state.stops.map(function (s, i) { return '<i class="' + (i === state.i ? 'on' : i < state.i ? 'done' : '') + '"></i>'; }).join(''); }
   function enter(i) {
     var st = state.stops[i]; state.i = i; state.el = 0; state.paused = false; ui.pp.textContent = '❚❚';
-    ui.k.textContent = 'Tour · ' + (curIndex() + 1) + ' of ' + list().length + ' · ' + st.k; ui.c.textContent = st.c; dots();
+    ui.k.textContent = 'Stop ' + (i + 1) + ' of ' + state.stops.length + ' · ' + st.k; ui.c.textContent = st.c; dots();
     if (st.kind === 'fly') {
       if (window.newProjectViewer.mode() === 'walk') window.newProjectViewer.fit();
       ctl.enabled = false; state.from = { p: cam.position.toArray(), t: ctl.target.toArray() };
@@ -94,13 +99,14 @@
   function finishProject() {
     var l = list(), i = curIndex(), next = i >= 0 && i + 1 < l.length ? l[i + 1] : null; if (window.newProjectViewer.mode() === 'walk') window.newProjectViewer.fit(); ctl.enabled = true;
     state = null; bar.classList.remove('on');
-    ui.ck.textContent = next ? 'Next on the tour · ' + (i + 2) + ' of ' + l.length : 'Tour complete'; ui.ct.textContent = next ? next.name : 'That was every project';
-    ui.cp.textContent = next ? 'Continuing in 6 seconds.' : 'Pick a project, or take the tour again from the start.'; ui.cr.innerHTML = '';
+    // the tour never leaves the page by itself: the visitor chooses to go on or stay
+    ui.ck.textContent = next ? 'Next project' : 'Tour complete'; ui.ct.textContent = next ? next.name : 'That was every project';
+    ui.cp.textContent = next ? 'Continue the tour there, or stay and explore this model.' : 'Pick a project, or take the tour again from the start.'; ui.cr.innerHTML = '';
     function btn(t, pri, fn) { var b = document.createElement(fn.href ? 'a' : 'button'); b.textContent = t; if (pri) b.className = 'pri'; if (fn.href) b.href = fn.href; else b.onclick = fn; ui.cr.appendChild(b); }
-    ui.card.classList.add('on'); var timer = 0, left = 6;
-    function go() { clearInterval(timer); location.href = next ? next.url + (next.url.indexOf('?') < 0 ? '?tour=1' : '&tour=1') : l[0].url + '?tour=1'; }
-    function close() { clearInterval(timer); ui.card.classList.remove('on'); }
-    if (next) { btn('Go now', true, go); btn('Stay here', false, close); timer = setInterval(function () { left--; ui.cp.textContent = 'Continuing in ' + left + ' seconds.'; if (left <= 0) go(); }, 1000); }
+    ui.card.classList.add('on');
+    function go() { location.href = next ? next.url + (next.url.indexOf('?') < 0 ? '?tour=1' : '&tour=1') : l[0].url + '?tour=1'; }
+    function close() { ui.card.classList.remove('on'); }
+    if (next) { btn('Continue the tour', true, go); btn('Stay here', false, close); }
     else { btn('Start again', true, go); btn('All projects', false, { href: (window.siteProjects && window.siteProjects.length ? new URL('interactive/index.html', l[0].url.replace(/[^\/]*\/[^\/]*$/, '')).href : '../interactive/index.html') }); btn('Close', false, close); }
   }
   function start() {
