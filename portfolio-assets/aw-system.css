@@ -2,15 +2,15 @@
    pages (stories, galleries, collections). It replaces the old override stack (story, tree, site-polish, theme-v6, layout-v8,
    polish-v10, brand-v13, review-r2, additions). Content-page rules are scoped to body.aw-page; the nav, bar, title block and
    button classes are global so the home page and the 3D pages can use them too. Link it last.
-   Fonts: Archivo (text) and IBM Plex Mono (sheet numbers, coordinates, layer names), loaded by each page's <link>. */
+   Fonts: Jost (text) and Roboto Mono (sheet numbers, coordinates, layer names), loaded by each page's <link>. */
 
 :root{
   --aw-bg:#1c1b1e; --aw-panel:#26242a; --aw-panel-2:#302d35; --aw-raise:#3b3742; --aw-well:#141316;
   --aw-line:#4d4953; --aw-line-2:#6f6a76;
   --aw-ink:#f2f0f4; --aw-text:#e6e2ea; --aw-mute:#c9c4d0; --aw-dim:#a8a2b0; --aw-on-ink:#1c1b1e; --aw-on-ink-mute:#5a5560;
   --aw-pink:#e0557c; --aw-pink-text:#f07a9c; --aw-focus:#ffd0dd; --aw-tile:#d4d2d6;
-  --aw-font:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --aw-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --aw-font:Jost,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --aw-mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --aw-nav-w:192px; --aw-bar-h:68px; --aw-r:6px; --aw-r-lg:10px; --aw-tap:44px;
 }
 
@@ -29,7 +29,7 @@
 .aw-no{font-family:var(--aw-mono);font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 /* level 1: sheet tiles, the sheet number above the title */
 .aw-l1>a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:48px;padding:6px 10px 7px;border:1.5px solid var(--aw-line);border-radius:var(--aw-r);background:var(--aw-panel-2);transition:background .2s,border-color .2s,color .2s}
-.aw-l1>a .aw-no{font-size:10px;line-height:1.2;color:var(--aw-dim)}
+.aw-l1>a .aw-no{font-size:11px;line-height:1.2;color:var(--aw-dim)}
 .aw-l1>a .aw-t{font:700 14px/1.2 var(--aw-font)}
 .aw-l1>a:hover{background:var(--aw-raise);border-color:var(--aw-pink)}
 .aw-tag{position:absolute;right:7px;top:6px;padding:2px 7px;border-radius:999px;background:var(--aw-pink);color:var(--aw-on-ink);font:700 9px/1.3 var(--aw-font);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
@@ -39,13 +39,45 @@
 /* deeper levels: a sheet list with the number in its own column */
 .aw-sub{display:none;flex-direction:column;gap:1px;margin:6px 0 2px 8px;padding-left:8px;border-left:1px solid var(--aw-line)}
 .aw-path>.aw-sub{display:flex}
-.aw-sub a,.aw-models a{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:7px 6px;border-radius:4px;font-size:12px;line-height:1.35;color:var(--aw-mute)}
-.aw-sub a .aw-no,.aw-models a .aw-no{font-size:10px;color:var(--aw-dim)}
+.aw-has{position:relative}
+.aw-index .aw-has.aw-shut>.aw-sub{display:none}.aw-index .aw-has.aw-show>.aw-sub{display:flex}
+.aw-tog{position:absolute;right:2px;top:4px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--aw-dim);cursor:pointer}
+.aw-l1>.aw-tog{top:9px;right:4px}
+.aw-l1.aw-path>.aw-tog{color:var(--aw-on-ink-mute)}
+.aw-tog::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.aw-tog[aria-expanded=true]::before{transform:translateY(2px) rotate(-135deg)}
+.aw-tog:hover{color:var(--aw-ink);background:var(--aw-raise)}.aw-l1.aw-path>.aw-tog:hover{color:var(--aw-on-ink);background:rgba(0,0,0,.08)}
+.aw-tog:focus-visible{outline:2px solid var(--aw-focus);outline-offset:1px}
+.aw-has>a{padding-right:34px}.aw-l1.aw-has>a .aw-tag{right:38px}
+/* the pinned "work with me" block under the index */
+.aw-cta{display:flex;flex-direction:column;gap:6px;margin:18px 0 4px;padding:12px 10px;border:1.5px solid var(--aw-pink);border-radius:var(--aw-r-lg);background:var(--aw-well)}
+.aw-cta-h{margin:0 0 2px;font:600 11px/1.2 var(--aw-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--aw-pink-text)}
+.aw-cta a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 10px;border-radius:999px;font:700 13px/1.2 var(--aw-font);text-align:center;text-decoration:none}
+.aw-cta .aw-cta-main{background:var(--aw-pink);color:#fff}
+.aw-cta .aw-cta-main:hover{background:#c8446b}
+.aw-cta .aw-cta-alt{border:1.5px solid var(--aw-line);color:var(--aw-ink)}
+.aw-cta .aw-cta-alt:hover{border-color:var(--aw-ink)}
+.aw-cta .aw-cta-more{min-height:30px;font:500 12px var(--aw-font);color:var(--aw-mute);text-decoration:underline;text-underline-offset:3px}
+.aw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* skip link: first thing a keyboard reaches, visible only when focused */
+.aw-skip{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:var(--aw-r);background:var(--aw-ink);color:var(--aw-on-ink);font:700 14px var(--aw-font);text-decoration:none}
+.aw-skip:focus{top:12px;outline:3px solid var(--aw-focus);outline-offset:2px}
+.aw-sub a,.aw-models a{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:7px 6px;border-radius:4px;font-size:13px;line-height:1.35;color:var(--aw-mute)}
+.aw-sub a .aw-no,.aw-models a .aw-no{font-size:11px;color:var(--aw-dim)}
 .aw-sub .aw-sub{margin:2px 0 4px;padding-left:0;border-left:0}
 .aw-sub a:hover,.aw-models a:hover{color:#fff;background:var(--aw-raise)}
 .aw-sub .aw-path>a{color:var(--aw-ink);font-weight:700}
 .aw-sub a[aria-current=page],.aw-models a[aria-current=page],.aw-model-now{background:var(--aw-ink)!important;color:var(--aw-on-ink)!important;font-weight:700}
 .aw-sub a[aria-current=page] .aw-no,.aw-models a[aria-current=page] .aw-no,.aw-model-now .aw-no{color:var(--aw-on-ink-mute)}
+/* an open sub-menu inside a section (e.g. A-100 and its sheets) reads as one boxed group: a raised panel with a bright edge, its sheets on a white rule */
+.aw-sub .aw-has>a{padding-right:34px}
+.aw-l1.aw-has.aw-show,.aw-l1.aw-has.aw-path:not(.aw-shut){padding:4px;border:1.5px solid var(--aw-line-2);border-radius:var(--aw-r-lg,10px);background:var(--aw-panel);box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.aw-l1.aw-has.aw-show>.aw-sub,.aw-l1.aw-has.aw-path:not(.aw-shut)>.aw-sub{margin:6px 0 2px 4px;padding-left:4px;border-left:2px solid var(--aw-ink)}
+.aw-l1.aw-has.aw-show>a:not([aria-current=page]):not(:hover){border-color:var(--aw-line-2)}
+.aw-l1.aw-has.aw-show>.aw-tog,.aw-l1.aw-has.aw-path:not(.aw-shut)>.aw-tog{margin:4px 4px 0 0}.aw-sub .aw-has.aw-show>.aw-tog,.aw-sub .aw-has.aw-path:not(.aw-shut)>.aw-tog{margin:2px 2px 0 0}
+.aw-sub .aw-has.aw-show,.aw-sub .aw-has.aw-path:not(.aw-shut){margin:4px -4px;padding:2px;border:1.5px solid var(--aw-line-2);border-radius:8px;background:var(--aw-panel-2);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.aw-sub .aw-has.aw-show>.aw-sub,.aw-sub .aw-has.aw-path:not(.aw-shut)>.aw-sub{margin:3px 0 3px 3px;padding-left:3px;border-left:2px solid var(--aw-ink)}
+.aw-sub .aw-has.aw-show>a:not([aria-current=page]),.aw-sub .aw-has.aw-path:not(.aw-shut)>a:not([aria-current=page]){color:var(--aw-ink);font-weight:700}
 .aw-rail a:focus-visible,.aw-index a:focus-visible{outline:2px solid var(--aw-focus);outline-offset:2px}
 /* the 3D model page, marked inside its project's sheet, with prev / next through every model */
 .aw-model{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
@@ -77,7 +109,7 @@
   .aw-index{display:none;position:fixed;left:0;right:0;bottom:0;top:calc(var(--aw-bar-h) + env(safe-area-inset-top,0px));z-index:61;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--aw-panel);border-top:1px solid var(--aw-line)}
   .aw-rail.aw-open .aw-index{display:block}
   .aw-index .aw-links{gap:10px;max-width:560px}
-  .aw-index .aw-sub{display:flex}
+  .aw-tog{width:44px;height:44px;top:2px}.aw-l1>.aw-tog{top:2px}.aw-has>a,.aw-sub .aw-has>a{padding-right:48px}.aw-l1.aw-has>a .aw-tag{right:52px}
   .aw-index .aw-sub a,.aw-models a{min-height:var(--aw-tap);align-items:center;font-size:14px;grid-template-columns:48px minmax(0,1fr)}
   .aw-index .aw-sub a .aw-no{font-size:11px}
   .aw-index .aw-step a{min-height:var(--aw-tap)}
@@ -191,3 +223,65 @@ body.aw-page{color-scheme:dark;margin:0;min-height:100vh;background:var(--aw-bg)
 @media (max-width:900px){.aw-page main{margin-left:0;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-height:0}.aw-page .explore div{padding:22px}.aw-page .editable,.aw-page .project-facts div{padding:14px}}
 @media (min-width:1800px){.aw-page main{font-size:1.05vw}.aw-page :is(.summary,.narrative p){font-size:1vw}}
 @media (prefers-reduced-motion:reduce){.aw-rail *,.aw-btn,.aw-page *{transition:none!important}}
+
+/* construction-document look (owner, 2026-12-05): main titles in caps, like a title block */
+:where(h1,h2,h3){text-transform:uppercase;letter-spacing:.04em}
+
+/* logo B (owner, 2026-12-05): a full-width bar lined up with the menu buttons, with the firm name */
+@media (min-width:901px){
+  .aw-rail .aw-mark{display:flex;align-items:center;gap:9px;width:auto;height:64px;margin:0;padding:6px 10px;border-radius:var(--aw-r)}
+  .aw-rail .aw-mark>:is(span,svg){flex:none;width:34px;height:48px}
+  .aw-rail .aw-mark::before{content:"ArchiWatts";order:2;font:600 12.5px/1 var(--aw-font);letter-spacing:.07em;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:clip;text-transform:uppercase;color:#231f20}
+}
+/* sheet header (built by aw-nav.js): the title block repeated across the top of every page */
+.aw-tb-top{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1.6fr) auto minmax(0,.9fr) auto;margin:0 0 24px;border-width:3px}
+.aw-tb-top .aw-tb-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-titleblock :is(.aw-tb-title,.aw-tb-firm,.aw-tb-proj,.aw-tb-set) .aw-tb-v{text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:900px){
+  .aw-tb-top{grid-template-columns:minmax(0,1fr) auto;margin:0 0 18px}
+  .aw-tb-top .aw-tb-firm,.aw-tb-top .aw-tb-proj,.aw-tb-top .aw-tb-rev,.aw-tb-top .aw-tb-scale{display:none}
+  .aw-tb-top>div{border-bottom:0}
+  .aw-tb-top .aw-tb-title{border-right:1px solid var(--aw-line)}
+  .aw-tb-top .aw-tb-no{border-right:0}
+}
+
+/* 2026-12-08 nav fix: wider rail + flatter level-3 lists so open project groups (story pages) do not thin out */
+:root{--aw-nav-w:216px}
+.aw-rail .aw-sub .aw-has.aw-show,.aw-rail .aw-sub .aw-has.aw-path:not(.aw-shut){margin:4px -2px;padding:2px}
+.aw-rail .aw-sub .aw-has.aw-show>.aw-sub,.aw-rail .aw-sub .aw-has.aw-path:not(.aw-shut)>.aw-sub{margin:3px 0;padding-left:2px}
+
+/* 2026-12-07 title bar v2 (approved): Sheet | Firm | Project (page name) | Date | Time | Scale | north arrow */
+.aw-tb-top{grid-template-columns:auto minmax(0,1fr) minmax(0,2.2fr) minmax(0,1.1fr) minmax(0,.8fr) auto auto!important}
+.aw-tb-top .aw-tb-time .aw-tb-v{color:var(--aw-pink-text,#f07a9c)}
+.aw-tb-top .aw-tb-proj .aw-tb-v{text-transform:uppercase;letter-spacing:.06em}
+@media (min-width:901px){.aw-tb-top{position:sticky;top:10px;z-index:30;background:var(--aw-panel,#26242a);box-shadow:0 0 0 10px var(--aw-bg,#1c1b1e)}}
+.aw-tb-top .aw-tb-n{display:flex;align-items:center;justify-content:center;padding:6px 14px;overflow:hidden}
+.aw-north{width:30px;height:30px;display:block;color:var(--aw-ink,#f2f0f4);overflow:visible}
+.aw-north .aw-n-rot{transform-origin:20px 20px;transform-box:view-box;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+@media (max-width:900px){.aw-tb-top{grid-template-columns:auto minmax(0,1fr) auto!important}.aw-tb-top .aw-tb-proj{display:block!important;border-right:1px solid var(--aw-line)}.aw-tb-top :is(.aw-tb-firm,.aw-tb-rev,.aw-tb-time,.aw-tb-scale){display:none!important}.aw-tb-top .aw-tb-no{border-right:1px solid var(--aw-line)!important}.aw-north{width:26px;height:26px}}
+@media (prefers-reduced-motion:reduce){.aw-north .aw-n-rot{transition:none}}
+
+
+/* 2026-12-07 page header block on every page (same look as Services) */
+.cd-head.aw-head{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,auto) auto;border:1.5px solid var(--aw-line,#4d4953);border-radius:8px;margin:0 0 18px}
+.cd-head.aw-head>div{padding:10px 16px;border-left:1.5px solid var(--aw-line,#4d4953);min-width:0}
+.cd-head.aw-head>div:first-child{border-left:0}
+.cd-head.aw-head .cd-k{display:block;font-family:var(--aw-mono,monospace);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--aw-dim,#a8a2b0)}
+
+.cd-head.aw-head strong{display:block;font-size:14px;margin-top:4px;max-width:22ch;color:var(--aw-ink,#f2f0f4)}
+.cd-head.aw-head .cd-no strong{font-family:var(--aw-mono,monospace);color:var(--aw-pink-text,#f07a9c);font-size:22px;font-weight:500}
+.cd-head.aw-head .rs-who{margin:6px 0 2px}
+/* title size matches the home cover sheet (owner, 2026-12-07) */
+.cd-head h1{font-size:clamp(22px,2.5vw,34px)!important;font-weight:500!important;letter-spacing:.06em!important;line-height:1.15!important;margin:4px 0 2px!important;text-transform:uppercase;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block!important}
+.cd-head h1 .project-logo{height:.9em!important;vertical-align:-.12em;margin-right:10px}
+/* compact header block: content first (owner, 2026-12-07) */
+.cd-head{margin-bottom:14px!important}
+.cd-head>div{padding:8px 14px!important}
+.cd-head strong{font-size:13px!important;margin-top:3px!important;max-width:18ch!important}
+.cd-head .cd-no strong{font-size:18px!important}
+.cd-head .rs-who{font-size:11px!important;margin:2px 0 0!important}
+@media (max-width:1180px){.cd-head.aw-head{grid-template-columns:1fr 1fr}.cd-head.aw-head>div:first-child{grid-column:1/-1;border-bottom:1.5px solid var(--aw-line,#4d4953)}.cd-head.aw-head>div:nth-child(2){border-left:0}.cd-head.aw-head>div.cd-no{grid-column:1/-1;border-left:0;border-top:1.5px solid var(--aw-line,#4d4953)}}
+
+/* 2026-12-08 (owner): no pill / oval buttons; every button is a rectangle with the Services corner (6px) */
+.aw-cta a,a.aw-cta-main,a.aw-cta-alt,a.aw-cta-more,.tabs a,.avail,#entersheets,#entercity,.cd-3d,.cd-actions .cd-3d,.cd-index .cd-3d,.cd-cover .cd-3d,.gw-btn,.sv-ask,.pp-pdf-links a,.vt,.aw-menu,.aw-menu-pill,.view-tools button,#menu-button,.btn,.cd-go,.citytag,.q-ck span,.cd-index a{border-radius:6px!important}
+.aw-tag{border-radius:4px!important}

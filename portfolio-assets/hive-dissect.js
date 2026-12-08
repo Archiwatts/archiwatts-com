@@ -185,16 +185,16 @@
 
     // ---- card ----
     var css = document.createElement('style');
-    css.textContent = '#hd-hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:rgba(28,27,30,.88);color:#f2f0f4;font:600 12.5px Archivo,system-ui,sans-serif;padding:8px 14px;border-radius:99px;pointer-events:none;letter-spacing:.02em;max-width:calc(100vw - 32px);text-align:center}' +
-      '#hd-card{position:fixed;left:184px;bottom:70px;z-index:30;width:min(340px,calc(100vw - 32px));background:rgba(28,27,30,.94);color:#f2f0f4;border:1.5px solid #4d4953;border-radius:14px;padding:14px 16px;font:13px/1.45 Archivo,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}' +
-      '#hd-card h3{margin:0 0 2px;font:800 17px Archivo,system-ui,sans-serif}#hd-card .sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e0557c;font-weight:700}' +
+    css.textContent = '#hd-hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:rgba(28,27,30,.88);color:#f2f0f4;font:600 12.5px Jost,system-ui,sans-serif;padding:8px 14px;border-radius:99px;pointer-events:none;letter-spacing:.02em;max-width:calc(100vw - 32px);text-align:center}' +
+      '#hd-card{position:fixed;left:184px;bottom:70px;z-index:30;width:min(340px,calc(100vw - 32px));background:rgba(28,27,30,.94);color:#f2f0f4;border:1.5px solid #4d4953;border-radius:14px;padding:14px 16px;font:13px/1.45 Jost,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}' +
+      '#hd-card h3{margin:0 0 2px;font:800 17px Jost,system-ui,sans-serif}#hd-card .sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e0557c;font-weight:700}' +
       '#hd-card .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}' +
-      '#hd-card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin:10px 0}#hd-card dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#a8a3b0}#hd-card dd{margin:0;font:700 15px Archivo,system-ui,sans-serif}' +
-      '#hd-card p{margin:0 0 10px;color:#d6d2dc}#hd-card .row{display:flex;flex-wrap:wrap;gap:6px}#hd-card button{font:700 12px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:38px;padding:0 12px;cursor:pointer}#hd-card button.pri{background:#e0557c;border-color:#e0557c;color:#1c1b1e}' +
+      '#hd-card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin:10px 0}#hd-card dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#a8a3b0}#hd-card dd{margin:0;font:700 15px Jost,system-ui,sans-serif}' +
+      '#hd-card p{margin:0 0 10px;color:#d6d2dc}#hd-card .row{display:flex;flex-wrap:wrap;gap:6px}#hd-card button{font:700 12px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:38px;padding:0 12px;cursor:pointer}#hd-card button.pri{background:#e0557c;border-color:#e0557c;color:#1c1b1e}' +
       '#hd-card .x{position:absolute;right:8px;top:8px;min-height:30px;width:30px;padding:0;border-radius:99px}' +
       '@media (max-width:900px){#hd-card{left:16px;right:16px;bottom:64px;width:auto}}';
     document.head.appendChild(css);
-    css.textContent += '#hd-tip{position:fixed;z-index:9999;pointer-events:none;background:rgba(28,27,30,.94);color:#f2f0f4;border:1.5px solid #e0557c;border-radius:10px;padding:7px 11px;font:12.5px/1.35 Archivo,system-ui,sans-serif;max-width:220px}#hd-tip b{font-weight:800}#hd-tip span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#e0557c;margin-top:2px;font-weight:700}';
+    css.textContent += '#hd-tip{position:fixed;z-index:9999;pointer-events:none;background:rgba(28,27,30,.94);color:#f2f0f4;border:1.5px solid #e0557c;border-radius:10px;padding:7px 11px;font:12.5px/1.35 Jost,system-ui,sans-serif;max-width:220px}#hd-tip b{font-weight:800}#hd-tip span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#e0557c;margin-top:2px;font-weight:700}';
     tip = document.createElement('div'); tip.id = 'hd-tip'; tip.hidden = true; document.body.appendChild(tip);
     var hint = document.createElement('div'); hint.id = 'hd-hint'; hint.textContent = 'Click any part of the building to dissect it'; document.body.appendChild(hint);
     var card = document.createElement('div'); card.id = 'hd-card'; card.hidden = true; document.body.appendChild(card);

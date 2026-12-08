@@ -430,7 +430,7 @@
         var cols = ['#e0557c', '#4fa6c9', '#f1c453', '#7fc28a', '#f08c4f', '#a58bd6'], col = cols[k];
         for (var s = 0; s < 8; s++) { c.beginPath(); c.moveTo(ox + 20 + s * 59, oy + 12); c.lineTo(ox + 79 + s * 59, oy + 12); c.lineTo(ox + 79 + s * 59, oy + 54); c.arc(ox + 49.5 + s * 59, oy + 54, 29.5, 0, Math.PI); c.lineTo(ox + 20 + s * 59, oy + 12); c.fillStyle = s % 2 ? CREAM : col; c.fill(); c.lineWidth = 2.4; c.strokeStyle = INK; c.stroke(); }
         c.fillStyle = CREAM; c.fillRect(ox + 150, oy + 66, 212, 34); c.strokeRect(ox + 150, oy + 66, 212, 34);
-        c.fillStyle = INK; c.font = '700 24px "Archivo Narrow",Archivo,system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(SHOP_KINDS[k], ox + 256, oy + 91);
+        c.fillStyle = INK; c.font = '700 24px "Jost Narrow",Jost,system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(SHOP_KINDS[k], ox + 256, oy + 91);
         for (var sh = 0; sh < 2; sh++) line(c, [[ox + 30, oy + 150 + sh * 46], [ox + 330, oy + 150 + sh * 46]], 3, INK, r);
         for (var it = 0; it < 12; it++) {
           var ix = ox + 44 + it * 25, iy = oy + 150 - (it % 2) * 0; c.beginPath();

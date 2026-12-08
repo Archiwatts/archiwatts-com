@@ -1,10 +1,10 @@
 /* Project sheets: renders, drawings and diagrams for a model page, opened from a button next to the model controls. Configure with window.PROJECT_SHEETS = { title, button, sets: [{ id, name, items: [{ src, t }] }] }. */
 (function () {
   var CFG = window.PROJECT_SHEETS || { title: 'Drawings', sets: [] };
-  var SETS = CFG.sets;  var css = '#dw{position:fixed;inset:0;z-index:5000;background:#1c1b1e;color:#f2f0f4;font:400 15px/1.5 Archivo,system-ui,sans-serif;display:none;flex-direction:column}#dw.open{display:flex}' +
+  var SETS = CFG.sets;  var css = '#dw{position:fixed;inset:0;z-index:5000;background:#1c1b1e;color:#f2f0f4;font:400 15px/1.5 Jost,system-ui,sans-serif;display:none;flex-direction:column}#dw.open{display:flex}' +
     '#dw header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #4d4953}' +
     '#dw h2{margin:0;font-size:20px;flex:none}#dw .tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}' +
-    '#dw button{font:700 13px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}#dw button:hover{border-color:#fff}' +
+    '#dw button{font:700 13px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}#dw button:hover{border-color:#fff}' +
     '#dw .tabs button[aria-pressed=true]{background:#e0557c;border-color:#e0557c;color:#1c1b1e}' +
     '#dw .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:16px max(16px,env(safe-area-inset-left,0px));align-content:start}' +
     '#dw figure{margin:0;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;overflow:hidden;cursor:pointer}#dw figure:hover{border-color:#e0557c}' +

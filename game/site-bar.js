@@ -7,6 +7,7 @@
 // Phone layout = any touch device (pointer: coarse: phones, tablets, big phones held sideways) or any window 900 px wide or less.
 // On a computer the rail folds away to a logo tab while you are on foot (tap the tab to open it), and is full in orbit.
 (function () {
+  if (/[?&]embed=1\b/.test(location.search)) return;   // inside the site's game window (game/window.html): the page around it has the nav
   var ROOT = new URL('../', document.currentScript ? document.currentScript.src : location.href).href, V = '?v=13';
   var COARSE = matchMedia('(pointer:coarse)').matches;
   var PH = '(max-width:900px),(pointer:coarse)';                                                   // the phone layout
@@ -23,7 +24,7 @@
       var s = document.createElement('style'); s.textContent = t; document.head.appendChild(s);
     }).catch(function () { link(href); });
   };
-  link('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap');
+  link('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
   css(ROOT + 'portfolio-assets/mobile-nav-c.css');
   css(ROOT + 'portfolio-assets/aw-system.css?v=aw3');   // the sheet index's look (the rail and the phone "Sheets" list), as on the 3D pages
   css(ROOT + 'portfolio-assets/site-rail.css' + V);
@@ -69,16 +70,16 @@
     '#mobile-model-chrome .mm-content{padding:6px 16px 18px}' +
     '#mobile-model-chrome .mm-pane[hidden]{display:none!important}' +
     '#mobile-model-chrome #list{position:static!important;display:block!important;width:auto!important;max-height:none!important;background:none!important;border:0!important;padding:0!important;overflow:visible!important;margin:0!important}' +
-    '#mobile-model-chrome #list h2{font:700 11px Archivo,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e6a6bd;margin:14px 0 6px}' +
-    '#mobile-model-chrome #list button{display:flex;align-items:center;width:100%;min-height:46px;margin:0 0 6px;padding:0 14px;font:500 14px Archivo,system-ui,sans-serif;text-align:left;border:1.5px solid #696571!important;border-radius:10px;background:#292b30!important;color:#f2f0f3!important}' +
+    '#mobile-model-chrome #list h2{font:700 11px Jost,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e6a6bd;margin:14px 0 6px}' +
+    '#mobile-model-chrome #list button{display:flex;align-items:center;width:100%;min-height:46px;margin:0 0 6px;padding:0 14px;font:500 14px Jost,system-ui,sans-serif;text-align:left;border:1.5px solid #696571!important;border-radius:10px;background:#292b30!important;color:#f2f0f3!important}' +
     '#mobile-model-chrome #list button.on{background:#f2f0f3!important;color:#1c1b1e!important}' +
     '#mobile-model-chrome .mm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}' +
-    '#mobile-model-chrome .mm-acts button{min-height:46px;border:1.5px solid #696571;border-radius:10px;background:#292b30;color:#f2f0f3;font:600 13px Archivo,system-ui,sans-serif}' +
-    '#mobile-model-chrome #ghTools{position:static!important;display:grid!important;gap:12px;background:#2e2c33!important;border:1px solid #4d4953;border-radius:14px;padding:14px!important;clip-path:none!important;font:600 12px Archivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f2f0f3}' +
+    '#mobile-model-chrome .mm-acts button{min-height:46px;border:1.5px solid #696571;border-radius:10px;background:#292b30;color:#f2f0f3;font:600 13px Jost,system-ui,sans-serif}' +
+    '#mobile-model-chrome #ghTools{position:static!important;display:grid!important;gap:12px;background:#2e2c33!important;border:1px solid #4d4953;border-radius:14px;padding:14px!important;clip-path:none!important;font:600 12px Jost,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f2f0f3}' +
     '#mobile-model-chrome #ghTools label{display:grid!important;grid-template-columns:72px 1fr 52px!important;align-items:center;gap:10px;min-height:44px}' +
-    '#mobile-model-chrome #ghTools select{min-height:44px;font:600 13px Archivo,system-ui,sans-serif!important;border-radius:8px}' +
+    '#mobile-model-chrome #ghTools select{min-height:44px;font:600 13px Jost,system-ui,sans-serif!important;border-radius:8px}' +
     '#mobile-model-chrome #ghTools input{min-height:36px}' +
-    '#mobile-model-chrome .mm-note{margin:10px 2px 0;font:400 12px/1.45 Archivo,system-ui,sans-serif;color:#c9c4d0}' +
+    '#mobile-model-chrome .mm-note{margin:10px 2px 0;font:400 12px/1.45 Jost,system-ui,sans-serif;color:#c9c4d0}' +
     '}' +
     // a phone held sideways: tuned for running. Short bars; the objective chip top left, "You found" top right, the combo under the
     // compass in the middle; the buttons sit low on the right beside the (centred) tab bar, the stick takes the left

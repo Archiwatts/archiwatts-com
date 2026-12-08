@@ -2,7 +2,7 @@
 :root{--bg:var(--aw-bg,#1c1b1e);--panel:var(--aw-panel,#26242a);--panel2:var(--aw-panel-2,#302d35);--line:var(--aw-line,#4d4953);--ink:var(--aw-ink,#f2f0f4);--mute:var(--aw-mute,#c9c4d0);--pink:var(--aw-pink,#e0557c);--pinkdeep:var(--aw-pink,#e0557c);--focus:var(--aw-focus,#ffd0dd);--tile:var(--aw-tile,#d4d2d6);--side:var(--aw-nav-w,176px);--ease:cubic-bezier(.7,0,.2,1);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Archivo,system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Jost,system-ui,sans-serif;min-height:100vh;min-height:100dvh}
 body:not(.docked){overflow:hidden;height:100vh;height:100dvh;background:radial-gradient(ellipse at 50% 40%,#6a6c74 0%,#3b3c43 55%,#1f1f23 100%) fixed}
 a{color:inherit}
 button,input,select,textarea{font-family:inherit}
@@ -67,7 +67,7 @@ h1:focus{outline:0}
 .cap{padding:14px 16px 18px}
 .cap b{display:block;font-size:clamp(20px,2vw,30px);line-height:1.2}
 .cap span{display:block;margin-top:4px;color:var(--mute);font-size:15px}
-.vt{position:absolute;top:12px;right:12px;min-height:44px;padding:0 14px;border:1px solid #fff;background:#242126e0;color:#fff;border-radius:22px;font:700 12px Archivo,sans-serif;cursor:pointer}
+.vt{position:absolute;top:12px;right:12px;min-height:44px;padding:0 14px;border:1px solid #fff;background:#242126e0;color:#fff;border-radius:22px;font:700 12px Jost,sans-serif;cursor:pointer}
 
 /* architecture */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
@@ -159,3 +159,10 @@ h3.sec{margin:32px 0 12px;font-size:20px}
 .mark>span{display:block;width:100%;height:100%}
 /* small tablets and phones: the rail is the top bar (aw-system.css), so main loses its left margin */
 @media (max-width:900px){main{margin-left:0;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}}
+
+/* Drafting subtab: all drawing sets, numbered A-201..A-210 */
+.drafting-sets{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.drafting-sets .tile,.drafting-sets .tile *{text-decoration:none}
+.drafting-sets .thumb img{object-position:top}
+.drafting-sets .no{font-family:var(--aw-mono,monospace);color:var(--aw-pink-text,#f07a9c);font-size:12px;letter-spacing:.06em;margin-right:6px}
+@media (max-width:760px){.drafting-sets{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -8,72 +8,72 @@ export function init(W){
   const no2 = n => String(n).padStart(2,'0'), byTour = [...PROJECTS].sort((a,b) => a.no - b.no);
   const COARSE = matchMedia('(pointer:coarse)').matches;
 
-  document.head.insertAdjacentHTML('beforeend', `<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"><style>
+  document.head.insertAdjacentHTML('beforeend', `<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
     #top{display:none}
     body[data-mode=walk] #list{display:none}
-    #gh{position:fixed;inset:0;pointer-events:none;z-index:2;font:500 13px/1.25 Rajdhani,"Josefin Sans",system-ui,sans-serif;color:#fff;letter-spacing:.08em;text-transform:uppercase;--cut:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+    #gh{position:fixed;inset:0;pointer-events:none;z-index:2;font:500 13px/1.25 Jost,system-ui,sans-serif;color:#fff;letter-spacing:.08em;text-transform:uppercase;--cut:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
     #gh>*{position:absolute}
     #gh canvas{position:static;inset:auto;width:auto;height:auto;touch-action:auto;cursor:inherit}
     #gh .pn{background:linear-gradient(rgba(12,12,16,.86),rgba(12,12,16,.86)),repeating-linear-gradient(0deg,rgba(79,227,242,.07) 0 1px,transparent 1px 3px);border-left:2px solid ${GOLD};clip-path:var(--cut);padding:9px 14px 9px 12px}
-    #gh .mono{font-family:"Share Tech Mono",monospace;letter-spacing:0;text-transform:none}
-    #gh .tag{color:${CYAN};font:400 10px "Share Tech Mono",monospace;letter-spacing:.06em;display:block;margin-bottom:3px}
+    #gh .mono{font-family:"Roboto Mono",monospace;letter-spacing:0;text-transform:none}
+    #gh .tag{color:${CYAN};font:400 10px "Roboto Mono",monospace;letter-spacing:.06em;display:block;margin-bottom:3px}
     #gh #ghCompass{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(720px,calc(100vw - 500px));height:auto;aspect-ratio:1040/120}
     #ghObj{left:14px;top:14px;width:250px;display:none}
     body[data-mode=walk] #ghObj{display:block}
     #ghObj b{display:block;font-size:17px;font-weight:600;letter-spacing:.06em;line-height:1.15}
-    #ghObj span{color:${GOLD};font:400 12px "Share Tech Mono",monospace}
+    #ghObj span{color:${GOLD};font:400 12px "Roboto Mono",monospace}
     #ghReticle{left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center}
     #ghReticle i{width:5px;height:5px;background:#fff;box-shadow:0 0 0 1.5px rgba(12,12,16,.75);display:block;position:relative}
     #ghReticle.on i{background:${PINK}}
     #ghReticle.on i::before,#ghReticle.on i::after{content:"";position:absolute;top:-10px;width:7px;height:23px;border:1.5px solid ${CYAN}}
     #ghReticle.on i::before{left:-15px;border-right:0}#ghReticle.on i::after{right:-15px;border-left:0}
     #ghPrompt{position:absolute;left:30px;white-space:nowrap;display:none;font-size:14px}
-    #ghPrompt b{color:${INK};background:${GOLD};font:400 13px "Share Tech Mono",monospace;padding:1px 6px;margin-right:8px}
+    #ghPrompt b{color:${INK};background:${GOLD};font:400 13px "Roboto Mono",monospace;padding:1px 6px;margin-right:8px}
     #ghReticle.on #ghPrompt{display:block}
-    #ghGround{display:none;transform:translate(14px,14px);white-space:nowrap;font:400 11px "Share Tech Mono",monospace;text-transform:none;letter-spacing:0;color:${CYAN};padding:5px 10px 4px}
+    #ghGround{display:none;transform:translate(14px,14px);white-space:nowrap;font:400 11px "Roboto Mono",monospace;text-transform:none;letter-spacing:0;color:${CYAN};padding:5px 10px 4px}
     #ghMap{right:14px;top:14px;width:212px;pointer-events:auto;cursor:crosshair;padding:8px 8px 6px}
     #gh #ghMap canvas{display:block;width:196px;height:196px;cursor:crosshair}
-    #ghMap small{display:block;color:${CYAN};font:400 10px "Share Tech Mono",monospace;text-transform:none;letter-spacing:0;padding-top:5px}
+    #ghMap small{display:block;color:${CYAN};font:400 10px "Roboto Mono",monospace;text-transform:none;letter-spacing:0;padding-top:5px}
     #hud.side{top:262px}
     #mPanel,#mMark{display:none}
     /* the project file, in the same cyberpunk look */
-    #hud{font-family:Rajdhani,system-ui,sans-serif;font-weight:500;border:0;border-left:2px solid #e0b057;background:linear-gradient(rgba(12,12,16,.92),rgba(12,12,16,.92)),repeating-linear-gradient(0deg,rgba(79,227,242,.07) 0 1px,transparent 1px 3px);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+    #hud{font-family:Jost,system-ui,sans-serif;font-weight:500;border:0;border-left:2px solid #e0b057;background:linear-gradient(rgba(12,12,16,.92),rgba(12,12,16,.92)),repeating-linear-gradient(0deg,rgba(79,227,242,.07) 0 1px,transparent 1px 3px);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
     #hud::before{display:none}
-    #hud .kick{color:#4fe3f2;font:400 11px "Share Tech Mono",monospace;letter-spacing:.04em;text-transform:none}
+    #hud .kick{color:#4fe3f2;font:400 11px "Roboto Mono",monospace;letter-spacing:.04em;text-transform:none}
     #hud h3{font-weight:600;letter-spacing:.06em;font-size:clamp(22px,2.1vw,30px)}
     #hud .tabs button{font-weight:600;letter-spacing:.12em}#hud .tabs button.on{border-bottom-color:#ff3d7f}
-    #hud .facts{font-family:"Share Tech Mono",monospace}#hud dt{color:#4fe3f2}
+    #hud .facts{font-family:"Roboto Mono",monospace}#hud dt{color:#4fe3f2}
     #hud p{font-size:15px;font-weight:400}
     #hud .btns a,#hud .btns button{font-weight:600;letter-spacing:.1em;font-size:13px;border-color:#e0b057;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
     #hud .btns .pri{background:#e0b057;color:#0c0c10}
     #hx{color:#ff3d7f}
     #ghBars{left:14px;bottom:64px;width:236px;display:grid;gap:8px}
     #ghBars .row{display:grid;grid-template-columns:1fr auto;align-items:end}
-    #ghBars .row b{font:400 12px "Share Tech Mono",monospace;color:${GOLD};letter-spacing:0}
+    #ghBars .row b{font:400 12px "Roboto Mono",monospace;color:${GOLD};letter-spacing:0}
     #ghBars .bar{grid-column:1/3;height:7px;background:rgba(255,255,255,.12);margin-top:4px;transform:skewX(-24deg)}
     #ghBars .bar i{display:block;height:100%;width:0;background:${GOLD};transition:width .25s}
     #ghBars #ghStam{background:${CYAN};transition:none}#ghBars .low #ghStam{background:${PINK}}
     #ghTools{right:14px;bottom:14px;pointer-events:auto;display:grid;gap:5px;font-size:12px}
     #ghTools label{display:grid;grid-template-columns:50px 130px 50px;align-items:center;gap:8px}
-    #ghTools select{font:500 12px Rajdhani,sans-serif;background:#16161c;color:#fff;border:1px solid rgba(224,176,87,.5);padding:2px 4px;text-transform:uppercase;width:100%}
-    #ghTools output{font:400 11px "Share Tech Mono",monospace;color:${CYAN};letter-spacing:0;text-align:right}
+    #ghTools select{font:500 12px Jost,sans-serif;background:#16161c;color:#fff;border:1px solid rgba(224,176,87,.5);padding:2px 4px;text-transform:uppercase;width:100%}
+    #ghTools output{font:400 11px "Roboto Mono",monospace;color:${CYAN};letter-spacing:0;text-align:right}
     #ghTools input{accent-color:${GOLD};width:100%}
     #ghCall,#ghTravel{left:14px;top:50%;transform:translateY(-50%);pointer-events:auto;width:250px;display:grid;gap:6px}
     #ghCall button,#ghTravel button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px 6px;border:1px solid rgba(224,176,87,.5);font-size:14px;letter-spacing:.08em}
     #ghCall button:hover,#ghTravel button:hover{background:${GOLD};color:${INK}}
-    #ghCall button b,#ghTravel button b{font:400 12px "Share Tech Mono",monospace;color:${INK};background:${CYAN};padding:1px 6px}
-    #ghCall button em{margin-left:auto;font:400 10px "Share Tech Mono",monospace;font-style:normal;color:${PINK}}
+    #ghCall button b,#ghTravel button b{font:400 12px "Roboto Mono",monospace;color:${INK};background:${CYAN};padding:1px 6px}
+    #ghCall button em{margin-left:auto;font:400 10px "Roboto Mono",monospace;font-style:normal;color:${PINK}}
     #ghTravel{max-height:76vh;overflow:auto;width:290px}#ghTravel button{font-size:13px;padding:5px 9px 4px}#ghTravel button.seen b{background:${GOLD}}
     #ghBig{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;padding:12px 12px 8px}
     #gh #ghBig canvas{display:block;height:min(74vh,820px);width:auto;aspect-ratio:900/1000;cursor:crosshair}
-    #ghBig small{display:block;color:${CYAN};font:400 11px "Share Tech Mono",monospace;text-transform:none;letter-spacing:0;padding-top:6px}
+    #ghBig small{display:block;color:${CYAN};font:400 11px "Roboto Mono",monospace;text-transform:none;letter-spacing:0;padding-top:6px}
     #ghToast{left:50%;top:22%;transform:translateX(-50%);display:none;border-left-color:${PINK};font-size:14px;width:max-content;max-width:min(560px,92vw);text-align:center;box-sizing:border-box}
     #gh [hidden]{display:none!important}
-    #ghBig .gmX{all:unset;position:absolute;right:4px;top:2px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;color:${PINK};font:300 26px "Share Tech Mono",monospace;z-index:1}
+    #ghBig .gmX{all:unset;position:absolute;right:4px;top:2px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;color:${PINK};font:300 26px "Roboto Mono",monospace;z-index:1}
     /* phones and tablets: the objective as one line under the compass, with an arrow to the next project; tap it for the project list */
     #ghNext{display:none;left:50%;transform:translateX(-50%);top:calc(14px + var(--cmpw,calc(100vw - 40px))*.1154);pointer-events:auto;cursor:pointer;align-items:center;gap:8px;min-height:40px;box-sizing:border-box;
-      max-width:calc(100vw - 24px);padding:6px 14px 6px 10px;font:600 14px/1.2 Rajdhani,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;white-space:nowrap;border-left-color:${PINK}}
-    #ghNext span{overflow:hidden;text-overflow:ellipsis}#ghNext em{font:400 12px "Share Tech Mono",monospace;font-style:normal;color:${GOLD};letter-spacing:0}
+      max-width:calc(100vw - 24px);padding:6px 14px 6px 10px;font:600 14px/1.2 Jost,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;white-space:nowrap;border-left-color:${PINK}}
+    #ghNext span{overflow:hidden;text-overflow:ellipsis}#ghNext em{font:400 12px "Roboto Mono",monospace;font-style:normal;color:${GOLD};letter-spacing:0}
     #ghNext i{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid ${PINK};flex:none;transition:transform .12s linear}
     @media (max-width:980px),(pointer:coarse){#ghMap,#ghTools,#ghBars,#ghObj{display:none!important}#gh #ghCompass{width:var(--cmpw,calc(100vw - 40px))}#hud.side{top:104px}
       body[data-mode=walk] #ghNext{display:flex}
@@ -121,14 +121,14 @@ export function init(W){
       let a = d*Math.PI/180 - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > span) continue;
       const x = w/2 + a/span*w/2, big = d % 45 === 0;
       cc.fillStyle = big ? CYAN : 'rgba(79,227,242,.45)'; cc.fillRect(x-1, big ? 22 : 26, 2, big ? 12 : 6);
-      if (big){ cc.font = (d % 90 === 0 ? `600 ${big1}px` : `500 ${big2}px`) + ' Rajdhani, sans-serif'; cc.fillStyle = d === 0 ? PINK : '#fff'; cc.fillText(['N','NE','E','SE','S','SW','W','NW'][d/45], x, 50); }
+      if (big){ cc.font = (d % 90 === 0 ? `600 ${big1}px` : `500 ${big2}px`) + ' Jost, sans-serif'; cc.fillStyle = d === 0 ? PINK : '#fff'; cc.fillText(['N','NE','E','SE','S','SW','W','NW'][d/45], x, 50); }
     }
     let best = null;
     if (!W.inGlobe) PROJECTS.forEach(p => { if (!p.pos) return; let a = Math.atan2(p.pos.x-P.x, -(p.pos.z-P.z)) - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > span) return;
       const x = w/2 + a/span*w/2, nx = p === next; cc.fillStyle = nx ? PINK : p.seen ? GOLD : INK; cc.strokeStyle = nx ? PINK : GOLD; cc.lineWidth = 2; cc.beginPath(); cc.moveTo(x,2); cc.lineTo(x+9,12); cc.lineTo(x,22); cc.lineTo(x-9,12); cc.closePath(); cc.fill(); cc.stroke();
       if (!best || Math.abs(a) < best.a) best = {a:Math.abs(a), p}; });
     cc.fillStyle = PINK; cc.beginPath(); cc.moveTo(w/2-8,70); cc.lineTo(w/2+8,70); cc.lineTo(w/2,60); cc.closePath(); cc.fill();
-    if (best && best.a < .12){ const m = Math.round(Math.hypot(best.p.pos.x-P.x, best.p.pos.z-P.z)); cc.font = `500 ${lab}px Rajdhani, sans-serif`; cc.letterSpacing = cK > 1.6 ? '1px' : '3px'; cc.fillStyle = '#fff';
+    if (best && best.a < .12){ const m = Math.round(Math.hypot(best.p.pos.x-P.x, best.p.pos.z-P.z)); cc.font = `500 ${lab}px Jost, sans-serif`; cc.letterSpacing = cK > 1.6 ? '1px' : '3px'; cc.fillStyle = '#fff';
       cc.shadowColor = INK; cc.shadowBlur = 6; cc.fillText(`N° ${no2(best.p.no)}  ${best.p.name.toUpperCase()}  //  ${m} M`, w/2, Math.min(h - lab*.5, 98), w - 20); cc.shadowBlur = 0; cc.letterSpacing = '0px'; }
   }
 
@@ -139,7 +139,7 @@ export function init(W){
     ctx.fillStyle = '#31566a'; ctx.fillRect(0,0,hx*2,hz*2);
     if (mapImg.complete && mapImg.naturalWidth) ctx.drawImage(mapImg, (MAPB.x0-cx)*s+hx, (MAPB.z0-cz)*s+hz, (MAPB.x1-MAPB.x0)*s, (MAPB.z1-MAPB.z0)*s);
     ctx.fillStyle = 'rgba(12,12,16,.42)'; ctx.fillRect(0,0,hx*2,hz*2);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 ${dot}px "Share Tech Mono", monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 ${dot}px "Roboto Mono", monospace`;
     PROJECTS.forEach(p => { if (!p.pos) return; const x = (p.pos.x-cx)*s+hx, y = (p.pos.z-cz)*s+hz; if (x < -10 || y < -10 || x > hx*2+10 || y > hz*2+10) return; const nx = p === next;
       ctx.beginPath(); ctx.rect(x-dot*.85, y-dot*.85, dot*1.7, dot*1.7); ctx.fillStyle = nx ? PINK : p.seen ? GOLD : INK; ctx.fill(); ctx.strokeStyle = nx ? PINK : GOLD; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = p.seen && !nx ? INK : '#fff'; ctx.fillText(p.no, x, y+1); });
     const px = (P.x-cx)*s+hx, py = (P.z-cz)*s+hz; ctx.save(); ctx.translate(px,py); ctx.rotate(hd);

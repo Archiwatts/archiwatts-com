@@ -13,7 +13,7 @@
       var st = document.createElement('style');
       // touch sizes: every button is at least 44 x 44, each stop marker is a 32 x 44 hit area around its small visible tick,
       // the status line is 12 px sentence case (it was 9 px capitals)
-      st.textContent = '.pc-mtl{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:60;padding:4px 6px;border:1px solid #4d4953;border-radius:12px;background:rgba(31,29,34,.92);color:#f2f0f4;font:600 13px Archivo,system-ui,sans-serif;transition:opacity .25s;box-sizing:border-box}' +
+      st.textContent = '.pc-mtl{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:60;padding:4px 6px;border:1px solid #4d4953;border-radius:12px;background:rgba(31,29,34,.92);color:#f2f0f4;font:600 13px Jost,system-ui,sans-serif;transition:opacity .25s;box-sizing:border-box}' +
         '.pc-mtl.idle{opacity:.88}.pc-mtl .r1{display:grid;grid-template-columns:auto 44px minmax(0,1fr) 44px;gap:6px;align-items:center}' +
         '.pc-mtl button{min-width:44px;min-height:44px;border:1px solid #4d4953;border-radius:8px;background:#29262d;color:inherit;font:inherit;padding:0 10px;touch-action:manipulation}.pc-mtl button[aria-pressed=true]{background:#e0567f;border-color:#e0567f;color:#1c1b1e}' +
         '.pc-mtl button:focus-visible{outline:3px solid #ffd0dd;outline-offset:2px}' +

@@ -17,8 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portfolio-assets/home.css?v=aw3">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio-assets/home.css?v=aw3f">
 <style>
 /* Hidden Gems City entry and the full-width home layout */
 :root{--gold:#c9a063}
@@ -26,37 +26,50 @@
    Desktop only: phones and small tablets keep home.css's 16 px + safe-area gutters (the category strip bleeds into them) */
 main{max-width:none}
 @media (min-width:901px){main{padding:32px 3.2% 28px}}
-.cards{grid-template-columns:repeat(20,1fr);gap:clamp(14px,1.2vw,24px)}
-.cards .card{grid-column:auto}
-.cards .c-arch{grid-column:span 8}.cards .c-city{grid-column:span 12}
-.cards .c-gd{grid-column:span 13}.cards .c-art{grid-column:span 7}
-.cards .frame{aspect-ratio:auto;height:clamp(230px,36vh,520px)}
+.cards{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-auto-flow:row dense;gap:clamp(10px,1vw,18px)}
+.cards .card{grid-column:1;border-width:3px}
+.cards .c-svc{grid-column:2;grid-row:1}.cards .c-draft{grid-column:2;grid-row:2 / span 2}.cards .c-pf{grid-column:2;grid-row:4}.cards .c-pf .frame{background:var(--well,#141316)}.cards .c-svc .cover,.cards .c-draft .cover{height:100%}.cards .c-svc .frame,.cards .c-draft .frame{flex:1;height:auto;min-height:0;position:relative;background:#fbfaf8!important}.cards .c-svc .frame img,.cards .c-draft .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;background:#fbfaf8}.cards .c-svc .frame img{object-position:50% 45%}.cards .c-draft .frame img{object-position:50% 50%}.cards .cap.top{border-bottom:2px solid var(--line)}.cards .c-gd .frame img{object-position:50% 50%}.cards .sheetframe{display:flex;gap:0;padding:clamp(6px,1.2%,12px);background:#fbfaf8!important}.cards .sheetframe .sf-field{position:relative;flex:1;min-width:0;border:1.5px solid #1c1b1e;border-right:0;overflow:hidden;background:#fbfaf8}.cards .c-svc .sheetframe .sf-field img,.cards .c-draft .sheetframe .sf-field img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;background:#fbfaf8}.cards .sheetframe .sf-strip{flex:none;width:clamp(78px,24%,150px);display:flex;flex-direction:column;border:1.5px solid #1c1b1e;color:#1c1b1e;font-family:Jost,system-ui,sans-serif;min-height:0;overflow:hidden}.cards .sf-b{padding:5px 7px;border-bottom:1px solid #1c1b1e;display:flex;flex-direction:column;gap:2px;line-height:1.15}.cards .sf-b:last-child{border-bottom:0}.cards .sf-b em{font-style:normal;font-family:"Roboto Mono",monospace;font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:#6b6670}.cards .sf-b small{font-size:8px;color:#4a4650}.cards .sf-b strong{overflow-wrap:anywhere;font-size:clamp(10px,1vw,16px);font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1}.cards .sf-b b{font-size:clamp(8px,.75vw,11px);text-transform:uppercase;font-weight:600}.cards .sf-firm{flex-direction:row;align-items:center;gap:6px}.cards .sf-logo{width:clamp(10.5px,.975vw,15px);flex:none;display:block}.cards .sf-logo svg{display:block;width:100%;height:auto}.cards .sf-firm span{font-family:"Roboto Mono",monospace;font-size:7px;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column}.cards .sf-nfc{border:1px solid #d84c74;color:#d84c74;font-family:"Roboto Mono",monospace;font-size:6.5px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:3px 2px}.cards .sf-stamp{align-items:center;gap:6px}.cards .sf-stamp .sf-nfc{align-self:stretch}.cards .sf-seal{width:clamp(30px,2.8vw,44px);aspect-ratio:1;border:1.5px solid #d84c74;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fbfaf8,inset 0 0 0 3px #d84c74}.cards .sf-seal b{font-family:"Roboto Mono",monospace;font-size:clamp(5px,.45vw,7px);letter-spacing:.06em;text-transform:uppercase;color:#d84c74;text-align:center;line-height:1.15;font-weight:600}.cards .sf-grow{flex:1;min-height:0}.cards .sf-no strong{font-size:clamp(16px,1.9vw,30px);font-weight:700}
+#vHome h1{text-transform:uppercase;font-weight:500;letter-spacing:.06em}.cards .cap b{text-transform:uppercase;letter-spacing:.04em}
+.cards .c-arch .frame{height:auto;aspect-ratio:16/9}
+
+
+.cards .frame{aspect-ratio:auto;height:clamp(200px,28vh,360px)}
 .cards .frame img,.cards .frame video{width:100%;height:100%;object-fit:cover}
 .cards .frame img.contain{object-fit:contain}
 .c-city{border-color:var(--gold)!important}
-.citytag{position:absolute;left:14px;top:14px;background:var(--pink);color:#1c1b1e;font:700 12px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.citytag{position:absolute;left:14px;top:14px;background:var(--pink);color:#1c1b1e;font:700 12px/1 Jost,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
 .cards .frame img.citymark{position:absolute;right:0;bottom:0;width:min(46%,330px);height:auto;object-fit:contain;background:#161516;border:1.5px solid var(--gold);border-right:0;border-bottom:0;padding:12px 16px}
 .citynote{display:none;margin:0;padding:0 16px 14px;color:var(--mute);font-size:13px}
 /* intro screen: a second way in */
 /* the portfolio entry is the labelled primary; the city sits beside it as the second way in */
 #introacts{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 74px));z-index:3;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;width:max-content;max-width:calc(100vw - 32px)}
 body[data-v=intro] #introacts{display:flex}
-#entersheets{box-sizing:border-box;min-height:48px;padding:0 22px;border:1.5px solid #e0557c;border-radius:999px;background:#e0557c;color:#1c1b1e;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#entersheets{box-sizing:border-box;min-height:48px;padding:0 22px;border:1.5px solid #e0557c;border-radius:999px;background:#e0557c;color:#1c1b1e;font:700 14px Jost,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 #entersheets:hover{background:#f07a9c;border-color:#f07a9c}
 #entersheets:focus-visible,#entercity:focus-visible{outline:3px solid #ffd0dd;outline-offset:3px}
-#entercity{box-sizing:border-box;height:48px;display:flex;align-items:center;gap:10px;padding:0 18px 0 12px;border:1.5px solid var(--gold);border-radius:999px;background:#161516;color:#fff;font:700 14px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+#entercity{box-sizing:border-box;height:48px;display:flex;align-items:center;gap:10px;padding:0 18px 0 12px;border:1.5px solid var(--gold);border-radius:999px;background:#161516;color:#fff;font:700 14px Jost,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 #entercity img{width:26px;height:auto}
 #entercity:hover{background:var(--gold);color:#161516}
-@media (max-width:1100px){.cards .c-arch,.cards .c-city{grid-column:span 10}.cards .c-gd{grid-column:span 12}.cards .c-art{grid-column:span 8}}
 @media (max-width:760px){
   .cards{grid-template-columns:1fr}.cards .card{grid-column:auto!important}
-  .cards .c-city{order:-1}.citynote{display:block}          /* phones: the city comes first, then Architecture */
+  .cards .c-city{order:-1}.cards .c-svc,.cards .c-draft,.cards .c-pf{grid-row:auto}.cards .c-svc .frame,.cards .c-draft .frame{flex:none;aspect-ratio:4/3}.cards .c-svc .frame img,.cards .c-draft .frame img{position:static;width:100%;height:100%;object-fit:cover;padding:0;background:#fbfaf8}.cards .sheetframe .sf-field img{position:absolute!important}.cards .sheetframe .sf-strip{width:96px}.citynote{display:block}          /* phones: the city comes first, then Architecture */
   .cards .frame{height:auto;aspect-ratio:16/9}
 }
 @media (pointer:coarse){.citynote{display:block}}   /* the touch-controls note, on any touch screen */
 </style>
-<link rel="stylesheet" href="portfolio-assets/aw-system.css?v=aw3">
-</head>
+<link rel="stylesheet" href="portfolio-assets/aw-system.css?v=aw6">
+<style id="rs-css">
+.rs-exp>li{gap:3px}
+.rs-exp>li>b{font-size:17px;color:var(--aw-ink,#f2f0f4)}
+.rs-exp ul,.rs-list,.rs-prog{margin:4px 0 0;padding-left:18px;color:#e6e2ea;font-size:15px;line-height:1.5}
+.rs-exp ul li::marker,.rs-list li::marker,.rs-prog li::marker{color:var(--aw-pink-text,#f07a9c)}
+.rs-prog{columns:2;column-gap:20px;line-height:1.85;margin-top:10px}
+.rs-list{margin-top:6px}
+.rs-exp ul li{display:list-item}
+.rs-list+p{margin-top:12px}
+.rs-edu{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:12px}
+.rs-edu b{font-size:16px}.rs-edu span{font:400 12px var(--aw-mono,monospace);color:var(--mute,#a8a2b0);white-space:nowrap}
+.rs-who{font:400 13px var(--aw-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--mute,#a8a2b0);margin:-4px 0 10px}</style></head>
 <body data-v="intro">
 <a class="skip" href="#content">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -91,7 +104,8 @@ body[data-v=intro] #introacts{display:flex}
 
 <section class="view" id="vAbout" aria-label="About and contact" hidden>
 <span class="eyebrow">About &amp; Contact</span>
-<h1 tabindex="-1">Brandon A. Hernandez</h1>
+<h1 tabindex="-1">Behind ArchiWatts</h1>
+<p class="rs-who">Brandon A. Hernandez · Designer · Miami, FL</p>
 <p class="avail">Available for freelance</p>
 <div class="about">
 <article>
@@ -100,16 +114,7 @@ body[data-v=intro] #introacts{display:flex}
 <h3>Philosophy</h3>
 <p>A strong designer-client relationship hinges on empathy and understanding. As designers, it’s vital to step into the shoes of our clients and end-users. This empathetic approach allows us to comprehend their needs, desires, and challenges fully. Just as sustainable design is crucial for the environment, universal design is equally important as it ensures that our creations are accessible, functional, and inclusive for all. By putting ourselves in the client’s position, we not only deliver solutions that truly resonate with them but also foster trust, effective communication, and ultimately, a successful collaboration that stands the test of time.</p>
 <h3>Experience</h3>
-<ul class="timeline">
-<li><b>Architectural Associate I</b><span>RS&amp;H · April 2025 – Present</span><em>Developed drawings and models for DD and CD phases of construction. Executed site inspections and as-built field measurements to verify construction quality.</em></li>
-<li><b>Design Build Assistant</b><span>IDB Miami Co. · June 2024 – Feb. 2025</span><em>Developed drawings and models for DD and CD phases of construction. Drafted revision letters and revised drawings in response to city comments.</em></li>
-<li><b>Assistant</b><span>University of Miami, Jaime Correa · Oct. – Dec. 2023</span><em>Assisted with creating and editing illustrations for an upcoming book.</em></li>
-<li><b>Teaching Assistant</b><span>University of Miami, Jaime Correa · Aug. – Oct. 2023</span><em>Assisted with grading assignments and projects, and gave feedback and guidance to students.</em></li>
-<li><b>Teaching Assistant</b><span>University of Miami, Summer Scholars Program · July 2023</span><em>Provided individualized support to students who needed extra help with concepts or assignments.</em></li>
-<li><b>Design Aid</b><span>University of Miami, Capstone Projects Workshop · May – June 2023</span><em>Collaborated with real estate developers, construction managers, and fellow design aids to craft a development proposal.</em></li>
-<li><b>Design Consultant</b><span>Design 360 Unlimited · Aug. – Sep. 2022</span><em>Developed solutions tailored to clients’ specific needs. Implemented revisions required by the building department, engineering, or clients.</em></li>
-<li><b>Draftsman</b><span>Rukan Home · Aug. 2020 – May 2021</span><em>Developed precise drawings from scratch based on written and verbal specifications.</em></li>
-</ul>
+<ul class="timeline rs-exp"><li><b>Architectural Associate I</b><span>RS&amp;H</span><ul><li>Developed drawings and models for DD and CD phases of construction.</li><li>Executed site inspections and as-built field measurements to verify construction quality.</li></ul></li><li><b>Design Build Assistant</b><span>IDB Miami Co.</span><ul><li>Developed drawings and models for DD and CD phases of construction.</li><li>Drafted revision letters and revised drawings in response to city comments.</li></ul></li><li><b>Assistant</b><span>University of Miami · Jaime Correa</span><ul><li>Assisted with creating and editing illustrations for an upcoming book.</li></ul></li><li><b>Teaching Assistant</b><span>University of Miami · Jaime Correa</span><ul><li>Assisted with grading assignments and projects, and gave feedback and guidance to students.</li></ul></li><li><b>Teaching Assistant</b><span>University of Miami · Summer Scholars Program</span><ul><li>Provided individualized support to students who needed extra help with concepts or assignments.</li></ul></li><li><b>Design Aid</b><span>University of Miami · Capstone Projects Workshop</span><ul><li>Collaborated with real estate developers, construction managers and fellow design aids to craft a development proposal.</li></ul></li><li><b>Design Consultant</b><span>Design 360 Unlimited</span><ul><li>Developed solutions tailored to clients’ specific needs.</li><li>Implemented revisions required by the building department, engineering or clients.</li></ul></li><li><b>Draftsman</b><span>Rukan Home</span><ul><li>Developed precise drawings from scratch based on written and verbal specifications.</li></ul></li></ul>
 </article>
 <div class="side-col">
 <div class="box" id="contact"><span class="eyebrow">Start a conversation</span>
@@ -119,12 +124,12 @@ body[data-v=intro] #introacts{display:flex}
 <p>Miami, FL</p>
 <a class="btn" href="https://www.linkedin.com/in/archiwatts/" rel="noopener">Contact on LinkedIn ↗</a><a class="btn alt" href="https://archiwatts-art.me/" rel="noopener">Art portfolio ↗</a></div>
 <div class="box"><span class="eyebrow">Education</span>
-<p style="margin-top:8px"><b>Bachelor of Architecture</b>, minor in Graphic Design<br>University of Miami, 2021 – 2024</p>
-<p><b>Associate in Arts in Architecture</b><br>Miami Dade College, 2018 – 2020</p></div>
+<div class="rs-edu"><b>University of Miami</b><span>2021 – 2024</span></div><ul class="rs-list"><li>Bachelor of Architecture</li><li>Minor in Graphic Design</li></ul>
+<div class="rs-edu"><b>Miami Dade College</b><span>2018 – 2020</span></div><ul class="rs-list"><li>Associate in Arts in Architecture</li></ul></div>
 <div class="box"><span class="eyebrow">Programs</span>
-<ul class="chips"><li>Revit</li><li>AutoCAD</li><li>Photoshop</li><li>Illustrator</li><li>InDesign</li><li>Office 365</li><li>Grasshopper</li><li>Lumion</li><li>Twinmotion</li><li>SketchUp</li><li>Blender</li><li>Atom</li><li>Python</li><li>Catia v5</li><li>Navisworks</li><li>Procore</li><li>Bluebeam</li><li>Dynamo</li></ul></div>
-<div class="box"><span class="eyebrow">Languages &amp; awards</span>
-<p style="margin-top:8px">English (native) · Spanish (bilingual)</p>
+<ul class="rs-prog"><li>Revit</li><li>AutoCAD</li><li>Photoshop</li><li>Illustrator</li><li>InDesign</li><li>Office 365</li><li>Grasshopper</li><li>Lumion</li><li>Twinmotion</li><li>SketchUp</li><li>Blender</li><li>Atom</li><li>Python</li><li>Catia v5</li><li>Navisworks</li><li>Procore</li><li>Bluebeam</li><li>Dynamo</li></ul></div>
+<div class="box"><span class="eyebrow">Languages, nationality &amp; awards</span>
+<ul class="rs-list"><li>English: native</li><li>Spanish: bilingual</li><li>Nationality: Cuban</li></ul>
 <p><b>Museum of Outdoor Arts</b>, Design and Build National Competition 2022: Finalist</p></div>
 </div>
 </div>
@@ -132,7 +137,7 @@ body[data-v=intro] #introacts{display:flex}
 
 <footer class="aw-titleblock" aria-label="Sheet title block"><div class="aw-tb-no"><span class="aw-tb-k">Sheet</span><span class="aw-tb-v" id="tb-no">CS</span></div><div class="aw-tb-title"><span class="aw-tb-k">Title</span><span class="aw-tb-v" id="tb-t">Cover sheet</span></div><div class="aw-tb-legal"><span class="aw-tb-k">Rights</span>&copy; ArchiWatts. Images on this site may not be used or altered without explicit permission from the creator. <a href="#about" data-go="about">Ask on About &amp; Contact</a></div><div class="aw-tb-set"><span class="aw-tb-k">Drawn by</span><span class="aw-tb-v">ArchiWatts &middot; Miami, FL</span></div></footer>
 </main>
-<script src="portfolio-assets/aw-nav.js?v=aw3"></script>
-<script src="portfolio-assets/home.js?v=aw6"></script>
+<script src="portfolio-assets/aw-nav.js?v=aw8"></script>
+<script src="portfolio-assets/home.js?v=aw13"></script>
 </body>
 </html>

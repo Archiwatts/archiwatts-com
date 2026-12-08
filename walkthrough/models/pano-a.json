@@ -1,0 +1,29 @@
+{
+ "ext": {
+  "file": "pano-ext.jpg",
+  "view": "A1 - Exterior View",
+  "revit_eye_m": [
+   4.713,
+   -8.157,
+   1.676
+  ]
+ },
+ "kitchen": {
+  "file": "pano-kitchen.jpg",
+  "view": "A1 - INT KITCHEN",
+  "revit_eye_m": [
+   3.971,
+   19.482,
+   1.706
+  ]
+ },
+ "bath": {
+  "file": "pano-bath.jpg",
+  "view": "A1 - INT BATH",
+  "revit_eye_m": [
+   8.303,
+   12.945,
+   1.549
+  ]
+ }
+}

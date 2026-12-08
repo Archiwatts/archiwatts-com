@@ -1,0 +1,25 @@
+/* Studies & Experiments project pages, one layout (owner, 2026-12-08): header with logo, short text,
+   presentation PDF first, carousels for drawings / diagrams / renders, 3D at the bottom. Builds on story-cd.css. */
+.cd-proj .cd-head{margin-bottom:14px}
+.cd-proj .cd-head h1{display:flex!important;align-items:center;gap:12px}
+.cd-proj .cd-head h1 .project-logo{height:1.05em!important;width:auto;max-width:2.6em;margin:0!important;flex:none;object-fit:contain}
+.cd-proj .cd-lede{margin:6px 0 0;max-width:68ch;font-size:clamp(17px,1.5vw,20px);color:var(--aw-mute,#c9c4d0)}
+.cd-proj .cd-more{margin:14px 0 0;max-width:80ch;border:1.5px solid var(--aw-line,#4d4953);border-radius:8px;padding:0 16px}
+.cd-proj .cd-more summary{cursor:pointer;padding:12px 0;font-family:var(--aw-mono,monospace);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--aw-pink-text,#f07a9c)}
+.cd-proj .cd-more .cd-sheet{margin:6px 0 18px}
+.cd-proj .cd-more .cd-head{display:none}
+.cd-proj .cd-sheet{margin-top:40px}
+.cd-proj .cd-bar span{font-family:var(--aw-mono,monospace);font-size:12px;color:var(--aw-dim,#a8a2b0)}
+.cd-proj .cd-desc{max-width:72ch;color:var(--aw-mute,#c9c4d0);margin:0 0 12px}
+.cd-proj .cd-pdf .cd-track img{height:clamp(360px,70vh,820px)}
+.cd-proj .cd-pdf .cd-thumbs img{width:78px;height:60px;object-fit:contain}
+.cd-proj .cd-track video{width:100%;height:clamp(320px,62vh,720px);background:#000}
+.cd-proj .cd-models{display:grid;gap:16px}
+.cd-proj .cd-models.two{grid-template-columns:1fr 1fr}
+.cd-proj .cd-cover{position:relative;display:block;border-radius:6px;overflow:hidden;background:var(--aw-well,#141316);border:1.5px solid var(--aw-line,#4d4953)}
+.cd-proj .cd-cover img{display:block;width:100%;height:clamp(280px,52vh,560px);object-fit:cover}
+.cd-proj .cd-cover .cd-3d{position:absolute;left:18px;bottom:18px;padding:10px 20px;border-radius:999px;background:var(--aw-pink,#e0557c);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.cd-proj .cd-cover .cd-k{position:absolute;right:14px;top:12px;background:rgba(20,19,22,.75);padding:4px 8px;border-radius:4px}
+.cd-proj .cd-cover:hover{border-color:var(--aw-pink,#e0557c)}
+.cd-proj .cd-also{margin:10px 0 0;color:var(--aw-mute,#c9c4d0)}
+@media(max-width:800px){.cd-proj .cd-models.two{grid-template-columns:1fr}}

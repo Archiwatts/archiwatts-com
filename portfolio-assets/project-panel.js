@@ -18,18 +18,18 @@
     css.textContent =
       '.building-panel{width:min(360px,calc(100vw - 32px))!important;max-height:calc(100vh - 110px);overflow:auto}' +
       '.building-panel>p:not(.pp-keep),.building-panel .model-panel-options>.model-setting,.building-panel .model-travel-settings{display:none!important}' +
-      '.pp{display:grid;gap:14px;margin-top:10px}.pp h3{margin:0 0 8px;font:700 11px/1.2 Archivo,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffb1c8}' +
+      '.pp{display:grid;gap:14px;margin-top:10px}.pp h3{margin:0 0 8px;font:700 11px/1.2 Jost,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffb1c8}' +
       '.pp p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#e9e6ee}.pp hr{border:0;border-top:1px solid #4d4953;margin:0}' +
-      '.pp details summary{cursor:pointer;font:700 12px Archivo,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f2f0f4;padding:4px 0}.pp details p{margin-top:6px}' +
-      '.pp .lbtn{display:flex;box-sizing:border-box;max-width:100%;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:6px;font:700 13px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;text-decoration:none;cursor:pointer;padding:0 12px}.pp .lbtn:hover{border-color:#fff}' +
-      '.pp .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.pp .seg.five{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.pp .seg button,.pp .chips button,.pp .tabs button,.pp .acts button{font:700 13px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:44px;padding:0 8px;cursor:pointer}' +
+      '.pp details summary{cursor:pointer;font:700 12px Jost,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f2f0f4;padding:4px 0}.pp details p{margin-top:6px}' +
+      '.pp .lbtn{display:flex;box-sizing:border-box;max-width:100%;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:6px;font:700 13px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;text-decoration:none;cursor:pointer;padding:0 12px}.pp .lbtn:hover{border-color:#fff}' +
+      '.pp .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.pp .seg.five{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.pp .seg button,.pp .chips button,.pp .tabs button,.pp .acts button{font:700 13px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:44px;padding:0 8px;cursor:pointer}' +
       '.pp .seg button:hover,.pp .chips button:hover,.pp .tabs button:hover,.pp .acts button:hover{border-color:#fff}' +
       '.pp .seg button[aria-pressed=true]{background:#e0557c;border-color:#e0557c;color:#1c1b1e}' +
-      '.pp label.sel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}.pp select{font:700 13px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:40px;padding:0 10px}' +
+      '.pp label.sel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}.pp select{font:700 13px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:40px;padding:0 10px}' +
       '.pp .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.pp .tabs button[aria-selected=true]{background:#e0557c;border-color:#e0557c;color:#1c1b1e}' +
       '.pp .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}.pp .chips button{text-align:left;display:flex;align-items:center;gap:8px;min-height:42px}.pp .chips button i{width:12px;height:12px;border-radius:50%;border:2px solid #f2f0f4;flex:none}.pp .chips button[aria-pressed=true]{background:#3a3640;border-color:#f2f0f4}.pp .chips button[aria-pressed=true] i{background:#f2f0f4}' +
       '.pp .count{font-size:12px;color:#c9c4d0;margin-top:10px}.pp .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}' +
-      '.pp .views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.pp .views button{font:700 13px Archivo,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:44px;cursor:pointer}.pp .views button:hover{border-color:#fff}' +
+      '.pp .views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.pp .views button{font:700 13px Jost,system-ui,sans-serif;color:#f2f0f4;background:#26242a;border:1.5px solid #4d4953;border-radius:10px;min-height:44px;cursor:pointer}.pp .views button:hover{border-color:#fff}' +
       '.pp [hidden]{display:none!important}';
     document.head.appendChild(css);
     // keep the full-detail link, restyled as the last action
@@ -123,7 +123,7 @@
     if (C.viewbar !== false) {
       var vcss = document.createElement('style');
       vcss.textContent = '.pp-viewbar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 4px;padding:4px;background:#26242a;border:1.5px solid #4d4953;border-radius:12px}' +
-        '.pp-viewbar button{font:700 12px Archivo,system-ui,sans-serif;color:#f2f0f4;background:transparent;border:0;border-radius:8px;min-height:36px;padding:0;cursor:pointer}.pp-viewbar button:hover{background:#3a3640}.pp-viewbar button[aria-pressed=true]{background:#e0557c;color:#1c1b1e}';
+        '.pp-viewbar button{font:700 12px Jost,system-ui,sans-serif;color:#f2f0f4;background:transparent;border:0;border-radius:8px;min-height:36px;padding:0;cursor:pointer}.pp-viewbar button:hover{background:#3a3640}.pp-viewbar button[aria-pressed=true]{background:#e0557c;color:#1c1b1e}';
       document.head.appendChild(vcss);
       var bar = document.createElement('div'); bar.className = 'pp-viewbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Views');
       bar.innerHTML = [['3d', '3D', 'Back to the 3D view'], ['top', 'Plan', 'Flat plan from above'], ['n', 'N', 'Flat elevation from the north'], ['s', 'S', 'Flat elevation from the south'], ['e', 'E', 'Flat elevation from the east'], ['w', 'W', 'Flat elevation from the west']]

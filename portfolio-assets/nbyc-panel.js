@@ -30,8 +30,8 @@
     '.building-panel .nb-marks{position:absolute;inset:0}' +
     '.building-panel .nb-mark{position:absolute;top:4px;width:10px;height:14px;margin-left:-5px;padding:0;border:0;border-radius:3px;background:#f2f0f4;cursor:pointer;opacity:.85}' +
     '.building-panel .nb-mark:hover,.building-panel .nb-mark.on{background:#e0567f;opacity:1}' +
-    '.building-panel .nb-now{margin-top:6px;font:700 12px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f0f4;min-height:15px}' +
-    '.building-panel .nb-time{display:block;margin-top:2px;font:500 11px Archivo,system-ui,sans-serif;color:#a9a4ae}' +
+    '.building-panel .nb-now{margin-top:6px;font:700 12px Jost,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f0f4;min-height:15px}' +
+    '.building-panel .nb-time{display:block;margin-top:2px;font:500 11px Jost,system-ui,sans-serif;color:#a9a4ae}' +
     '.building-panel .pp-viewbar.nb-plans{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}' +
     '.building-panel .pp-viewbar.nb-plans[hidden]{display:none!important}' +
     '.building-panel .pp-viewbar.nb-plans>button{white-space:normal;line-height:1.15;padding-left:2px;padding-right:2px;font-size:11px}' +

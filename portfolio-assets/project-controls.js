@@ -25,8 +25,8 @@
     '.building-panel .pc-fill{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:#e0567f;pointer-events:none}.building-panel .pc-marks{position:absolute;inset:0}' +
     '.building-panel .pc-mark{position:absolute;top:4px;width:10px;height:14px;margin-left:-5px;padding:0;border:0;border-radius:3px;background:#f2f0f4;cursor:pointer;opacity:.85}' +
     '.building-panel .pc-mark:hover,.building-panel .pc-mark.on{background:#e0567f;opacity:1}' +
-    '.building-panel .pc-now{margin-top:6px;font:700 12px Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f0f4;min-height:15px}' +
-    '.building-panel .pc-time{display:block;margin-top:2px;font:500 11px Archivo,system-ui,sans-serif;color:#a9a4ae}';
+    '.building-panel .pc-now{margin-top:6px;font:700 12px Jost,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f0f4;min-height:15px}' +
+    '.building-panel .pc-time{display:block;margin-top:2px;font:500 11px Jost,system-ui,sans-serif;color:#a9a4ae}';
   document.head.appendChild(css);
   function btn(label, title, on) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (title) b.title = title; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', on); return b; }
 

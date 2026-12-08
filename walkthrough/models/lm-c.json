@@ -1,0 +1,14 @@
+{
+ "enc": "log2",
+ "top": 13.136713027954102,
+ "stops": 12,
+ "size": 4096,
+ "samples": 256,
+ "baked_objects": 190,
+ "fixture_lights": 21,
+ "ceiling_lights": 10,
+ "vc": {
+  "objects": 27,
+  "samples": 256
+ }
+}

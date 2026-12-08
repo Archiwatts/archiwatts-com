@@ -255,7 +255,7 @@
       var host = ctx.renderer.domElement.parentElement, tags = L.map(function (l) {
         var d = document.createElement('div'); d.className = 'nbyc-level-tag';
         d.textContent = l.name + '  +' + (l.ft * .3048).toFixed(1) + ' m / ' + l.ft + ' ft';
-        d.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;font:600 11px/1.2 Archivo,system-ui,sans-serif;color:#fff;background:rgba(232,70,124,.92);padding:2px 6px;border-radius:3px;white-space:nowrap;display:none;transform:translate(-100%,-50%);z-index:4';
+        d.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;font:600 11px/1.2 Jost,system-ui,sans-serif;color:#fff;background:rgba(232,70,124,.92);padding:2px 6px;border-radius:3px;white-space:nowrap;display:none;transform:translate(-100%,-50%);z-index:4';
         host.appendChild(d); return d;
       });
       var on = false;

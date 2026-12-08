@@ -42,7 +42,7 @@
   #welcome p{margin:0 0 12px;color:#d6d6d9;font-size:13px}
   #welcome .row{display:flex;gap:8px;flex-wrap:wrap}
   #load.chip{inset:auto;left:50%;top:104px;transform:translateX(-50%);display:block;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px}
-  #hud{position:fixed;z-index:3;background:rgba(22,21,22,.95);border:1.5px solid #c9a063;color:#fff;font:300 15px/1.5 "Josefin Sans",system-ui,sans-serif}
+  #hud{position:fixed;z-index:3;background:rgba(22,21,22,.95);border:1.5px solid #c9a063;color:#fff;font:300 15px/1.5 Jost,system-ui,sans-serif}
   #hud::before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,160,99,.45);pointer-events:none}
   #hud.side{right:14px;top:104px;bottom:84px;width:min(410px,calc(100vw - 28px));padding:26px 26px 22px;overflow:auto}
   #hud.bottom{left:14px;right:14px;bottom:84px;display:grid;grid-template-columns:auto 1fr auto;gap:0 26px;align-items:center;padding:20px 28px}
@@ -78,7 +78,7 @@
     #hx{right:4px!important;top:2px!important;min-width:44px;min-height:44px;display:grid!important;place-items:center}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Roboto+Mono:wght@300;400&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.36.0/build/index.js"}}</script>
 </head>
 <body>
@@ -528,7 +528,7 @@ function textPlane(lines, w, h, o={}){
   x.fillStyle = o.bg || '#efe9dd'; x.fillRect(0,0,cv.width,cv.height);
   if (o.border){ x.strokeStyle = o.border; x.lineWidth = cv.width*.012; x.strokeRect(cv.width*.03,cv.width*.03,cv.width*.94,cv.height-cv.width*.06); }
   x.fillStyle = o.fg || '#1c1b1e'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  lines.forEach(([t,size,y,weight]) => { x.font = `${weight||700} ${Math.round(cv.height*size)}px Georgia, "Times New Roman", serif`; x.fillText(t, cv.width/2, cv.height*y, cv.width*.9); });
+  lines.forEach(([t,size,y,weight]) => { x.font = `${weight||700} ${Math.round(cv.height*size)}px Jost, system-ui, sans-serif`; x.fillText(t, cv.width/2, cv.height*y, cv.width*.9); });
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshStandardMaterial({map:tex, roughness:o.rough ?? .8, metalness:o.metal || 0}));
 }
@@ -1254,16 +1254,16 @@ function adCanvas([big, small, bg, fg, ac], k){
   x.fillStyle = bg; x.fillRect(0,0,768,384); x.fillStyle = ac; x.beginPath();
   if (k % 3 === 0){ x.moveTo(560,0); x.lineTo(768,0); x.lineTo(768,384); x.lineTo(470,384); } else if (k % 3 === 1) x.rect(0,304,768,80); else x.rect(0,0,768,52);
   x.fill(); x.fillStyle = ac; x.fillRect(28, 70 + (k*37)%30, 130, 8); x.fillRect(28, 268, 60, 8);
-  x.fillStyle = fg; x.textBaseline = 'alphabetic'; x.font = '700 112px Rajdhani, sans-serif'; x.letterSpacing = '4px';
+  x.fillStyle = fg; x.textBaseline = 'alphabetic'; x.font = '700 112px Jost, sans-serif'; x.letterSpacing = '4px';
   const lines = wrap(x, big, 700).slice(0,2); lines.forEach((l,i) => x.fillText(l, 28, (lines.length === 1 ? 210 : 158) + i*104));
-  x.font = '400 27px "Share Tech Mono", monospace'; x.letterSpacing = '1px'; x.fillStyle = k % 3 === 1 ? bg : fg; x.fillText(small, 28, 354, 712); x.letterSpacing = '0px';
+  x.font = '400 27px "Roboto Mono", monospace'; x.letterSpacing = '1px'; x.fillStyle = k % 3 === 1 ? bg : fg; x.fillText(small, 28, 354, 712); x.letterSpacing = '0px';
   x.strokeStyle = fg; x.lineWidth = 4; [[14,14,1,1],[754,14,-1,1],[14,370,1,-1],[754,370,-1,-1]].forEach(([px,py,sx,sy]) => { x.beginPath(); x.moveTo(px+26*sx,py); x.lineTo(px,py); x.lineTo(px,py+26*sy); x.stroke(); });
   x.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < 384; y += 4) x.fillRect(0,y,768,1);
   return c;
 }
 async function buildAds(){
   if (!adSpots.length){ window.__world.setNight(NIGHTU.value); return; }   // no boards placed: skip the twelve 768 px canvases and the font wait
-  await Promise.all([document.fonts.load('700 112px Rajdhani'), document.fonts.load('400 27px "Share Tech Mono"')]).catch(() => {});
+  await Promise.all([document.fonts.load('700 112px Jost'), document.fonts.load('400 27px "Roboto Mono"')]).catch(() => {});
   const mats = AD.map((a,k) => { const t = new THREE.CanvasTexture(adCanvas(a,k)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshBasicMaterial({map:t, toneMapped:false}); ads.push(m); return m; });
   const frame = std(0x16161c,{roughness:.6});
   adSpots.forEach(([x,y,z,w,h,rot=0,legs],i) => {
@@ -1316,7 +1316,7 @@ function markerCanvas(style, pr, gem, pic){
   const MK = SMALL ? .5 : 1;   // phones: half-size marker canvases (a quarter of the memory; they are 1.5 m boards)
   const c = document.createElement('canvas'); c.width = 512*MK; c.height = 768*MK; const x = c.getContext('2d'), GOLD = '#c9a063', INK = '#161516', name = pr.name.replace(' · ',' ').toUpperCase(), num = no2(pr.no);
   x.scale(MK, MK); x.textAlign = 'center'; x.textBaseline = 'middle';
-  const title = (cx, y, color, size, maxW, align='center') => { x.font = `300 ${size}px "Josefin Sans", sans-serif`; x.letterSpacing = '5px'; x.fillStyle = color; x.textAlign = align; wrap(x, name, maxW).slice(0,4).forEach((l,k) => x.fillText(l, cx, y + k*size*1.35)); x.letterSpacing = '0px'; x.textAlign = 'center'; };
+  const title = (cx, y, color, size, maxW, align='center') => { x.font = `300 ${size}px Jost, sans-serif`; x.letterSpacing = '5px'; x.fillStyle = color; x.textAlign = align; wrap(x, name, maxW).slice(0,4).forEach((l,k) => x.fillText(l, cx, y + k*size*1.35)); x.letterSpacing = '0px'; x.textAlign = 'center'; };
   if (style === 0){          // 1 · gold-framed plate on a post
     x.fillStyle = INK; x.fillRect(246,430,20,338); x.fillRect(46,30,420,410); x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(49,33,414,404); x.lineWidth = 2; x.strokeRect(68,52,376,366);
     if (gem) x.drawImage(gem, 206, 78, 100, 100*gem.height/gem.width); title(256, 250, '#fff', 34, 330); x.font = '300 22px "Roboto Mono", monospace'; x.fillStyle = GOLD; x.fillText(num, 256, 392);
@@ -1337,7 +1337,7 @@ function markerCanvas(style, pr, gem, pic){
   return c;
 }
 async function buildMarkers(){
-  await Promise.all([document.fonts.load('300 34px "Josefin Sans"'), document.fonts.load('300 22px "Roboto Mono"')]).catch(() => {});
+  await Promise.all([document.fonts.load('300 34px Jost'), document.fonts.load('300 22px "Roboto Mono"')]).catch(() => {});
   const gem = await loadImg('brand/gem-mark.png'); while (markers.children.length) markers.remove(markers.children[0]);
   for (const [i,pr] of PROJECTS.entries()){
     if (pr.piece === 'globe' || !pr.pos) continue;
@@ -1520,6 +1520,6 @@ load().then(async ({all}) => { placeProjects(); setCtx(); $('load').hidden = tru
   window.__world.loadTimes.all = Math.round(performance.now() - T0); console.log('[load] every model in after', window.__world.loadTimes.all, 'ms'); })
   .catch(e => { $('load').textContent = 'Could not load the models: ' + e.message; console.error(e); });
 </script>
-<script src="site-bar.js?v=10"></script>
+<script src="site-bar.js?v=11"></script>
 </body>
 </html>
