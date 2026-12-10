@@ -35,7 +35,7 @@
 .wt-start{font:700 16px/1 var(--aw-font);padding:14px 22px;border-radius:999px;border:0;background:var(--aw-pink);color:#fff;cursor:pointer}
 .wt-poster p{margin:0;font:500 13px/1.4 var(--aw-mono);color:#e9e5ee;text-align:center}
 .wt-full{position:absolute;right:12px;bottom:12px;z-index:2;font:600 13px/1 var(--aw-font);padding:9px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(28,27,30,.72);color:#fff;cursor:pointer}
-.wt-full[hidden]{display:none}
+.wt-full[hidden]{display:none}.wt-frame.wt-max{position:fixed;inset:0;z-index:2000;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0}body.wt-lock{overflow:hidden}
 .wt-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:0;margin:20px 0 0;list-style:none}
 .wt-how li{padding:14px;border:1px solid var(--aw-line);border-radius:var(--aw-r);background:var(--aw-panel-2);color:var(--aw-mute);font-size:15px;line-height:1.45}
 .wt-how b{display:block;margin-bottom:4px;color:var(--aw-ink)}
@@ -60,7 +60,7 @@
 <ul class="wt-how" aria-label="How to use the walkthrough">
  <li><b>Rooms</b>Pick a room from the list on the left, or click its number on the key plan.</li>
  <li><b>Renders</b>Click the tag in each room to compare the 3D view with its final rendering and 360° view.</li>
- <li><b>Free walk</b>Walk anywhere with W A S D, or drag to look around. On a phone, use the joystick.</li>
+ <li><b>Free walk</b>Walk anywhere with W A S D, or drag to look around. On a phone, swipe to look and tap Next, or turn it sideways for the joystick.</li>
  <li><b>Measure and tour</b>Measure any distance, or let the tour walk you from the street through every room.</li>
 </ul>
 <section class="svc-section" style="margin-top:40px"><h2>Plans and renders</h2>
@@ -75,11 +75,13 @@
   var frame = document.getElementById('wt-frame'), poster = document.getElementById('wt-poster'), full = document.getElementById('wt-full');
   var tabs = [].slice.call(document.querySelectorAll('.wt-tabs button')), ifr = null;
   var house = (location.search.match(/house=([abc])/) || [])[1] || 'a';
+  var TOUCH = matchMedia('(pointer:coarse)').matches;   // phones and tablets: the walkthrough takes the whole screen, its own ✕ closes it
+  addEventListener('message', function (e) { if (e.data === 'wt-close') { frame.classList.remove('wt-max'); document.body.classList.remove('wt-lock'); poster.hidden = false; if (ifr) ifr.src = 'about:blank'; } });
   function show(h) {
     house = h;
     tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.house === h)); });
     document.getElementById('wt-meta').textContent = INFO[h][0];
-    document.getElementById('wt-note').textContent = INFO[h][1] + ' download \u00b7 works best on a laptop or desktop';
+    document.getElementById('wt-note').textContent = INFO[h][1] + ' download \u00b7 ' + (TOUCH ? 'opens full screen' : 'works best on a laptop or desktop');
     poster.style.backgroundImage = 'url(../img/Residential-Homes/renders/model-' + h + '-exterior-1200.webp)';
     history.replaceState(null, '', '?house=' + h);
   }
@@ -92,7 +94,8 @@
       frame.insertBefore(ifr, poster);
     }
     ifr.src = '../walkthrough/index.html?house=' + house;
-    poster.hidden = true; full.hidden = !(frame.requestFullscreen || frame.webkitRequestFullscreen);
+    poster.hidden = true; full.hidden = TOUCH || !(frame.requestFullscreen || frame.webkitRequestFullscreen);
+    if(TOUCH){ frame.classList.add('wt-max'); document.body.classList.add('wt-lock'); }
   }
   tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.house); if (ifr) start(); }); });
   document.getElementById('wt-start').addEventListener('click', start);

@@ -85,6 +85,75 @@
   body.free .prog{display:none}
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:12;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 16px;font:400 13px Jost;display:none}
   @media(max-width:760px){.tools{top:58px;bottom:auto;right:12px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}.tools .pill{min-width:0;padding:6px 11px;font-size:12px}}
+
+  /* ===== phones + tablets (touch): the view is framed like a drawing on a sheet; the controls are its title block.
+     Upright: title block across the top. Sideways: title block down the right side (like the vertical drafting sheets). ===== */
+  #m,#mPanel,#mScrim,#mFrame{display:none}
+  body.touch{background:#1c1b1e;--g:8px;--st:max(var(--g),env(safe-area-inset-top));--sb:max(var(--g),env(safe-area-inset-bottom));--sl:max(var(--g),env(safe-area-inset-left));--sr:max(var(--g),env(safe-area-inset-right))}
+  body.touch #m,body.touch #mFrame{display:block}
+  body.touch .top,body.touch .tools,body.touch .hint,body.touch .rail,body.touch .prog,body.touch #tags{display:none!important}
+  body.touch #gl,#mFrame{position:fixed;border-radius:6px}
+  body.touch #gl{inset:auto;width:auto;height:auto;border:1px solid #46434b}
+  #mFrame{z-index:4;pointer-events:none;border:1px solid #46434b;outline:1px solid rgba(255,255,255,.28);outline-offset:-7px}
+  .mvt{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);font:500 10px 'Roboto Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+  .mvt i{font-style:normal;width:26px;height:26px;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;background:rgba(28,27,30,.55)}
+  .mvt b{display:block;font:500 12px Jost;letter-spacing:.06em;border-bottom:1px solid #fff;padding-bottom:2px;margin-bottom:2px}
+  body.free .mvt{display:none}
+  #m{position:fixed;z-index:7;background:#1c1b1e;border:1px solid #46434b;border-radius:6px;color:#f1eef4;display:none}
+  body.touch #m{display:grid}
+  #m>*{border-color:#46434b;border-style:solid;border-width:0}
+  .mc{padding:7px 10px;min-width:0;background:none;color:inherit;text-align:left;font:500 14px Jost,system-ui,sans-serif}
+  .mc .k{display:block;font:500 9px 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#a39fa8;margin-bottom:3px}
+  .mc .v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc .v.p{font:500 17px 'Roboto Mono',monospace;color:#d84c74}
+  button.mc{cursor:pointer;border-radius:0}
+  button.mc:active{background:#2c2a30}
+  .mc.go{background:#d84c74;color:#fff}.mc.go .k{color:rgba(255,255,255,.8)}.mc.go:active{background:#c23f66}
+  .mc.ic{display:grid;place-items:center;font-size:18px;padding:0}
+  #mMenu.on{background:#2c2a30;box-shadow:inset 0 -3px 0 #d84c74}
+  /* upright: top title block, framed view below */
+  @media (orientation:portrait){
+    #m{left:var(--sl);right:var(--sr);top:var(--st);grid-template-columns:76px 1fr 52px;grid-template-rows:50px 50px}
+    #mSheet{border-right-width:1px!important;border-bottom-width:1px!important}#mRoomC{border-right-width:1px!important;border-bottom-width:1px!important}#mClose{border-bottom-width:1px!important}
+    #mBack{border-right-width:1px!important}#mMenu{border-left-width:1px!important}
+    #mProj{display:none}
+    body.touch #gl,#mFrame{left:var(--sl);right:var(--sr);top:calc(var(--st) + 110px);bottom:var(--sb)}
+    #mPanel{left:var(--sl);right:var(--sr);top:calc(var(--st) + 106px);max-height:calc(100vh - var(--st) - 120px)}
+    body.touch:not(.free) #joy{display:none}
+  }
+  /* sideways: title block strip on the right, framed view on the left */
+  @media (orientation:landscape){
+    #m{right:var(--sr);top:var(--st);bottom:var(--sb);width:156px;grid-template-columns:1fr 1fr 40px;grid-template-rows:auto auto 1fr 44px 44px}
+    #mSheet{grid-row:1;grid-column:1/3;border-bottom-width:1px!important;border-right-width:1px!important}#mClose{grid-row:1;grid-column:3;border-bottom-width:1px!important}
+    #mRoomC{grid-row:2;grid-column:1/4;border-bottom-width:1px!important}
+    #mProj{grid-row:3;grid-column:1/4;border-bottom-width:1px!important;align-self:end}
+    #mBack{grid-row:4;border-right-width:1px!important;border-bottom-width:1px!important}#mNext{grid-row:4;grid-column:2/4;border-bottom-width:1px!important}
+    #mMenu{grid-row:5;grid-column:1/4}
+    #mRoomC .v{white-space:normal}
+    #m .mc{padding:6px 8px;font-size:13px}#m .mc .v.p{font-size:15px}#m .mc.ic{padding:0}
+    body.touch #gl,#mFrame{left:var(--sl);top:var(--st);bottom:var(--sb);right:calc(var(--sr) + 164px)}
+    #mPanel{right:calc(var(--sr) + 160px);top:var(--st);bottom:var(--sb);width:min(360px,calc(100vw - 260px))}
+    body.touch #joy{display:block;left:calc(var(--sl) + 18px);bottom:calc(var(--sb) + 18px)!important;width:104px;height:104px}
+    .mvt{left:auto;right:14px}
+  }
+  body.touch #joy{background:rgba(28,27,30,.4);border-color:rgba(255,255,255,.3);z-index:6}
+  body.free.touch #joy{left:calc(var(--sl) + 18px);bottom:calc(var(--sb) + 18px)}
+  body.touch #toast{top:auto;bottom:calc(var(--sb) + 60px);border-radius:6px}
+  /* menu: a schedule-like panel of cells */
+  #mScrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.3)}
+  #mPanel{position:fixed;z-index:9;overflow:auto;background:#1c1b1e;color:#f1eef4;border:1px solid #46434b;border-radius:6px}
+  body.touch.mopen #mPanel,body.touch.mopen #mScrim{display:block}
+  .mh{font:500 9px 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#a39fa8;padding:8px 10px 6px;border-bottom:1px solid #46434b}
+  .mg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid #46434b}
+  .mg>*{border-right:1px solid #46434b;min-height:44px;display:grid;place-items:center;font:500 14px Jost;color:#f1eef4;text-decoration:none;background:none;border-top:0;border-bottom:0;border-left:0;cursor:pointer;border-radius:0}
+  .mg>*:last-child{border-right:0}
+  .mg>.on{color:#d84c74;box-shadow:inset 0 -3px 0 #d84c74}
+  .mg>.go{background:#d84c74;color:#fff}
+  body.touch .plan{display:none!important}
+  body.touch #mPanel .plan{display:block!important;position:static;width:auto;max-width:min(100%,calc(44vh * var(--par,.6)));margin:10px auto;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.touch #mPanel .plan h4,body.touch #mPanel .plan small{display:none}
+  body.touch .pdot{width:30px;height:30px;font-size:13px}body.touch #mPanel .pdot span{display:block}
+  #mPlanSlot{border-bottom:1px solid #46434b}
 </style>
 </head>
 <body>
@@ -104,6 +173,24 @@
 </div>
 <div id="joy"><b></b></div>
 <div id="toast"></div>
+<div id="mFrame"><div class="mvt"><i id="mVno">01</i><span><b>3D view</b><span id="mVsub">Scale: NTS</span></span></div></div>
+<div id="m" aria-label="Walkthrough controls">
+  <div class="mc" id="mSheet"><span class="k">Sheet</span><span class="v p">S-104</span></div>
+  <div class="mc" id="mRoomC"><span class="k" id="mRoomK">Room</span><span class="v" id="mRoom">–</span></div>
+  <button class="mc ic" id="mClose" aria-label="Close walkthrough">✕</button>
+  <div class="mc" id="mProj"><span class="k">Project</span><span class="v" id="mProjV">Home walkthrough</span></div>
+  <button class="mc ic" id="mBack" aria-label="Back">‹</button>
+  <button class="mc go" id="mNext"><span class="k">Next</span><span class="v" id="mNextV">–</span></button>
+  <button class="mc ic" id="mMenu" aria-label="Menu">☰</button>
+</div>
+<div id="mScrim"></div>
+<div id="mPanel" role="dialog" aria-label="Walkthrough menu">
+  <div class="mh">Model</div><div class="mg" id="mModels"><a data-h="a">A</a><a data-h="b">B</a><a data-h="c">C</a></div>
+  <div class="mh">Key plan · tap a room</div><div id="mPlanSlot"></div>
+  <div class="mg"><button class="go" id="mRender">Compare with render</button></div>
+  <div class="mg" style="border-bottom:0"><button id="mFree">Free walk</button><button id="mMeasure">Measure</button><button id="mTour">Tour</button></div>
+</div>
+
 <div class="hint" id="hint"><span id="hintTxt">Scroll to walk in · drag to look around</span><button id="back" title="Walk back">‹</button><button id="fwd" title="Walk forward">›</button></div>
 
 <div class="plan" id="plan" style="display:none"><h4><span>Key plan</span><span id="planOpt"></span></h4><div class="pw" id="pw"><canvas id="planCv"></canvas><div id="you"><i></i><b></b></div></div><small>Dot = you · numbers = rooms (click to go)</small></div>
@@ -152,11 +239,11 @@ const ROOMS = {
 const imgUrl = f => `renders/${house}/${f}`;
 
 /* ---------- three.js scene ---------- */
-const canvas = $('gl');
+const canvas = $('gl'); const CW = () => canvas.clientWidth || innerWidth, CH = () => canvas.clientHeight || innerHeight;
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
 const PR_MAX = Math.min(devicePixelRatio, 1.5);            // 2x on retina screens is 1.8x the pixels of 1.5x for little visible gain; adaptQuality() lowers it further on slow devices
 renderer.setPixelRatio(PR_MAX);
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(CW(), CH(), false);
 renderer.toneMapping = THREE.AgXToneMapping;             // same view transform as the 360 renders (AgX, exposure -1.4)
 renderer.toneMappingExposure = Math.pow(2, -1.4) * parseFloat(q.get('ev') || '1');
 const SHADOWS = !matchMedia('(max-width:760px)').matches;
@@ -170,7 +257,7 @@ if(SKY){ new THREE.TextureLoader().load('models/'+SKY.file, t => { t.mapping = T
   scene.background = t; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; scene.environmentIntensity = 0.6; }); }
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd2cbbd, 2.6));
 const sun = new THREE.DirectionalLight(0xfff1d6, 4.5);   // Blender sun strength 4.5 (work/sky.py) = same irradiance sun.position.set(40, 80, 30); scene.add(sun);
-const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.05, 1500);
+const camera = new THREE.PerspectiveCamera(68, CW()/CH(), 0.05, 1500);
 scene.add(camera);
 camera.add(new THREE.PointLight(0xfff0dc, 2.5, 10, 1.6));
 
@@ -836,7 +923,7 @@ function setMode(m){
   if(m === 'free'){ const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); fyaw = e.y; fpitch = Math.max(-1.2, Math.min(1.2, e.x)); }
   else { keys.clear(); joy.x = joy.y = 0; yaw = pitch = 0; }
   mode = m; document.body.classList.toggle('free', m==='free'); updateTools();
-  toast(m==='free' ? 'Free walk: W A S D to move, drag to look, Shift to run' : 'Back on the route: scroll to walk');
+  toast(TOUCH ? (m==='free' ? 'Free walk: joystick to move, drag to look' : 'Guided route: tap Next to walk') : (m==='free' ? 'Free walk: W A S D to move, drag to look, Shift to run' : 'Back on the route: scroll to walk'));
 }
 // touch joystick (shown in free walk on phones and tablets)
 { const J = $('joy'), K = J.firstElementChild; let jid = null;
@@ -864,7 +951,7 @@ function dot(p){ const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12
 const rcM = new THREE.Raycaster();
 function measureClick(e){
   camera.updateMatrixWorld();
-  rcM.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1), camera);
+  { const rc = canvas.getBoundingClientRect(); rcM.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1, -((e.clientY-rc.top)/rc.height)*2+1), camera); }
   const hit = rcM.intersectObjects(scene.children, true).find(h => h.object.isMesh && h.object.visible && h.object.parent !== mGroup
     && !(h.object.material && /^Glass/.test(h.object.material.name||'')));
   if(!hit) return;
@@ -883,10 +970,10 @@ function setMeasure(on){ measureOn = on; if(!on){ mGroup.clear(); mPts = []; } c
 const stamp = () => new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }
 function screenshot(){
-  const pr = renderer.getPixelRatio(); renderer.setPixelRatio(Math.max(pr, 3840/innerWidth)); renderer.setSize(innerWidth, innerHeight);
+  const pr = renderer.getPixelRatio(); renderer.setPixelRatio(Math.max(pr, 3840/innerWidth)); renderer.setSize(CW(), CH(), false);
   renderer.render(scene, camera);
   canvas.toBlob(b => { download(b, `option-${house}-${stamp()}.png`); }, 'image/png');      // read in the same task as the render
-  renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(pr); renderer.setSize(CW(), CH(), false);
   toast('Screenshot saved');
 }
 let rec = null;
@@ -998,10 +1085,59 @@ function adaptQuality(now, drew){
   let np = pr;
   if(avg > 25){ np = Math.max(0.6, pr - 0.2); pfGood = 0; }
   else if(avg < 18 && ++pfGood >= 3){ np = Math.min(PR_MAX, pr + 0.1); pfGood = 0; }
-  if(Math.abs(np - pr) > 0.01){ renderer.setPixelRatio(np); renderer.setSize(innerWidth, innerHeight); }
+  if(Math.abs(np - pr) > 0.01){ renderer.setPixelRatio(np); renderer.setSize(CW(), CH(), false); }
 }
+
+/* ---------- phone + tablet navigation (body.touch) ---------- */
+if(TOUCH){
+  const M = id => document.getElementById(id), pad = i => String(i+1).padStart(2,'0'), B = document.body;
+  M('mClose').hidden = window.parent === window;
+  M('mClose').onclick = () => { try{ window.parent.postMessage('wt-close', '*'); }catch(e){} };
+  document.querySelectorAll('#mModels a').forEach(a => { const u = new URLSearchParams(location.search); u.set('house', a.dataset.h); a.href = '?' + u; a.textContent = 'Model ' + a.dataset.h.toUpperCase(); a.classList.toggle('on', a.dataset.h === house); });
+  M('mProjV').textContent = 'Home · Model ' + house.toUpperCase();
+  M('mPlanSlot').appendChild(M('plan'));
+  const order = () => rooms.filter(r => roomStopIndex[r.id] != null).sort((a,b) => roomStopIndex[a.id]-roomStopIndex[b.id]);
+  const curRoomNow = () => mode === 'free' ? rooms.reduce((b,r) => { const d = camera.position.distanceTo(r.pos); return d < 3 && (!b || d < camera.position.distanceTo(b.pos)) ? r : b; }, null) : nearestRoom();
+  const target = () => { let best = null, bd = 1e9; order().forEach(r => { const d = Math.abs(progT - roomStopIndex[r.id]); if(d < bd){ bd = d; best = r; } }); return best; };
+  const menu = on => { B.classList.toggle('mopen', on); M('mMenu').classList.toggle('on', on); M('mMenu').textContent = on ? '✕' : '☰'; };
+  M('mMenu').onclick = () => menu(!B.classList.contains('mopen'));
+  M('mScrim').onclick = () => menu(false);
+  M('pw').addEventListener('click', e => { const d = e.target.closest('.pdot'); if(!d) return; e.stopPropagation(); menu(false); if(tour) stopTour(); if(mode === 'free') setMode('rail'); goRoom(d.dataset.id); }, true);
+  M('mNext').onclick = () => { if(locked) return; if(tour) stopTour(); if(mode === 'free') setMode('rail'); const n = order().find(r => roomStopIndex[r.id] > progT + .3); if(n) goRoom(n.id); else progT = 0; };
+  M('mBack').onclick = () => { if(locked) return; if(tour) stopTour(); if(mode === 'free') setMode('rail'); const b = order().reverse().find(r => roomStopIndex[r.id] < progT - .3); progT = b ? roomStopIndex[b.id] : 0; };
+  M('mRender').onclick = e => { menu(false); const r = curRoomNow() || target(); if(r){ if(mode === 'free') setMode('rail'); openRoom(r.id, e); } };
+  M('mFree').onclick = () => { menu(false); setMode(mode === 'free' ? 'rail' : 'free'); };
+  M('mMeasure').onclick = () => { menu(false); setMeasure(!measureOn); if(measureOn) toast('Measure: tap two points'); };
+  M('mTour').onclick = () => { menu(false); tour ? stopTour() : startTour(); };
+  // a canvas does not stretch between left/right like a div: copy the frame's box onto it, then size the renderer
+  const fit = () => { const f = M('mFrame').getBoundingClientRect(); Object.assign(canvas.style, {left: f.left+'px', top: f.top+'px', width: f.width+'px', height: f.height+'px'}); };
+  addEventListener('resize', fit, true); fit();
+  dispatchEvent(new Event('resize'));
+  addEventListener('resize', () => { const nudge = () => { if(mode === 'free') fyaw += 1e-5; else yaw += yaw > 0 ? -1e-5 : 1e-5; };   // redraw at the new frame size (the idle check only watches the camera)
+    nudge(); setTimeout(() => { fit(); renderer.setSize(CW(), CH(), false); camera.aspect = CW()/CH(); camera.updateProjectionMatrix(); nudge(); }, 200); });          // the canvas now sits in the frame: size the renderer to it
+  let last = performance.now(), lastTxt = '', parSet = false;
+  (function loop(now){
+    const dt = Math.min((now - last)/1000, .05); last = now;
+    if(ready && mode === 'rail' && !locked && !tour && (joy.x || joy.y)){      // guided: the joystick walks the route and turns
+      progT = Math.min(Math.max(progT + joy.y*dt*0.9, 0), stops.length-1); prog = progT - (progT - prog)*.5;
+      yaw = Math.max(-1.6, Math.min(1.6, yaw - joy.x*dt*1.4));
+    }
+    if(ready && rooms.length){
+      if(!parSet){ const cv = M('planCv'); if(cv && cv.height){ B.style.setProperty('--par', cv.width/cv.height); parSet = true; } }
+      const r = curRoomNow(), nx = order().find(x => roomStopIndex[x.id] > progT + .3);
+      const txt = [r ? pad(rooms.indexOf(r)) : '··', r ? r.name : (mode === 'free' ? 'Free walk' : 'Walking…'), nx ? nx.name + ' ›' : 'Start again ↺', mode, measureOn, !!tour].join('|');
+      if(txt !== lastTxt){ lastTxt = txt; const t = txt.split('|');
+        M('mRoomK').textContent = 'Room ' + t[0]; M('mRoom').textContent = t[1]; M('mNextV').textContent = t[2]; M('mVno').textContent = t[0];
+        M('mVsub').textContent = (r ? r.name : 'Route') + ' · NTS';
+        M('mFree').textContent = mode === 'free' ? 'Guided' : 'Free walk'; M('mFree').classList.toggle('on', mode === 'free');
+        M('mMeasure').classList.toggle('on', measureOn); M('mTour').classList.toggle('on', !!tour); M('mTour').textContent = tour ? 'Stop tour' : 'Tour'; }
+    }
+    requestAnimationFrame(loop);
+  })(last);
+}
+
 frame();
-addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', ()=>{ renderer.setSize(CW(), CH(), false); camera.aspect = CW()/CH(); camera.updateProjectionMatrix(); });
 </script>
 </body>
 </html>
