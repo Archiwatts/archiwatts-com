@@ -85,6 +85,45 @@
   body.free .prog{display:none}
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:12;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 16px;font:400 13px Jost;display:none}
   @media(max-width:760px){.tools{top:58px;bottom:auto;right:12px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}.tools .pill{min-width:0;padding:6px 11px;font-size:12px}}
+
+  /* ===== phone + tablet navigation (touch only): upright = swipe & step, sideways = joystick. On screen: close, Back, Next, Menu ===== */
+  #m,#mPanel,#mScrim{display:none}
+  body.touch #m{display:block}
+  body.touch .top,body.touch .tools,body.touch .hint,body.touch .rail,body.touch .prog,body.touch #tags{display:none!important}
+  .mb{font:500 14px Jost,system-ui,sans-serif;color:#f1eef4;background:rgba(28,27,30,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:0 14px;min-height:46px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .mb.next{background:#d84c74;border-color:#d84c74;color:#fff}
+  .mb.on{border-color:#d84c74;box-shadow:inset 0 -3px 0 #d84c74}
+  .mbar{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:10px;max-width:70vw}
+  .mbar .mb{width:40px;min-height:40px;padding:0;font-size:16px}
+  .mt{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);min-width:0}
+  .mt small{display:block;font:500 10px 'Roboto Mono',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  .mt b{display:block;font:500 16px Jost;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbot{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:7;display:flex;gap:8px}
+  .mbot .mb.back{width:52px;padding:0;font-size:20px}.mbot .mb.next{flex:1;font-size:15px}.mbot .mb.menu{width:74px}
+  body.free .mbot .back,body.free .mbot .next{display:none}body.free .mbot{left:auto}
+  /* the one menu: model, key plan (tap a room), render, tools */
+  #mScrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.35)}
+  #mPanel{position:fixed;left:0;right:0;bottom:0;z-index:9;max-height:88vh;overflow:auto;background:#262529;color:#f1eef4;border-top:1px solid #46434b;border-radius:14px 14px 0 0;padding:10px 14px max(16px,env(safe-area-inset-bottom))}
+  body.touch.mopen #mPanel,body.touch.mopen #mScrim{display:block}
+  #mPanel .grip{width:40px;height:4px;border-radius:2px;background:#5a5660;margin:0 auto 10px}
+  .mrow{display:flex;gap:6px;margin-bottom:10px}.mrow .mb{flex:1;min-height:42px;font-size:13px;background:#1c1b1e}
+  .mrow a.mb{text-decoration:none}.mrow .mb.next{background:#d84c74;border-color:#d84c74}
+  .mlab{font:500 10px 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#a39fa8;margin:2px 0 6px}
+  body.touch .plan{display:none!important}
+  body.touch #mPanel .plan{display:block!important;position:static;width:auto;max-width:min(100%,calc(46vh * var(--par,.6)));margin:0 auto 10px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.touch #mPanel .plan h4,body.touch #mPanel .plan small{display:none}
+  body.touch .pdot{width:30px;height:30px;font-size:13px}body.touch #mPanel .pdot span{display:block}
+  /* joystick */
+  body.touch #joy{background:rgba(28,27,30,.4);border-color:rgba(255,255,255,.3)}
+  body.free.touch #joy{bottom:calc(80px + env(safe-area-inset-bottom))}
+  @media (orientation:portrait){ body.touch:not(.free) #joy{display:none} }
+  @media (orientation:landscape){
+    body.touch #joy{display:block;left:max(24px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))!important;width:108px;height:108px}
+    .mbot{left:auto;width:min(360px,44vw)}
+    #mPanel{left:auto;top:0;width:min(380px,48vw);max-height:none;border-radius:14px 0 0 14px;border-top:0;border-left:1px solid #46434b;padding-top:14px}
+    #mPanel .grip{display:none}
+    body.touch #mPanel .plan{max-width:min(100%,calc(52vh * var(--par,.6)))}
+  }
 </style>
 </head>
 <body>
@@ -104,6 +143,18 @@
 </div>
 <div id="joy"><b></b></div>
 <div id="toast"></div>
+<div id="m" aria-label="Touch controls">
+  <div class="mbar"><button class="mb" id="mClose" hidden aria-label="Close walkthrough">✕</button><div class="mt"><small id="mSub"></small><b id="mRoom"></b></div></div>
+  <div class="mbot"><button class="mb back" id="mBack" aria-label="Back">‹</button><button class="mb next" id="mNext">Next ›</button><button class="mb menu" id="mMenu">Menu</button></div>
+</div>
+<div id="mScrim"></div>
+<div id="mPanel" role="dialog" aria-label="Walkthrough menu"><div class="grip"></div>
+  <div class="mlab">Model</div><div class="mrow" id="mModels"><a class="mb" data-h="a">Model A</a><a class="mb" data-h="b">Model B</a><a class="mb" data-h="c">Model C</a></div>
+  <div class="mlab">Key plan · tap a room</div><div id="mPlanSlot"></div>
+  <div class="mrow"><button class="mb next" id="mRender">Compare with render</button></div>
+  <div class="mrow"><button class="mb" id="mFree">Free walk</button><button class="mb" id="mMeasure">Measure</button><button class="mb" id="mTour">Tour</button></div>
+</div>
+
 <div class="hint" id="hint"><span id="hintTxt">Scroll to walk in · drag to look around</span><button id="back" title="Walk back">‹</button><button id="fwd" title="Walk forward">›</button></div>
 
 <div class="plan" id="plan" style="display:none"><h4><span>Key plan</span><span id="planOpt"></span></h4><div class="pw" id="pw"><canvas id="planCv"></canvas><div id="you"><i></i><b></b></div></div><small>Dot = you · numbers = rooms (click to go)</small></div>
@@ -836,7 +887,7 @@ function setMode(m){
   if(m === 'free'){ const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); fyaw = e.y; fpitch = Math.max(-1.2, Math.min(1.2, e.x)); }
   else { keys.clear(); joy.x = joy.y = 0; yaw = pitch = 0; }
   mode = m; document.body.classList.toggle('free', m==='free'); updateTools();
-  toast(m==='free' ? 'Free walk: W A S D to move, drag to look, Shift to run' : 'Back on the route: scroll to walk');
+  toast(TOUCH ? (m==='free' ? 'Free walk: joystick to move, drag to look' : 'Guided route: tap Next to walk') : (m==='free' ? 'Free walk: W A S D to move, drag to look, Shift to run' : 'Back on the route: scroll to walk'));
 }
 // touch joystick (shown in free walk on phones and tablets)
 { const J = $('joy'), K = J.firstElementChild; let jid = null;
@@ -1000,6 +1051,48 @@ function adaptQuality(now, drew){
   else if(avg < 18 && ++pfGood >= 3){ np = Math.min(PR_MAX, pr + 0.1); pfGood = 0; }
   if(Math.abs(np - pr) > 0.01){ renderer.setPixelRatio(np); renderer.setSize(innerWidth, innerHeight); }
 }
+
+/* ---------- phone + tablet navigation (body.touch) ---------- */
+if(TOUCH){
+  const M = id => document.getElementById(id), pad = i => String(i+1).padStart(2,'0'), B = document.body;
+  if(window.parent !== window) M('mClose').hidden = false;
+  M('mClose').onclick = () => { try{ window.parent.postMessage('wt-close', '*'); }catch(e){} };
+  document.querySelectorAll('#mModels a').forEach(a => { const u = new URLSearchParams(location.search); u.set('house', a.dataset.h); a.href = '?' + u; a.classList.toggle('on', a.dataset.h === house); });
+  M('mSub').textContent = 'S-104 · Model ' + house.toUpperCase();
+  M('mPlanSlot').appendChild(M('plan'));
+  const order = () => rooms.filter(r => roomStopIndex[r.id] != null).sort((a,b) => roomStopIndex[a.id]-roomStopIndex[b.id]);
+  const curRoomNow = () => mode === 'free' ? rooms.reduce((b,r) => { const d = camera.position.distanceTo(r.pos); return d < 3 && (!b || d < camera.position.distanceTo(b.pos)) ? r : b; }, null) : nearestRoom();
+  const target = () => { let best = null, bd = 1e9; order().forEach(r => { const d = Math.abs(progT - roomStopIndex[r.id]); if(d < bd){ bd = d; best = r; } }); return best; };
+  const menu = on => B.classList.toggle('mopen', on);
+  M('mMenu').onclick = () => menu(!B.classList.contains('mopen'));
+  M('mScrim').onclick = () => menu(false);
+  M('pw').addEventListener('click', e => { const d = e.target.closest('.pdot'); if(!d) return; e.stopPropagation(); menu(false); if(tour) stopTour(); if(mode === 'free') setMode('rail'); goRoom(d.dataset.id); }, true);
+  M('mNext').onclick = () => { if(locked) return; if(tour) stopTour(); const n = order().find(r => roomStopIndex[r.id] > progT + .3); if(n) goRoom(n.id); else progT = 0; };
+  M('mBack').onclick = () => { if(locked) return; if(tour) stopTour(); const b = order().reverse().find(r => roomStopIndex[r.id] < progT - .3); progT = b ? roomStopIndex[b.id] : 0; };
+  M('mRender').onclick = e => { menu(false); const r = curRoomNow() || target(); if(r){ if(mode === 'free') setMode('rail'); openRoom(r.id, e); } };
+  M('mFree').onclick = () => { menu(false); setMode(mode === 'free' ? 'rail' : 'free'); };
+  M('mMeasure').onclick = () => { menu(false); setMeasure(!measureOn); if(measureOn) toast('Measure: tap two points'); };
+  M('mTour').onclick = () => { menu(false); tour ? stopTour() : startTour(); };
+  let last = performance.now(), lastTxt = '', parSet = false;
+  (function loop(now){
+    const dt = Math.min((now - last)/1000, .05); last = now;
+    if(ready && mode === 'rail' && !locked && !tour && (joy.x || joy.y)){      // guided: joystick walks the route and turns
+      progT = Math.min(Math.max(progT + joy.y*dt*0.9, 0), stops.length-1); prog = progT - (progT - prog)*.5;
+      yaw = Math.max(-1.6, Math.min(1.6, yaw - joy.x*dt*1.4));
+    }
+    if(ready && rooms.length){
+      if(!parSet){ const cv = M('planCv'); if(cv && cv.height){ B.style.setProperty('--par', cv.width/cv.height); parSet = true; } }
+      const r = curRoomNow(), nx = order().find(x => roomStopIndex[x.id] > progT + .3);
+      const txt = [r ? pad(rooms.indexOf(r)) + ' ' + r.name : (mode === 'free' ? 'Free walk' : 'Walking…'), nx ? 'Next: ' + nx.name + ' ›' : 'Start again ↺', mode, measureOn, !!tour].join('|');
+      if(txt !== lastTxt){ lastTxt = txt; const t = txt.split('|');
+        M('mRoom').textContent = t[0]; M('mNext').textContent = t[1];
+        M('mFree').textContent = mode === 'free' ? 'Guided route' : 'Free walk'; M('mFree').classList.toggle('on', mode === 'free');
+        M('mMeasure').classList.toggle('on', measureOn); M('mTour').classList.toggle('on', !!tour); M('mTour').textContent = tour ? 'Stop tour' : 'Tour'; }
+    }
+    requestAnimationFrame(loop);
+  })(last);
+}
+
 frame();
 addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
 </script>
