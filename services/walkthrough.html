@@ -93,7 +93,7 @@
       });
       frame.insertBefore(ifr, poster);
     }
-    ifr.src = '../walkthrough/index.html?house=' + house;
+    ifr.src = '../walkthrough/index.html?v=2&house=' + house;
     poster.hidden = true; full.hidden = TOUCH || !(frame.requestFullscreen || frame.webkitRequestFullscreen);
     if(TOUCH){ frame.classList.add('wt-max'); document.body.classList.add('wt-lock'); }
   }
