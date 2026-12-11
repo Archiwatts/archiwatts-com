@@ -844,7 +844,7 @@ async function load(){
   // start now, while the city itself is being built, and each model is set up as soon as its bytes are in
   const dist = s => { const P = PLACE[s]; return P ? Math.hypot(P[0] - START[0], P[1] - START[1]) : 1e9; };
   const slugs = Object.keys(manifest).filter(k => !k.startsWith('__')).sort((a, b) => dist(a) - dist(b)); let done = 0;
-  const url = (s, m) => SMALL && m.phoneKb ? 'models/phone/' + s + '.glb?v=' + m.phoneKb : 'models/' + s + '.glb?v=' + m.kb;
+  const url = (s, m) => 'models/phone/' + s + '.glb?v=' + m.phoneKb;   // every screen uses the light copies; the uncut ones were removed to keep the site under GitHub Pages' 1 GB
   const bytes = {}, getBytes = s => bytes[s] || (bytes[s] = fetch(url(s, manifest[s])).then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }));
   { let i = 0; const next = () => { while (i < slugs.length && bytes[slugs[i]]) i++; if (i < slugs.length) getBytes(slugs[i++]).catch(() => {}).finally(next); };
     for (let k = 0; k < (SMALL ? 3 : 4); k++) next(); }
@@ -991,7 +991,7 @@ function veniceQuarter(root, g){   // Venice's own neighbours: models/venice-apa
 
 // MOE #1's park (dropped from the game model): Landscape, Paths and Water from the viewer's model, aligned on the obelisk
 async function addMoeSite(scene0, g, loader, gy){
-  const site = (await loader.loadAsync(SMALL ? 'models/phone/moe-site.glb?v=908' : 'models/moe-site.glb?v=1')).scene, box = (n) => { let b = null; n.updateMatrixWorld(true); n.traverse(o => { if (o.isMesh && /^Monument/.test(o.name) && !/_lod/.test(o.name)) b = new THREE.Box3().setFromObject(o); }); return b; };
+  const site = (await loader.loadAsync('models/phone/moe-site.glb?v=908')).scene, box = (n) => { let b = null; n.updateMatrixWorld(true); n.traverse(o => { if (o.isMesh && /^Monument/.test(o.name) && !/_lod/.test(o.name)) b = new THREE.Box3().setFromObject(o); }); return b; };
   const holder = new THREE.Group(); holder.add(site); g.add(holder); g.updateMatrixWorld(true);
   const a = box(scene0), v = box(site); if (!a || !v) { g.remove(holder); return; }
   const d = a.min.clone().sub(v.min), w0 = g.getWorldPosition(new THREE.Vector3()); holder.position.copy(g.worldToLocal(w0.add(d)));
