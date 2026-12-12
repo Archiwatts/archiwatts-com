@@ -9,7 +9,7 @@
     {"no": "A-000", "t": "Architecture", "href": "index.html#arch", "kids": [
       {"no": "A-001", "t": "Interactive projects", "href": "interactive/index.html"},
       {"no": "A-002", "t": "New collections", "href": "latest-additions.html"},
-      {"no": "A-100", "t": "Studies & Experiments", "href": "index.html#arch/studies", "kids": [
+      {"no": "A-100", "t": "Project Stories", "href": "index.html#arch/stories", "kids": [
         {"no": "A-101", "t": "A Moment in Monument", "href": "projects/winter-station-2027/index.html", "models": [["A Moment in Monument", "interactive/winter-station-2027/index.html"]]},
         {"no": "A-102", "t": "Net Zero School", "href": "Net-Zero-School/story.html", "models": [["Net Zero School", "Net-Zero-School/Net-Zero-School.html"]]},
         {"no": "A-103", "t": "Hive", "href": "Hive/story.html", "models": [["Hive", "Hive/Hive.html"]]},
@@ -273,7 +273,7 @@
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function sheetNo() { var e = document.querySelector('.aw-titleblock:not(.aw-tb-top) .aw-tb-no .aw-tb-v'); return e ? e.textContent.trim() : ''; }
   function make(scope, key) {
-    var h1 = scope.querySelector('h1'); if (!h1 || h1.closest('.cd-head') || scope.querySelector('.cd-head') || h1.closest('.model-title')) return;
+    var h1 = scope.querySelector('h1'); if (!h1 || h1.classList.contains('aw-nohead') || h1.closest('.cd-head') || scope.querySelector('.cd-head') || h1.closest('.model-title')) return;
     var eb = h1.previousElementSibling; if (eb && !/eyebrow|addition-tag/.test(eb.className)) eb = null;
     var no = sheetNo(), cfg = INFO[key] || INFO[no] || [0, 0, null];
     if (cfg[0]) no = cfg[0];

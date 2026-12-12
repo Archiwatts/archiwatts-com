@@ -29,7 +29,7 @@ const STORIES = [
   {title:'London Vertical Farm', sub:'Vertical farming studies.', href:'London-Vertical-Farm/story.html', img:'img/London-Vertical-Farm/renders/best-render.webp'},
   {title:'Early Studies & Experiments', sub:'First two years: design, hand drawings, CAD, and digital models.', href:'Early-Studies/index.html', badge:'ES'}
 ];
-/* Studies & Experiments, newest first (owner, 2026-12-08); sheet numbers match aw-nav.js */
+/* Project stories, newest first (owner, 2026-12-08); sheet numbers match aw-nav.js */
 const PROJECTS = [
   {title:'A-101 · A Moment in Monument', sub:'Winter Stations 2027 · interactive wall', href:'projects/winter-station-2027/index.html', img:'interactive/winter-station-2027/preview.webp'},
   {title:'A-102 · Net Zero School', sub:'Learning across a connected campus.', href:'Net-Zero-School/story.html', img:'img/Net-Zero-School/drafting/best-energy-model.webp'},
@@ -45,6 +45,11 @@ const PROJECTS = [
   {title:'A-112 · Computational Design Studies', sub:'Parametric tectonics.', href:'projects/computational-design-studies/index.html', badge:'CD'},
   {title:'A-113 · Early Studies & Experiments', sub:'First two years: design, hand drawings, CAD, and digital models.', href:'Early-Studies/index.html', badge:'ES'}
 ];
+/* STORY_PAGE, the Project Stories page (owner, 2026-12-12): one entry per project, with each version of Museum of Emotions and London Vertical Farm.
+   n sheet, t title, ty type, sl/sv second fact, lede highlight text, c concept, s story, m 3D model, cd card image, pn 3D panel image,
+   lg logo in img/project-logos, h/hp highlight image and position when it differs from the card, pos card position, plain = no -1200 copy.
+   Square footage is not on the site yet, so it shows "To add". */
+const STORY_PAGE = [{"n":"A-101","t":"A Moment in Monument","ty":"Competition entry · individual","sl":"Site","sv":"Winter shoreline, Toronto","lede":"What if a monument remembered everyone who touched it? Three perforated walls of sliding tubes stand on the winter shoreline. Visitors press into them with a hand or a shoulder and leave a temporary impression, so the wall is never finished.","c":"Walls of sliding tubes that keep the mark of every visitor.","s":"projects/winter-station-2027/index.html","m":"interactive/winter-station-2027/index.html","cd":"img/additions/studies-experiments/winter-station-2027/renders/render-wall-portrait.webp","pn":"interactive/winter-station-2027/preview-hd.webp","lg":"winter-station-2027.svg","h":"img/arch-index/stories-monument-wall.webp","hp":"100% 50%","plain":1},{"n":"A-102","t":"Net Zero School","ty":"K–12 net zero school","sl":"Location","sv":"Coral Gables, Florida","lede":"A K–12 school proposal for the Henry S. West Laboratory School, with separate learning buildings linked by paths, ramps and shared courtyards, designed to produce as much energy as it uses.","c":"Linked learning buildings that make as much energy as they use.","s":"Net-Zero-School/story.html","m":"Net-Zero-School/Net-Zero-School.html","cd":"img/Net-Zero-School/renders/views-2.webp","pn":"img/tiles/net-zero-school-800.webp","lg":"net-zero-school.svg"},{"n":"A-103","t":"Hive","ty":"Mixed-use capstone","sl":"Location","sv":"2301 NW 33rd Ave, Miami","lede":"A capstone proposal that connects a neighborhood edge, residences and a canal-side public realm, with an elevated shared landscape lifted above the street.","c":"A shared landscape lifted above the street.","s":"Hive/story.html","m":"Hive/Hive.html","cd":"img/Hive/renders/best-render-capstone-front-view.webp","pn":"img/tiles/hive-800.webp","lg":"hive.webp"},{"n":"A-104","t":"Tranquil River","ty":"Sanctuary · design-build","sl":"Location","sv":"Kikuletwa, Tanzania","lede":"Tranquil Oasis is a sequence of shelter and openness along the turquoise water of Kikuletwa Hot Springs, from a public sanctuary through transitional tunnels to an intimate one.","c":"Shelter and openness along a hot spring, held by timber ribs.","s":"Tranquil-River/story.html","m":"Tranquil-River/Tranquil-River.html","cd":"img/Tranquil-River/renders/best-render.webp","pn":"img/tiles/tranquil-river-800.webp","lg":"tranquil-river.png"},{"n":"A-105","t":"Venice Apartments","ty":"Residential block","sl":"Location","sv":"Venetian canal, Venice","lede":"A residential block on a Venetian canal, designed with Annsley Barton and Emel Yilmaz in ARC305. The main apartment is the middle building, with the louvered entrance and the side-gate entry.","c":"A louvered apartment block on a Venetian canal.","s":"projects/venice-redesign/index.html","m":"interactive/venice-apartments/index.html","cd":"img/additions/studies-experiments/venice-redesign/renders/venice-courtyard-03.webp","pn":"interactive/venice-apartments/preview.webp","lg":"venice-apartments.svg"},{"n":"A-106","t":"North Beach Youth Center","ty":"Youth community center","sl":"Location","sv":"North Beach, Miami","lede":"A youth community center in North Beach, Miami, from the ARC306 integrated design studio at the University of Miami, studied through cross ventilation, sun and structure.","c":"Tropical design shaped by cross ventilation, sun and structure.","s":"projects/north-beach-youth-center/index.html","m":"interactive/north-beach-youth-center/index.html","cd":"img/additions/studies-experiments/north-beach-youth-center/render/2-5-23-ext-render.webp","pn":"interactive/north-beach-youth-center/preview.webp","lg":"north-beach-youth-center.png"},{"n":"A-107 · V1","t":"Museum of Emotions, Version 1","ty":"Museum · experiential space","sl":"Study","sv":"Version 1 of 3","lede":"The first of three studies of a museum built around emotion, developed through drawings, renders and presentation boards.","c":"Version 1: drawings, renders and presentation boards.","s":"projects/museum-of-emotions/index.html#version-1-drawings","m":"interactive/museum-of-emotions/index.html","cd":"img/additions/studies-experiments/museum-of-emotions/version-1/renders/heaven-view-test-2.webp","pn":"interactive/museum-of-emotions/preview.webp","lg":"museum-of-emotions.png"},{"n":"A-107 · V2","t":"Museum of Emotions, Version 2","ty":"Museum · experiential space","sl":"Study","sv":"Version 2 of 3","lede":"The second study of a museum built around emotion, developed through drawings, renders and an animation.","c":"Version 2: drawings, renders and an animation.","s":"projects/museum-of-emotions/index.html#version-2-drawings","m":"interactive/museum-of-emotions/index.html","cd":"img/additions/studies-experiments/museum-of-emotions/version-2/renders/view1-1.webp","pn":"interactive/museum-of-emotions/preview.webp","lg":"museum-of-emotions.png"},{"n":"A-107 · V3","t":"Museum of Emotions, Version 3","ty":"Museum · experiential space","sl":"Study","sv":"Version 3 of 3","lede":"The third study of a museum built around emotion, the Evo Cube, developed through drawings and renders.","c":"Version 3, the Evo Cube, in drawings and renders.","s":"projects/museum-of-emotions/index.html#version-3-drawings","m":"interactive/museum-of-emotions/index.html","cd":"img/additions/studies-experiments/museum-of-emotions/version-3/renders/01-pos-temp.webp","pn":"img/additions/studies-experiments/museum-of-emotions/version-3/drawings/evo-cube-axo-1200.webp","lg":"museum-of-emotions.png"},{"n":"A-108 · V1","t":"London Vertical Farm, Version 1","ty":"Vertical farm","sl":"Location","sv":"London, UK","lede":"The first design version of a vertical farm in London: a tapering tower with stacked growing floors and its own 3D model.","c":"Version 1: a tapering tower of stacked growing floors.","s":"London-Vertical-Farm/story.html","m":"interactive/london-vertical-farm-v1/index.html","cd":"interactive/london-vertical-farm-v1/preview.webp","pn":"interactive/london-vertical-farm-v1/preview.webp","lg":"london-vertical-farm.png"},{"n":"A-108 · V2","t":"London Vertical Farm, Version 2","ty":"Vertical farm","sl":"Location","sv":"London, UK","lede":"The second design version of a vertical farm in London: a group of glass cylinder towers, with its own 3D model.","c":"Version 2: a group of glass cylinder towers.","s":"London-Vertical-Farm/story.html","m":"interactive/london-vertical-farm-v2/index.html","cd":"interactive/london-vertical-farm-v2/preview.webp","pn":"interactive/london-vertical-farm-v2/preview.webp","lg":"london-vertical-farm.png"},{"n":"A-109","t":"Allure Waterways","ty":"Pool deck redesign","sl":"Site","sv":"Allure of the Seas, deck 8","lede":"A redesign of the pool deck on Royal Caribbean's Allure of the Seas for ARC409: a water tank on deck 8, with a ramp and elevators that carry guests down through the water.","c":"A water tank on deck 8 that guests ride down through.","s":"projects/allure-of-the-sea/index.html","m":"interactive/allure-waterways/index.html","cd":"img/additions/studies-experiments/allure-of-the-sea/renders/tank-ramp-perspective.webp","pn":"interactive/allure-waterways/preview.webp","lg":"allure.png","plain":1},{"n":"A-110","t":"Wheels on Water","ty":"Floating home · accessibility","sl":"Program","sv":"Aqua therapy, living, helm","lede":"A two-level houseboat designed for wheelchair users, with an aqua therapy pool at its center, a fold-down boarding ramp and a lift between the decks.","c":"A two-level houseboat for wheelchair users, around a therapy pool.","s":"projects/wheels-on-water/index.html","m":"interactive/wheels-on-water/index.html","cd":"img/additions/studies-experiments/wheels-on-water/pdf-slides/wheels-on-water/page-003.webp","pn":"interactive/wheels-on-water/preview-800.webp","lg":"wheels-on-water.svg"},{"n":"A-111","t":"Phalanstery","ty":"Architectural representation","sl":"Place","sv":"New Harmony, Indiana","lede":"A bounded urban composition of towers, courts, water and an elliptical building, linked by a circular route and read through color.","c":"Towers, courts and water bound in one frame, read through color.","s":"Phalanstery/story.html","m":"Phalanstery/Phalanstery.html","cd":"img/Phalanstery/renders/best-render-phalanstery-17.webp","pn":"img/tiles/phalanstery-800.webp","lg":"phalanstery.svg"},{"n":"A-112","t":"Computational Design Studies","ty":"Parametric studies","sl":"Course","sv":"ARC556","lede":"Studies that grow form from a simple rule, such as dividing a line, setting circle radii along it and lofting them into a funnel.","c":"Form grown from a simple rule, like circles lofted into a funnel.","s":"projects/computational-design-studies/index.html","m":"","cd":"img/additions/studies-experiments/computational-design-studies/homework-1.webp","pn":"img/arch-index/stories-computational.webp","lg":"computational-design-studies.svg","pos":"30% 50%"},{"n":"A-113","t":"Early Studies & Experiments","ty":"Design studios · drawing","sl":"Work","sv":"Hand drawing, CAD, Revit","lede":"The first two years: design studios, hand drawing, CAD and early digital models, from a golden ratio study to a church of light and a lifeguard tower.","c":"First studios, from a golden ratio study to a church of light.","s":"Early-Studies/index.html","m":"","cd":"img/studies-and-experiments/first-2-years/design-one/design1-golden-ratio/page-01.webp","pn":"img/studies-and-experiments/first-2-years/design-one/axonometric-drawing-1-800.webp","lg":"early-studies.svg"}];
 const GALLERIES = [
   {title:'New project collections', sub:'Latest drawings, renders, and presentations.', href:'latest-additions.html', badge:'NEW'},
   {title:'North Beach Youth Center', sub:'Drawings and studies', href:'projects/north-beach-youth-center/index.html', img:'interactive/north-beach-youth-center/preview.webp?v=c5'},
@@ -55,14 +60,25 @@ const GALLERIES = [
   {title:'Winter Station 2027', sub:'Drawings, presentation, and project PDF', href:'projects/winter-station-2027/index.html', img:'interactive/winter-station-2027/preview.webp'},
   {title:'Computational Design Studies', sub:'Drawings and studies', href:'projects/computational-design-studies/index.html', badge:'CD'}
 ];
+/* Architecture tabs (owner, 2026-12-11): each tab opens the full page for its section; only Stories stays on this page */
 const CATS = [
-  ['interactive','Interactive','Enter the work. Walk through the models in 3D.'],
-  ['studies','Studies','Project stories and the ideas behind them.'],
-  ['drafting','Drafting','Plans, sections, and the discipline of drawing.'],
-  ['practice','Consulting','Work shaped by real sites and collaboration.'],
-  ['renders','Renders','Light, material, and atmosphere.'],
-  ['fabrication','Fabrication','From drawings to objects and material studies.'],
-  ['portfolio','Portfolio','Collected architectural work, organized by year.']
+  ['interactive','Interactive','interactive/index.html'],
+  ['stories','Stories','#arch/stories'],
+  ['drafting','Drafting','galleries/drafting.html'],
+  ['practice','Consulting','galleries/practice.html'],
+  ['renders','Renders','galleries/renders.html'],
+  ['fabrication','Fabrication','galleries/fabrication.html'],
+  ['portfolio','Portfolio','galleries/portfolio.html']
+];
+/* Architecture overview (A-000, mockup 9): one highlighted 3D project with the rest as a list, then one column per section */
+const HERO = {title:'North Beach Youth Center', href:'interactive/north-beach-youth-center/index.html', img:'img/additions/studies-experiments/north-beach-youth-center/render/2-5-23-ext-render.webp', alt:'North Beach Youth Center from the street at dusk'};
+const COLS = [
+  {h:'Stories', title:'Tranquil River', sub:'A hidden spring. A timber ribcage.', href:'Tranquil-River/story.html', img:'img/Tranquil-River/renders/best-render.webp', all:'View all stories', allHref:'#arch/stories'},
+  {h:'Drafting', title:'UBC Tallwood House', sub:'Column to column connection', href:'galleries/drafting.html#project-ubc-tallwood-house', img:'img/arch-index/drafting-ubc-column.webp', plain:true, pos:'50% 40%', all:'View all drawing sets', allHref:'galleries/drafting.html'},
+  {h:'Consulting', title:'Design360', sub:'Design consulting, 2022', href:'galleries/practice.html#project-design360', img:'img/Design360/renders/best-render-zoom-action.webp', all:'View all consulting work', allHref:'galleries/practice.html'},
+  {h:'Renders', title:'Hive', sub:'Capstone · Miami, Florida', href:'galleries/renders.html', img:'img/Hive/renders/best-render-capstone-front-view.webp', all:'View all renders', allHref:'galleries/renders.html'},
+  {h:'Fabrication', title:'Standing Desk', sub:'Built and tested in the shop', href:'galleries/fabrication.html#project-standing-desk', img:'img/arch-index/fabrication-standing-desk.webp', plain:true, pos:'22% 50%', all:'View all fabrication', allHref:'galleries/fabrication.html'},
+  {h:'Portfolio', title:'2024 Portfolio', sub:'Collected architectural work', href:'galleries/portfolio.html#year-2024', img:'img/arc-portfolio/2024/page-01.webp', contain:true, all:'View all portfolio books', allHref:'galleries/portfolio.html'}
 ];
 /* Hidden Gems City entry (second card on desktop, first on phones) */
 const CITY_URL = 'game/window.html';
@@ -83,7 +99,7 @@ const copyOf = (s, w) => s.replace(/\.(webp|jpe?g|png)(\?[^#]*)?$/i, '-' + w + '
 const hasCopies = s => /^(img|portfolio-assets)\/[^?#]+\.(webp|jpe?g)(\?v=[\w.-]+)?$/i.test(s) && !/\/logos\/|^img\/share\//.test(s);
 const srcset = (s, sizes) => hasCopies(s) ? ` srcset="${copyOf(s, 800)} 800w, ${/^img\/tiles\//.test(s) ? '' : copyOf(s, 1200) + ' 1200w, '}${s} ${/^img\/tiles\//.test(s) ? 1000 : 2048}w" sizes="${sizes}"` : '';
 const phoneMedia = matchMedia('(max-width:900px)').matches;
-const img = (src, alt, extra = '') => `<img src="${src}"${srcset(src, '(max-width:760px) 100vw, 40vw')} alt="${alt}" loading="lazy" decoding="async" ${extra}>`;
+const img = (src, alt, extra = '', sizes = '(max-width:760px) 100vw, 40vw') => `<img src="${src}"${srcset(src, sizes)} alt="${alt}" loading="lazy" decoding="async" ${extra}>`;
 
 const modelTile = p => `<article class="tile">
 <a class="thumb" href="${p.href || p.id + '/' + p.id + '.html'}" aria-label="${p.title}: explore in 3D" tabindex="-1">${img(p.img, p.title + ' 3D model')}</a>
@@ -108,23 +124,29 @@ const linkRow = r => row(r.title, r.sub, r.img ? img(r.img, '') : (r.badge || ''
 
 const tileLink = (href, src, alt, title, sub) => `<a class="tile" href="${href}"><span class="thumb">${img(src, alt)}</span><span class="body"><h3>${title}</h3><small>${sub}</small></span></a>`;
 
+const threeD = [...MAIN.filter(p => p.title !== HERO.title).map(p => ({title:p.title, href:p.href || p.id + '/' + p.id + '.html'})),
+  ...MORE.map(p => ({title:p.title.replace(' · Version ', ' '), href:p.href || `interactive/${p.slug}/index.html`}))];
+const colCard = c => `<div class="ov-col"><h3>${c.h}</h3><a class="ov-card${c.contain ? ' contain' : ''}" href="${c.href}"><span class="ov-fr">${c.plain ? `<img src="${c.img}" alt="${c.title}" loading="lazy" decoding="async">` : img(c.img, c.title, '', '(max-width:760px) 50vw, 25vw')}<span class="ov-cap"><b>${c.title}</b><small>${c.sub}</small></span></span></a><a class="ov-go" href="${c.allHref}">${c.all} →</a></div>`;
 const panels = {
-  interactive: () => `<div class="models">${MAIN.map(modelTile).join('')}</div>
-<h3 class="sec">More 3D studies</h3><div class="rows">${MORE.map(moreRow).join('')}</div>
-<p style="margin-top:20px"><a class="go" href="interactive/index.html">All interactive projects →</a></p>`,
-  studies: () => `<h3 class="sec" style="margin-top:0">Projects · newest first</h3><div class="rows">${PROJECTS.map(linkRow).join('')}</div>
-<h3 class="sec">Also</h3><div class="rows">${linkRow(GALLERIES[0])}</div>`,
-  drafting: () => `<a class="go" href="galleries/drafting.html">Open the full drafting set →</a><h3 class="sec">Residential drawing sets</h3><div class="models drafting-sets">${tileLink('galleries/drafting.html#project-house-01','img/Residential-Drawings/sheets-v2/house-01-v2-a-000.webp','Dover cover sheet','Dover','<span class="no">A-201</span> Courtyard house with pool · 15 sheets')}${tileLink('galleries/drafting.html#project-house-02','img/Residential-Drawings/sheets-v2/house-02-v2-a-000.webp','Villa 1000 cover sheet','Villa 1000','<span class="no">A-202</span> Courtyard villa with pool · 9 sheets')}${tileLink('galleries/drafting.html#project-house-03','img/Residential-Drawings/sheets-v2/house-03-v2-a-000.webp','Lombardi cover sheet','Lombardi','<span class="no">A-203</span> Residence with design options · 10 sheets')}${tileLink('galleries/drafting.html#project-house-04','img/Residential-Drawings/sheets-v2/house-04-v2-a-000.webp','Vega cover sheet','Vega','<span class="no">A-204</span> Residence with pool · 9 sheets')}${tileLink('galleries/drafting.html#project-house-05','img/Residential-Drawings/sheets-v2/house-05-v2-a-000.webp','Tarsha cover sheet','Tarsha','<span class="no">A-205</span> Single-family residence · 8 sheets')}${tileLink('galleries/drafting.html#project-house-06','img/Residential-Drawings/sheets-v2/house-06-v2-a-000.webp','Palmetto Series cover sheet','Palmetto Series','<span class="no">A-206</span> Three home models, one lot · 7 sheets')}</div><h3 class="sec">Details and timber case studies</h3><div class="models drafting-sets"><a class="tile" href="galleries/drafting.html#project-construction-details"><span class="thumb"><img src="img/books/construction-details/page-01.webp" alt="Construction Details cover sheet" loading="lazy"></span><span class="body"><h3>Construction Details</h3><small><span class="no">A-207</span> Wall sections and assemblies · 11 sheets</small></span></a>${tileLink('galleries/drafting.html#project-cantilever-barn','img/Cantilever-Barn/sheets/cantilever-barn-a-000.webp','Cantilever Barn cover sheet','Cantilever Barn','<span class="no">A-208</span> Log notching and framing · 5 sheets')}${tileLink('galleries/drafting.html#project-ubc-tallwood-house','img/UBC-Tallwood-House/sheets/ubc-tallwood-house-a-000.webp','UBC Tallwood House cover sheet','UBC Tallwood House','<span class="no">A-209</span> Mass-timber column connections · 6 sheets')}${tileLink('galleries/drafting.html#project-redfox-commons','img/Redfox-Commons/sheets/redfox-commons-a-000.webp','Redfox Commons cover sheet','Redfox Commons','<span class="no">A-210</span> Wall, roof and eave assembly · 5 sheets')}</div>`,
-  practice: () => `<a class="go" href="galleries/practice.html">Open the consulting gallery →</a>
-<div class="models">${tileLink('galleries/practice.html','img/Design360/renders/best-render-zoom-action.webp','Design360 project view','Design360','Design consultant, Aug. – Sep. 2022')}</div>`,
-  renders: () => `<a class="go" href="galleries/renders.html">Open the renders gallery →</a>
-<div class="models">${[['Hive','img/Hive/renders/best-render-capstone-front-view.webp'],['Tranquil-River','img/Tranquil-River/renders/best-render.webp'],['Phalanstery','img/Phalanstery/renders/best-render-phalanstery-17.webp']].map(([id,src]) => { const t = id.replace('-', ' '); return tileLink(id + '/story.html#gallery', src, t + ' render', t, 'View renders'); }).join('')}</div>`,
-  fabrication: () => `<a class="go" href="galleries/fabrication.html">Open the fabrication gallery →</a>
-<div class="models">${tileLink('galleries/fabrication.html','img/Table-X/drafting/table-drawings.webp','Table X drawings','Table X','Fabrication drawings')}
-${tileLink('galleries/fabrication.html','img/Standing-Desk/drafting/desk-drawings.webp','Standing desk drawings','Standing Desk','Fabrication drawings')}</div>`,
-  portfolio: () => `<a class="go" href="galleries/portfolio.html">Open the architectural portfolio →</a>
-<div class="models">${tileLink('galleries/portfolio.html','img/arc-portfolio/2024/page-01.webp','Architectural portfolio 2024','2024 Portfolio','Collected work')}
-${tileLink('galleries/portfolio.html#year-2020','img/arc-portfolio/2020/page-01.webp','Architectural portfolio 2020','2020 Portfolio','Collected work')}</div>`
+  overview: () => `<h2 class="ov-h">Interactive</h2>
+<div class="ov-inter"><a class="ov-hero" href="${HERO.href}"><span class="ov-fr">${img(HERO.img, HERO.alt, 'fetchpriority="high"', '(max-width:1000px) 100vw, 66vw').replace(' loading="lazy"', '')}<span class="ov-cap"><span class="ov-k">Highlighted project</span><b>${HERO.title}</b></span></span></a>
+<div class="ov-all"><h3>View all projects</h3><p>${threeD.length} more projects to explore in 3D</p><ul class="ov-list">${threeD.map(p => `<li><a href="${p.href}">${p.title}</a></li>`).join('')}</ul><a class="ov-go" href="interactive/index.html">View all projects →</a></div></div>
+<div class="ov-cols">${COLS.map(colCard).join('')}</div>`,
+  stories: () => {
+    const d = STORY_PAGE[0], lg = f => `img/project-logos/${f}`;
+    const cardImg = e => e.plain ? `<img src="${e.cd}" alt="${e.t}" loading="lazy" decoding="async"${e.pos ? ` style="object-position:${e.pos}"` : ''}>` : img(e.cd, e.t, e.pos ? `style="object-position:${e.pos}"` : '', '(max-width:600px) 50vw, (max-width:1000px) 33vw, 30vw');
+    return `<h2 class="ov-h">Project stories</h2><p class="st-sub">${new Set(STORY_PAGE.map(e => e.n.slice(0, 5))).size} projects · ${STORY_PAGE.length} entries · newest first</p>
+<div class="st-feat" id="stFeat">
+<a class="st-hero" id="stHero" href="${d.s}"><span class="st-fr"><img id="stImg" src="${d.h || d.cd}" alt="${d.t}" fetchpriority="high" decoding="async" style="object-position:${d.hp || d.pos || ''}"></span></a>
+<div class="st-about"><span class="ov-k" id="stK">Highlighted project · ${d.n}</span><div class="st-tl"><img id="stLogo" src="${lg(d.lg)}" alt=""><h3 id="stT">${d.t}</h3></div>
+<p id="stLede">${d.lede}</p>
+<div class="st-facts"><div><span class="st-mono">Type</span><b id="stTy">${d.ty}</b></div><div><span class="st-mono" id="stSl">${d.sl}</span><b id="stSv">${d.sv}</b></div><div><span class="st-mono">Sq ft</span><b class="st-tbd">To add</b></div></div>
+<div class="st-axo" id="stPanel" role="img" aria-label="3D model view" style="background-image:url('${d.pn}')"></div>
+<div class="st-links"><a class="ov-go" id="stStory" href="${d.s}">Read the story →</a><a class="ov-go" id="st3d" href="${d.m}">Explore in 3D →</a></div></div>
+<nav class="st-list" aria-label="All project stories"><h3>All projects</h3><ul id="stList">${STORY_PAGE.map((e, i) => `<li><a href="${e.s}" data-i="${i}"${i ? '' : ' class="on"'}><img src="${lg(e.lg)}" alt=""><span><i>${e.n}</i>${e.t}</span></a></li>`).join('')}</ul></nav>
+</div>
+<div class="st-grid">${STORY_PAGE.map(e => `<div class="st-story"><a class="st-card" href="${e.s}"><span class="st-fr">${cardImg(e)}</span></a><div class="st-desc"><div class="st-dh"><img src="${lg(e.lg)}" alt="${e.t} logo" loading="lazy"><div><i>${e.n}</i><b>${e.t}</b></div></div><dl><dt>Type</dt><dd>${e.ty}</dd><dt>Sq ft</dt><dd class="st-tbd">To add</dd><dt>Concept</dt><dd>${e.c}</dd></dl></div></div>`).join('')}</div>`;
+  }
 };
 
 /* ---------- build ---------- */
@@ -152,7 +174,7 @@ $('cards').innerHTML = CARDS.map(c => `<article class="card${c.wide ? ' wide' : 
           : `<img class="${c.contain ? 'contain' : ''}" src="${c.poster}"${srcset(c.poster, '(max-width:760px) 100vw, 60vw')} alt="${c.title} preview" loading="lazy">`}</div>
 <div class="cap"><b>${c.title}</b><span>${c.sub}</span></div></a>${c.video ? '<button class="vt" type="button">Pause preview</button>' : ''}</article>`).join('');
 
-$('tabs').innerHTML = CATS.map(([id, t]) => `<li><a href="#arch/${id}" data-c="${id}">${t}</a></li>`).join('');
+$('tabs').innerHTML = CATS.map(([id, t, href]) => `<li><a href="${href}" data-c="${id}">${t}</a></li>`).join('');
 /* phones: the category strip scrolls sideways; fade the edge that has more tabs behind it, and keep the current tab in view */
 const tabs = $('tabs');
 function tabEdges() {
@@ -170,7 +192,27 @@ function showTab(cat) {
 const reducedMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 tabs.addEventListener('scroll', tabEdges, {passive: true});
 addEventListener('resize', tabEdges, {passive: true});
-$('panels').innerHTML = CATS.map(([id, t, d]) => `<section class="panel" id="cat-${id}" aria-label="${t}" hidden><h2>${t}</h2><p class="lede">${d}</p>${panels[id]()}</section>`).join('');
+$('panels').innerHTML = `<section class="panel ov" id="cat-overview" aria-label="Architecture overview" hidden>${panels.overview()}</section><section class="panel" id="cat-stories" aria-label="Project stories" hidden>${panels.stories()}</section>`;
+
+/* Project Stories: pointing at (or focusing) a name in the list shows that project in the highlight until another is chosen; a click or tap opens its story */
+{
+  const F = $('stFeat'); let cur = 0, t;
+  const show = k => {
+    if (k === cur) return; cur = k; const d = STORY_PAGE[k];
+    document.querySelectorAll('#stList a').forEach((a, i) => a.classList.toggle('on', i === k));
+    F.classList.add('swap'); clearTimeout(t);
+    t = setTimeout(() => {
+      const im = $('stImg'), src = d.h || d.cd;
+      im.src = d.plain || !hasCopies(src) ? src : copyOf(src, 1200); im.alt = d.t; im.style.objectPosition = d.hp || d.pos || '';
+      $('stK').textContent = 'Highlighted project · ' + d.n; $('stT').textContent = d.t; $('stLogo').src = 'img/project-logos/' + d.lg;
+      $('stLede').textContent = d.lede; $('stTy').textContent = d.ty; $('stSl').textContent = d.sl; $('stSv').textContent = d.sv;
+      const pa = $('stPanel'); pa.hidden = !d.pn; if (d.pn) pa.style.backgroundImage = `url('${d.pn}')`;
+      $('stHero').href = $('stStory').href = d.s; const m = $('st3d'); m.hidden = !d.m; if (d.m) m.href = d.m;
+      F.classList.remove('swap');
+    }, reducedMotion() ? 0 : 160);
+  };
+  document.querySelectorAll('#stList a').forEach(a => { const k = +a.dataset.i; a.addEventListener('mouseenter', () => show(k)); a.addEventListener('focus', () => show(k)); });
+}
 
 /* ---------- videos ---------- */
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
@@ -206,13 +248,17 @@ function route() {
   const hash = location.hash.slice(1);
   if (!hash && skipIntro) { history.replaceState(null, '', location.pathname + location.search + '#home'); return route(); }
   if (!hash) { body.classList.remove('docked'); window.AW && AW.close(); body.dataset.v = 'intro'; syncVideos(); return; }
-  const [r, sub] = hash.split('/');
+  const [r, sub0] = hash.split('/');
+  /* old tab links: #arch/studies is now #arch/stories; the other tabs now have pages of their own */
+  const sub = sub0 === 'studies' ? 'stories' : sub0;
+  const away = r === 'arch' && CATS.find(c => c[0] === sub && !c[2].startsWith('#'));
+  if (away) { location.replace(away[2]); return; }
   const v = r === 'arch' ? 'arch' : (r === 'about' || r === 'contact') ? 'about' : 'home';
   body.classList.add('docked');
   window.AW && AW.close();
   body.dataset.v = v;
   for (const [k, el] of Object.entries(views)) { el.hidden = k !== v; el.inert = k !== v; }
-  const cat = CATS.some(c => c[0] === sub) ? sub : 'interactive';
+  const cat = sub === 'stories' ? 'stories' : 'overview';
   document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'cat-' + cat);
   document.querySelectorAll('[data-c]').forEach(a => { if (v === 'arch' && a.dataset.c === cat) a.setAttribute('aria-current', a.closest('#links') ? 'page' : 'true'); else a.removeAttribute('aria-current'); });
   if (v === 'arch') showTab(cat);

@@ -1,0 +1,115 @@
+/* Interactive projects page (owner, 2026-12-12): same layout as Project Stories.
+   Highlighted 3D model (Hive, shown as a looping orbit of the live model), its facts and a render,
+   a list of every 3D model on the right, then cards 5 per row. */
+.ip-page{--mute:var(--aw-mute,#c9c4d0);--tile:var(--aw-tile,#d4d2d6)}
+.ip-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 18px}
+.ip-h{margin:0 0 6px;font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:.02em;line-height:1.1}
+.ip-sub{margin:0!important;color:var(--mute);font-family:"Roboto Mono",monospace;font-size:12px;letter-spacing:.06em}
+.ip-tour{transition:transform .2s}
+.ip-tour:hover{transform:scale(1.05)}
+.ip-k{display:block;font-family:"Roboto Mono",monospace;font-size:13px;letter-spacing:.08em;color:var(--aw-pink-text,#f07a9c)}
+.ip-b3{position:absolute;left:10px;top:10px;z-index:2;background:rgba(20,19,22,.85);color:var(--aw-pink-text,#f07a9c);font-family:"Roboto Mono",monospace;font-size:11px;letter-spacing:.08em;padding:3px 7px;border-radius:3px;pointer-events:none}
+.ip-nologo{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border:1px solid #4d4953;border-radius:4px;font-size:12px}
+.ip-dh .ip-nologo{width:34px;height:34px;font-size:15px}
+.ip-tl img[hidden]{display:none}
+.ip-fit .ip-fr img{object-fit:contain;background:#fff}
+.ip-about h2{font-weight:800}
+.ip-list h2{font-weight:700}
+.ip-more{margin-top:44px}
+.ip-sub{margin:-8px 0 16px;color:var(--mute);font-family:"Roboto Mono",monospace;font-size:12px;letter-spacing:.06em}
+.ip-mono{font-family:"Roboto Mono",monospace;font-size:11px;letter-spacing:.06em;color:#a8a2b0}
+.ip-tbd{color:#a8a2b0!important;font-style:italic}
+.ip-fr{position:absolute;inset:0;overflow:hidden;background:var(--tile);border:2px solid #93475f;transition:left .35s ease,right .35s ease,border-color .35s,box-shadow .35s}
+.ip-fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ip-feat{display:flex;align-items:stretch}
+.ip-hero{flex:0 0 calc((100% - 70px) / 6 * 2 + 14px);position:relative;display:block;min-height:600px;z-index:1;transition:flex-basis .35s ease}
+.ip-hero:hover,.ip-hero:focus-visible{flex-basis:calc((100% - 70px) / 6 * 2 + 94px);z-index:6}
+.ip-hero .ip-fr{border-right:0;border-radius:6px 0 0 6px}
+.ip-hero:hover .ip-fr,.ip-hero:focus-visible .ip-fr{border-color:var(--aw-pink-text,#f07a9c);box-shadow:0 0 18px rgba(240,122,156,.4)}
+.ip-about{flex:1 1 0;min-width:0;display:flex;flex-direction:column;border:2px solid #93475f;border-right:0;background:#141316;padding:22px 24px;position:relative;z-index:2}
+.ip-feat:has(.ip-hero:hover) .ip-about,.ip-feat:has(.ip-hero:focus-visible) .ip-about{border-left-color:var(--aw-pink-text,#f07a9c)}
+.ip-tl{display:flex;align-items:center;gap:14px}
+.ip-tl img{width:52px;height:52px;object-fit:contain;flex:none}
+.ip-about h2{margin:4px 0 8px;font-size:clamp(26px,3.2vw,38px);line-height:1.02}
+.ip-about p{margin:0 0 14px;font-size:16px;max-width:62ch}
+.ip-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #3a3640;border-bottom:1px solid #3a3640;margin:0 0 16px}
+.ip-facts div{padding:8px 10px 8px 0}
+.ip-facts b{display:block;font-size:14px;font-weight:600}
+.ip-axo{flex:1;min-height:160px;background:#fbfaf8 center/cover no-repeat;border-radius:4px;margin-bottom:16px}
+.ip-axo[hidden]{display:none}
+.ip-links{display:flex;gap:26px;flex-wrap:wrap}
+.ip-links [hidden]{display:none}
+#ipImg,.ip-about p,.ip-about h2,.ip-facts b,.ip-axo{transition:opacity .25s}
+.ip-feat.swap #ipImg,.ip-feat.swap .ip-about p,.ip-feat.swap .ip-about h2,.ip-feat.swap .ip-facts b,.ip-feat.swap .ip-axo{opacity:0}
+.ip-list{flex:0 0 calc((100% - 70px) / 6 + 30px);border:2px solid #93475f;border-radius:0 6px 6px 0;background:#141316;padding:14px 12px;display:flex;flex-direction:column;position:relative;z-index:2}
+.ip-list h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
+.ip-list ul{liip-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+.ip-list li{border-top:1px solid #3a3640;flex:1;display:flex}
+.ip-list li:laip-child{border-bottom:1px solid #3a3640}
+.ip-list a{display:flex;align-items:center;gap:9px;padding:4px 2px;font-size:12.5px;font-weight:600;line-height:1.15;text-decoration:none;transition:transform .2s,color .2s;transform-origin:left center;width:100%}
+.ip-list a img{width:24px;height:24px;object-fit:contain;flex:none}
+.ip-list a i{display:block;font-style:normal;font-family:"Roboto Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--aw-pink-text,#f07a9c);font-weight:500}
+.ip-list a:hover{transform:scale(1.05);color:var(--aw-pink-text,#f07a9c)}
+.ip-list a.on{color:var(--aw-pink-text,#f07a9c)}
+.ip-list a.on span::after{content:" ◀";font-size:10px}
+.ip-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:14px;row-gap:40px;margin-top:44px}
+.ip-story{display:flex;flex-direction:column;gap:12px}
+.ip-card{position:relative;display:block;aspect-ratio:1/2.4;z-index:1}
+.ip-card .ip-fr{border-radius:6px}
+.ip-card:hover,.ip-card:focus-visible{z-index:6}
+.ip-card:hover .ip-fr,.ip-card:focus-visible .ip-fr{left:-50px;right:-50px;border-color:var(--aw-pink-text,#f07a9c);box-shadow:0 20px 44px rgba(0,0,0,.7),0 0 16px rgba(240,122,156,.45)}
+.ip-story:nth-child(5n+1) .ip-card:hover .ip-fr,.ip-story:nth-child(5n+1) .ip-card:focus-visible .ip-fr{left:0;right:-100px}
+.ip-story:nth-child(5n) .ip-card:hover .ip-fr,.ip-story:nth-child(5n) .ip-card:focus-visible .ip-fr{right:0;left:-100px}
+.ip-dh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ip-dh img{width:34px;height:34px;object-fit:contain;flex:none}
+.ip-dh i{display:block;font-style:normal;font-family:"Roboto Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--aw-pink-text,#f07a9c)}
+.ip-dh b{display:block;font-size:15px;line-height:1.12}
+.ip-desc dl{margin:0;border-top:1px solid #3a3640}
+.ip-desc dt{font-family:"Roboto Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:#a8a2b0;margin-top:7px}
+.ip-desc dd{margin:1px 0 0;font-size:13px;line-height:1.3}
+@media(max-width:1000px){
+.ip-feat{flex-direction:column}.ip-hero,.ip-hero:hover{flex:none;min-height:520px}
+.ip-hero .ip-fr{border-right:2px solid #93475f;border-bottom:0;border-radius:6px 6px 0 0}
+.ip-about{border-right:2px solid #93475f}
+.ip-list{flex:none;border-radius:0 0 6px 6px;border-top:0}
+.ip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ip-card{aspect-ratio:1/2}
+.ip-story:nth-child(n) .ip-card:hover .ip-fr{left:-20px;right:-20px}
+}
+@media(max-width:600px){.ip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-facts{grid-template-columns:1fr}.ip-hero,.ip-hero:hover{min-height:380px}}
+/* reduced motion: hovers still grow, as in the approved mockup, but instantly and without scaling text */
+@media(prefers-reduced-motion:reduce){
+.ip-hero,.ip-fr,.ip-list a,#ipImg,.ip-about p,.ip-about h2,.ip-facts b,.ip-axo{transition:none}
+.ip-list a:hover{transform:none}
+}
+
+/* Horizontal layout (owner chose it 2026-12-12): wide highlighted frame, wide cards 4 per row */
+.ip-feat{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(190px,.62fr);align-items:stretch}
+.ip-hero,.ip-hero:hover,.ip-hero:focus-visible{flex:none;min-height:380px;align-self:stretch;transition:transform .35s ease;transform-origin:left center}
+.ip-hero:hover,.ip-hero:focus-visible{transform:scale(1.04)}
+.ip-feat .ip-about{min-height:100%}
+.ip-axo{min-height:90px}
+.ip-list li{flex:0 0 auto}
+.ip-list a{padding:3px 2px;font-size:12px}
+.ip-list a i{display:inline;margin-right:6px}
+.ip-list a img,.ip-list .ip-nologo{width:20px;height:20px}
+.ip-grid{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:34px;column-gap:18px}
+.ip-card{aspect-ratio:3/2}
+.ip-fr{transition:left .35s ease,right .35s ease,top .35s ease,bottom .35s ease,border-color .35s,box-shadow .35s}
+.ip-story:nth-child(n) .ip-card:hover .ip-fr,.ip-story:nth-child(n) .ip-card:focus-visible .ip-fr{left:-22px;right:-22px;top:-14px;bottom:-14px}
+.ip-story:nth-child(4n+1) .ip-card:hover .ip-fr,.ip-story:nth-child(4n+1) .ip-card:focus-visible .ip-fr{left:0;right:-44px}
+.ip-story:nth-child(4n) .ip-card:hover .ip-fr,.ip-story:nth-child(4n) .ip-card:focus-visible .ip-fr{right:0;left:-44px}
+.ip-fit .ip-fr img{object-fit:cover}
+@media(max-width:1000px){.ip-feat{grid-template-columns:1fr}.ip-hero,.ip-hero:hover{min-height:0;aspect-ratio:3/2;transform:none}.ip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-card{aspect-ratio:3/2}.ip-story:nth-child(n) .ip-card:hover .ip-fr{left:-10px;right:-10px;top:-8px;bottom:-8px}}
+@media(max-width:600px){.ip-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ip-hero:hover,.ip-hero:focus-visible{transform:none}}
+
+/* Architecture tab bar (owner, 2026-12-12): same tabs as the Architecture page, in place of the sheet title block */
+.ip-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 20px}
+.ip-tabnav{min-width:0;flex:1 1 auto}
+.ip-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.ip-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--aw-line,#4d4953);border-radius:4px;background:var(--aw-panel,#26242a);color:var(--aw-ink,#f2f0f4);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s,border-color .2s}
+.ip-tabs a:hover,.ip-tabs a:focus-visible{transform:scale(1.08);border-color:var(--aw-pink-text,#f07a9c)}
+.ip-tabs a[aria-current=true]{background:var(--aw-pink,#e0557c);color:#1c1b1e;border-color:var(--aw-pink,#e0557c)}
+@media (max-width:760px){.ip-tabnav{flex-basis:100%}.ip-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 2px 10px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}.ip-tabs::-webkit-scrollbar{display:none}.ip-tabs li{flex:none}}
+@media (prefers-reduced-motion:reduce){.ip-tabs a{transition:none}.ip-tabs a:hover,.ip-tabs a:focus-visible{transform:none}}
