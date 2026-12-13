@@ -43,9 +43,9 @@
 .ip-feat.swap #ipImg,.ip-feat.swap .ip-about p,.ip-feat.swap .ip-about h2,.ip-feat.swap .ip-facts b,.ip-feat.swap .ip-axo{opacity:0}
 .ip-list{flex:0 0 calc((100% - 70px) / 6 + 30px);border:2px solid #93475f;border-radius:0 6px 6px 0;background:#141316;padding:14px 12px;display:flex;flex-direction:column;position:relative;z-index:2}
 .ip-list h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
-.ip-list ul{liip-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+.ip-list ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
 .ip-list li{border-top:1px solid #3a3640;flex:1;display:flex}
-.ip-list li:laip-child{border-bottom:1px solid #3a3640}
+.ip-list li:last-child{border-bottom:1px solid #3a3640}
 .ip-list a{display:flex;align-items:center;gap:9px;padding:4px 2px;font-size:12.5px;font-weight:600;line-height:1.15;text-decoration:none;transition:transform .2s,color .2s;transform-origin:left center;width:100%}
 .ip-list a img{width:24px;height:24px;object-fit:contain;flex:none}
 .ip-list a i{display:block;font-style:normal;font-family:"Roboto Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--aw-pink-text,#f07a9c);font-weight:500}
@@ -113,3 +113,7 @@
 .ip-tabs a[aria-current=true]{background:var(--aw-pink,#e0557c);color:#1c1b1e;border-color:var(--aw-pink,#e0557c)}
 @media (max-width:760px){.ip-tabnav{flex-basis:100%}.ip-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 2px 10px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}.ip-tabs::-webkit-scrollbar{display:none}.ip-tabs li{flex:none}}
 @media (prefers-reduced-motion:reduce){.ip-tabs a{transition:none}.ip-tabs a:hover,.ip-tabs a:focus-visible{transform:none}}
+/* Long project lists scroll inside their frame (owner asked 2026-12-12), so the frame keeps the viewer's height. */
+@media (min-width:1001px){.ip-feat>.ip-list{contain:size;min-height:0;display:flex;flex-direction:column}.ip-feat>.ip-list{padding-right:6px}.ip-feat>.ip-list ul{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#93475f transparent}}
+@media (max-width:1000px){.ip-feat>.ip-list ul{max-height:60vh;overflow-y:auto;padding-right:10px;overscroll-behavior:contain}}
+.ip-list ul::-webkit-scrollbar{width:6px}.ip-list ul::-webkit-scrollbar-thumb{background:#93475f;border-radius:3px}
