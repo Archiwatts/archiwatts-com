@@ -1,0 +1,23 @@
+/* A Moment in Monument inside the shared project layout (wall-dock.js): hide the wall's old chrome, dark site colors, and
+   restyle its own control rows (moved into the Tubes and Figures sheets) like the dock's chips. */
+body.wd-on{background:var(--aw-bg);color:var(--aw-text);font-family:var(--aw-font)}
+body.wd-on .topbar,body.wd-on .project-mark,body.wd-on .building-panel,body.wd-on .toolbar,body.wd-on #modeBar,body.wd-on #mSheet,body.wd-on #ctlLine,body.wd-on .figpanel{display:none!important}
+body.wd-on .shell{inset:0 0 0 var(--aw-nav-w,192px)!important;background:radial-gradient(ellipse at 45% 38%,#3a3740 0%,#26242a 55%,#1c1b1e 100%)!important}
+body.wd-on #load{background:var(--aw-bg)!important;color:var(--aw-mute);font-family:var(--aw-font)}
+body.wd-on .descriptor{display:block!important;left:20px;bottom:96px;color:var(--aw-ink);font-family:var(--aw-font)}
+body.wd-on .descriptor .msg{color:var(--aw-pink-text)}
+@media (max-width:900px){body.wd-on .shell{inset:0!important}body.wd-on .nd-band{top:8px}body.wd-on .descriptor{display:none!important}body.wd-on #joy{bottom:96px!important}}
+.wd-host .ctl{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--nd-line,#4d4953)}
+.wd-host .ctl:last-child{border-bottom:0}
+.wd-host .ctl>span{display:block;font:500 10px/1.2 var(--aw-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--aw-dim)}
+.wd-host .ctl .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wd-host .ctl label{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 12px/1.3 var(--aw-font);color:var(--aw-text)}
+.wd-host .ctl label b{color:var(--aw-pink-text);font-weight:600}
+.wd-host .ctl input[type=range]{flex:1;accent-color:var(--aw-pink)}
+.wd-host button,.wd-host .mini{display:inline-flex;align-items:center;min-height:36px;padding:8px 12px;border:1px solid var(--nd-line,#4d4953);border-radius:8px;background:var(--aw-panel,#26242a);color:var(--aw-text);font:500 12px/1.1 var(--aw-font);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.wd-host button:hover{border-color:var(--aw-line-2,#6a6571);background:var(--aw-raise)}
+.wd-host button.on,.wd-host button.active,.wd-host .mini[aria-pressed=true]{border-color:var(--aw-pink);background:rgba(224,85,124,.18);color:var(--aw-ink)}
+.wd-host select{font:500 12px var(--aw-font);background:var(--aw-panel);color:var(--aw-text);border:1px solid var(--nd-line,#4d4953);border-radius:6px;padding:6px}
+.wd-help{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wd-help li{display:grid;grid-template-columns:78px 1fr;gap:10px;font:400 12px/1.45 var(--aw-font);color:var(--aw-text)}
+.wd-help b{font:500 10px/1.6 var(--aw-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--aw-pink-text)}

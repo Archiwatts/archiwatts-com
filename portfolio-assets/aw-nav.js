@@ -16,7 +16,7 @@
         {"no": "A-104", "t": "Tranquil River", "href": "Tranquil-River/story.html", "models": [["Tranquil River", "Tranquil-River/Tranquil-River.html"]]},
         {"no": "A-105", "t": "Venice Apartments", "href": "projects/venice-redesign/index.html", "models": [["Venice Apartments", "interactive/venice-apartments/index.html"]]},
         {"no": "A-106", "t": "North Beach Youth Center", "href": "projects/north-beach-youth-center/index.html", "models": [["North Beach Youth Center", "interactive/north-beach-youth-center/index.html"]]},
-        {"no": "A-107", "t": "Museum of Emotions", "href": "projects/museum-of-emotions/index.html", "models": [["Museum of Emotions", "interactive/museum-of-emotions/index.html"]]},
+        {"no": "A-107", "t": "Museum of Emotions", "href": "projects/museum-of-emotions/index.html", "models": [["Museum of Emotions 1", "interactive/museum-of-emotions/index.html"], ["Museum of Emotions 2", "interactive/museum-of-emotions/study-2.html"], ["Museum of Emotions 3", "interactive/museum-of-emotions/study-3.html"]]},
         {"no": "A-108", "t": "London Vertical Farm", "href": "London-Vertical-Farm/story.html", "models": [["London Vertical Farm 1", "interactive/london-vertical-farm-v1/index.html"], ["London Vertical Farm 2", "interactive/london-vertical-farm-v2/index.html"]]},
         {"no": "A-109", "t": "Allure Waterways", "href": "projects/allure-of-the-sea/index.html", "models": [["Allure Waterways", "interactive/allure-waterways/index.html"]]},
         {"no": "A-110", "t": "Wheels on Water", "href": "projects/wheels-on-water/index.html", "models": [["Wheels on Water", "interactive/wheels-on-water/index.html"]]},
@@ -63,6 +63,12 @@
     {"no": "X-001", "t": "Art", "href": "https://archiwatts-art.me/", "ext": true},
     {"no": "I-001", "t": "About & Contact", "href": "index.html#about"}
   ]/*END*/;
+  /* A-001 Interactive projects: its list is every 3D model in the index, in sheet order (owner, 2026-12-14) */
+  (function () {
+    var hub = null, list = [];
+    (function w(l) { l.forEach(function (s) { if (s.no === 'A-001') hub = s; (s.models || []).forEach(function (m) { list.push({ no: s.no, t: m[0], href: m[1], m3d: 1 }); }); if (s.kids) w(s.kids); }); })(SHEETS);
+    if (hub && !hub.kids) hub.kids = list;
+  })();
 
   var me = document.currentScript;
   var ROOT = me && me.src ? me.src.replace(/portfolio-assets\/aw-nav(-mockup)?\.js.*$/, '') : '';
@@ -102,7 +108,7 @@
       return root + s.href;
     }
     function item(s, depth) {
-      var isHere = here && here.s.no === s.no && !o.model, onPath = !!path[s.no];
+      var isHere = s.m3d ? o.model === s.href : (here && here.s.no === s.no && !o.model && !s.m3d), onPath = s.m3d ? isHere : (!!path[s.no] || (s.no === 'A-001' && !!o.model));
       var attrs = '', h = href(s);
       if (o.home && h === '#arch') attrs += ' data-r="arch"';
       if (o.home && h === '#about') attrs += ' data-r="about"';
@@ -111,7 +117,7 @@
       if (isHere) attrs += ' aria-current="page"';
       var cls = 'aw-l' + depth + (onPath ? ' aw-path' : '') + (s.kids ? ' aw-has' : '');
       var html = '<li class="' + cls + '"><a href="' + esc(h) + '"' + attrs + '><span class="aw-no">' + esc(s.no) + '</span><span class="aw-t">' + esc(s.t) + (s.ext ? ' ↗' : '') + '</span>' + (s.tag ? '<em class="aw-tag">' + esc(s.tag) + '</em>' : '') + '</a>';
-      if (o.model && here && here.s.no === s.no) html += modelBlock(s, root);
+      if (o.model && here && here.s.no === s.no && !s.m3d) html += modelBlock(s, root);
       if (s.kids) html += '<ul class="aw-sub">' + s.kids.map(function (k) { return item(k, depth + 1); }).join('') + '</ul>';
       return html + '</li>';
     }

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Net Zero School · 3D preview | ArchiWatts</title>
+<style>
+html,body{margin:0;height:100%;background:#f3f0ea;font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#2b2830}
+#m3{position:relative;height:100%;background:radial-gradient(ellipse at 50% 38%,#fbfaf7 0%,#ece7de 70%,#e2dcd1 100%);overflow:hidden;touch-action:none;cursor:grab}
+#m3:active{cursor:grabbing}
+#m3 canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s}
+#m3.m3-ready canvas{opacity:1}
+#m3msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#6d6672}
+.m3-hint{position:absolute;left:12px;bottom:12px;padding:6px 9px;border-radius:4px;background:rgba(255,255,255,.82);color:#4d4953;pointer-events:none;transition:opacity .4s}
+.m3-used .m3-hint{opacity:0}
+.m3-open{position:absolute;right:12px;bottom:12px;padding:9px 13px;border-radius:4px;background:#93475f;color:#fff;text-decoration:none;font:inherit;letter-spacing:inherit;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.m3-open:hover,.m3-open:focus-visible{background:#7b3a4f;outline:2px solid #fff;outline-offset:-4px}
+.m3-k{position:absolute;left:12px;top:12px;color:#6d6672;pointer-events:none}
+</style></head><body>
+<div id="m3" data-src="light/Net-Zero-School-buildings-mini.glb">
+<div id="m3msg">Loading the buildings…</div>
+<span class="m3-k">Net Zero School · Buildings only</span>
+<span class="m3-hint">Drag to orbit · Scroll or pinch to zoom</span>
+<a class="m3-open" href="Net-Zero-School.html" target="_blank" rel="noopener">Open full model ↗</a>
+</div>
+<script type="module" src="../portfolio-assets/mini-3d.js?v=1"></script>
+</body></html>

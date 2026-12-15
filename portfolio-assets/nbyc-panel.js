@@ -297,6 +297,6 @@
       } else { ctx.renderer.clippingPlanes = []; label.hidden = true; ctx.controls.dispatchEvent({ type: 'change' }); }
     });
 
-    window.nbycPanel = { cut: cut, sections: SEC, elevation: elevation };
+    window.nbycPanel = { cut: cut, sections: SEC, elevation: elevation, showPlan: showPlan };
   }
 })();

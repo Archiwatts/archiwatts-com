@@ -80,7 +80,7 @@
       if (i === null) { on = null; ctx.renderer.clippingPlanes = []; label.hidden = true; ctx.controls.dispatchEvent({ type: 'change' }); return; }
       var P = CFG.plans[i]; on = i; plane.constant = P.cut; ctx.renderer.clippingPlanes = [plane];
       var cx = (P.tl[0] + P.tr[0] + P.bl[0] + P.tr[0] + P.bl[0] - P.tl[0]) / 4, cz = (P.tl[1] + P.tr[1] + P.bl[1] + P.tr[1] + P.bl[1] - P.tl[1]) / 4, span = Math.max(Math.hypot(P.tr[0] - P.tl[0], P.tr[1] - P.tl[1]), Math.hypot(P.bl[0] - P.tl[0], P.bl[1] - P.tl[1]));
-      var cam = ctx.camera, half = Math.tan(cam.fov * Math.PI / 360), h = span * .62 / half;
+      var cam = ctx.camera, half = Math.tan(cam.fov * Math.PI / 360), h = span * .62 / half / Math.min(1, cam.aspect || 1);   // a portrait phone fits the plan's width
       cam.position.set(cx, P.floor + h, cz + .01); ctx.controls.target.set(cx, P.floor, cz); if (cam.far < h + 200) { cam.far = h + 200; cam.updateProjectionMatrix(); } ctx.controls.update && ctx.controls.update();
       label.innerHTML = ''; var b1 = document.createElement('div'); b1.textContent = (P.name + ' plan').toUpperCase(); var b2 = document.createElement('div'); b2.textContent = P.sub || ''; b2.style.cssText = 'font-weight:400;opacity:.85'; label.appendChild(b1); label.appendChild(b2); label.hidden = false;
       function put(d) {
