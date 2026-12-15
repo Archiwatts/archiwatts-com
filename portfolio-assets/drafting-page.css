@@ -104,3 +104,6 @@
 .ip-list a.on .dp-n::after{content:none}
 .ip-list a span{text-transform:uppercase;letter-spacing:.03em}
 .ip-list a i.dp-occ{display:inline-block;margin:0 0 0 8px;padding:1px 5px;border:1px solid var(--aw-line,#4d4953);border-radius:3px;font:500 10px/1.3 "Roboto Mono",monospace;letter-spacing:.06em;color:var(--aw-pink-text,#f07a9c);vertical-align:1px}
+
+/* narrow screens: slider on its own line so First/Last stay visible (2026-12-15) */
+@media (max-width:600px){.dp-foot .dp-fl{flex-wrap:wrap;row-gap:6px}.dp-foot .dp-fl input{order:9;flex:1 1 100%}}

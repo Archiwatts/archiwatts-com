@@ -426,7 +426,7 @@ $('load').style.display='none';setMode('orbit');
   function add(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('Could not load '+src))};document.body.appendChild(s)})}
   function start(){if(started)return;started=true;box.style.background='';box.textContent='Loading the model…';
     add('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js').then(function(){return add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')})
-      .then(function(){return window.winterStationMain()}).catch(function(e){box.style.display='';box.textContent='The model could not load. Please reload the page.';console.error(e)})}
+      .then(function(){return window.winterStationMain()}).catch(function(e){box.style.display='';box.textContent=(function(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(x){return false}})()?'The model could not load. Please reload the page.':"This browser or device can't show 3D models because WebGL is off or not supported. Try another browser, or turn on hardware acceleration.";console.error(e)})}
   if(phone){box.textContent='';box.style.background='#dcdce0 url(preview.webp) center/cover no-repeat';
     var b=document.createElement('button');b.type='button';b.textContent='Load 3D model (~7 MB)';
     b.style.cssText='position:relative;z-index:5;min-height:48px;padding:12px 26px;border:0;border-radius:999px;background:#e8467c;color:#fff;font:600 15px/1.2 Jost,system-ui,sans-serif;box-shadow:0 6px 20px #0004;cursor:pointer';
