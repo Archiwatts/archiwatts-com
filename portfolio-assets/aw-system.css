@@ -58,6 +58,11 @@
 .aw-cta .aw-cta-alt{border:1.5px solid var(--aw-line);color:var(--aw-ink)}
 .aw-cta .aw-cta-alt:hover{border-color:var(--aw-ink)}
 .aw-cta .aw-cta-more{min-height:30px;font:500 12px var(--aw-font);color:var(--aw-mute);text-decoration:underline;text-underline-offset:3px}
+.aw-soc{display:flex;flex-direction:column;gap:6px;margin:18px 0 -6px;padding:12px 10px;border:1.5px solid var(--aw-line);border-radius:var(--aw-r-lg);background:var(--aw-well)}
+.aw-soc-h{margin:0 0 2px;font:600 11px/1.2 var(--aw-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--aw-mute)}
+.aw-soc-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.aw-soc-icons a{display:flex;align-items:center;justify-content:center;min-height:38px;border:1.5px solid var(--aw-line);border-radius:6px;color:var(--aw-ink)}
+.aw-soc-icons a:hover,.aw-soc-icons a:focus-visible{border-color:var(--aw-pink);color:var(--aw-pink-text)}
 .aw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* skip link: first thing a keyboard reaches, visible only when focused */
 .aw-skip{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:var(--aw-r);background:var(--aw-ink);color:var(--aw-on-ink);font:700 14px var(--aw-font);text-decoration:none}

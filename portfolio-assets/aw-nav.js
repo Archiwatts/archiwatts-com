@@ -147,6 +147,20 @@
       '<a class="aw-cta-more" href="' + esc(root + 'services/index.html') + '">See all services</a></div>';
   }
 
+  /* the Follow box above "work with me": his social accounts (owner, 2026-12-15) */
+  var SOCIAL = [
+    ['Instagram', 'https://www.instagram.com/archiwatts/', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'],
+    ['YouTube', 'https://www.youtube.com/@archicentral3886', '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'],
+    ['LinkedIn', 'https://www.linkedin.com/in/archiwatts/', '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 014 0v4M12 10v7"/>'],
+    ['Twitch', 'https://www.twitch.tv/archiwatts', '<path d="M4 3h16v11l-4 4h-4l-3 3v-3H5z"/><path d="M11 8v4M15 8v4"/>']
+  ];
+  function social() {
+    return '<div class="aw-soc"><p class="aw-soc-h">Follow</p><div class="aw-soc-icons">' + SOCIAL.map(function (s) {
+      return '<a href="' + esc(s[1]) + '" rel="noopener" target="_blank" aria-label="' + s[0] + ' (opens in a new tab)" title="' + s[0] + '">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + s[2] + '</svg></a>';
+    }).join('') + '</div></div>';
+  }
+
   /* every 3D model as a list (the project switcher on the 3D pages' phone menu) */
   function modelList(o) {
     o = o || {}; var root = o.root != null ? o.root : ROOT;
@@ -186,6 +200,7 @@
         // pages carry a baked copy of the index; rebuild it from SHEETS so order and numbers always match (owner, 2026-12-08)
         var baked = nav.querySelector('ul.aw-links'); if (baked && !document.querySelector('main section.view')) { var here = locate(); baked.outerHTML = links({ no: here.no, model: here.model }); }
         if (!nav.querySelector('.aw-cta')) nav.insertAdjacentHTML('beforeend', cta());
+        var ctaBox = nav.querySelector('.aw-cta'); if (ctaBox && !nav.querySelector('.aw-soc')) ctaBox.insertAdjacentHTML('beforebegin', social());
         // pages saved with the older sidebar: send the quote button to the form and the city to its window
         nav.querySelectorAll('a.aw-cta-main').forEach(function (a) { a.href = ROOT + 'services/quote.html'; a.textContent = 'Request a quote'; });
         // the Cantilever Barn sheet opens its drawing set in the drafting viewer (owner, 2026-12-08)
