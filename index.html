@@ -69,7 +69,8 @@ body[data-v=intro] #introacts{display:flex}
 .rs-list+p{margin-top:12px}
 .rs-edu{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:12px}
 .rs-edu b{font-size:16px}.rs-edu span{font:400 12px var(--aw-mono,monospace);color:var(--mute,#a8a2b0);white-space:nowrap}
-.rs-who{font:400 13px var(--aw-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--mute,#a8a2b0);margin:-4px 0 10px}</style></head>
+.rs-who{font:400 13px var(--aw-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--mute,#a8a2b0);margin:-4px 0 10px}</style><style>.about-portrait{margin:0;background:#fff;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}.about-portrait img{display:block;width:100%;height:auto;aspect-ratio:1122/1402;object-fit:cover}@media (max-width:900px){.about .about-portrait{order:-2;max-width:420px}}.about .main-col{display:grid;grid-template-rows:auto 1fr;gap:16px;align-self:stretch;min-width:0}.about-tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:340px}.about-tile{position:relative;display:block;overflow:hidden;border:1.5px solid var(--line);border-radius:8px;background:#292b30;color:#f2f0f4;text-decoration:none}.about-tile img{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s ease}.at-husk img{object-fit:contain;padding:18px 18px 64px;box-sizing:border-box}.at-port img{object-fit:cover;object-position:top}.about-tile:hover img,.about-tile:focus-visible img{transform:scale(1.04)}.about-tile:hover,.about-tile:focus-visible{border-color:var(--aw-pink-text,#f07a9c)}.at-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:linear-gradient(transparent,rgba(20,19,22,.92) 45%);display:grid;gap:4px}.at-cap i{font:500 11px var(--aw-mono,monospace);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--aw-pink-text,#f07a9c)}.at-cap b{font:600 15px/1.25 Jost,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}.box .btn{text-transform:uppercase;letter-spacing:.04em}@media (max-width:900px){.about .main-col{display:contents}.about-tiles{order:1;min-height:0}.about-tile{aspect-ratio:3/4}}</style>
+</head>
 <body data-v="intro">
 <a class="skip" href="#content">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -106,7 +107,7 @@ body[data-v=intro] #introacts{display:flex}
 <p class="rs-who">Brandon A. Hernandez · Designer · Miami, FL</p>
 <p class="avail">Available for freelance</p>
 <div class="about">
-<article>
+<div class="main-col"><article>
 <h2>Architecture, graphics, and art.</h2>
 <p>I am a designer in Miami working across architecture, graphic design, and experimental art. This site collects my architectural studies, interactive models, and project stories.</p>
 <h3>Philosophy</h3>
@@ -114,13 +115,13 @@ body[data-v=intro] #introacts{display:flex}
 <h3>Experience</h3>
 <ul class="timeline rs-exp"><li><b>Architectural Associate I</b><span>RS&amp;H</span><ul><li>Developed drawings and models for DD and CD phases of construction.</li><li>Executed site inspections and as-built field measurements to verify construction quality.</li></ul></li><li><b>Design Build Assistant</b><span>IDB Miami Co.</span><ul><li>Developed drawings and models for DD and CD phases of construction.</li><li>Drafted revision letters and revised drawings in response to city comments.</li></ul></li><li><b>Assistant</b><span>University of Miami · Jaime Correa</span><ul><li>Assisted with creating and editing illustrations for an upcoming book.</li></ul></li><li><b>Teaching Assistant</b><span>University of Miami · Jaime Correa</span><ul><li>Assisted with grading assignments and projects, and gave feedback and guidance to students.</li></ul></li><li><b>Teaching Assistant</b><span>University of Miami · Summer Scholars Program</span><ul><li>Provided individualized support to students who needed extra help with concepts or assignments.</li></ul></li><li><b>Design Aid</b><span>University of Miami · Capstone Projects Workshop</span><ul><li>Collaborated with real estate developers, construction managers and fellow design aids to craft a development proposal.</li></ul></li><li><b>Design Consultant</b><span>Design 360 Unlimited</span><ul><li>Developed solutions tailored to clients’ specific needs.</li><li>Implemented revisions required by the building department, engineering or clients.</li></ul></li><li><b>Draftsman</b><span>Rukan Home</span><ul><li>Developed precise drawings from scratch based on written and verbal specifications.</li></ul></li></ul>
 </article>
+<nav class="about-tiles" aria-label="Featured work"><a class="about-tile at-husk" href="graphic-design/artist-book.html"><img src="img/graphic-design/artist-book/cover-800.webp" srcset="img/graphic-design/artist-book/cover-800.webp 800w, img/graphic-design/artist-book/cover.webp 1120w" sizes="(max-width:900px) 45vw, 360px" alt="Husk of a Star 3D model, a hollow sphere with a meridional ribcage" loading="lazy"><span class="at-cap"><i>Artist book · 3D model</i><b>Husk of a Star →</b></span></a><a class="about-tile at-port" href="galleries/portfolio.html#year-2024"><img src="img/arc-portfolio/2024/page-01-800.webp" srcset="img/arc-portfolio/2024/page-01-800.webp 800w, img/arc-portfolio/2024/page-01.webp 1391w" sizes="(max-width:900px) 45vw, 360px" alt="Cover of the 2024 architectural portfolio" loading="lazy"><span class="at-cap"><i>Portfolio book</i><b>Architectural Portfolio 2024 →</b></span></a></nav></div>
 <div class="side-col">
+<figure class="about-portrait"><img src="img/about/portrait-800.webp" srcset="img/about/portrait-480.webp 480w, img/about/portrait-800.webp 800w, img/about/portrait.webp 1200w" sizes="(max-width:900px) 90vw, 420px" alt="Painted side-profile portrait of Brandon A. Hernandez" width="1122" height="1402" loading="lazy"></figure>
 <div class="box" id="contact"><span class="eyebrow">Start a conversation</span>
 <h2>Contact &amp; collaborations</h2>
-<p>For project inquiries, collaborations, or permission to reproduce work, email or connect on LinkedIn.</p>
-<p><a class="mail" href="mailto:hello@estadosdedadecounty.com">hello@estadosdedadecounty.com</a></p>
-<p>Miami, FL</p>
-<a class="btn" href="https://www.linkedin.com/in/archiwatts/" rel="noopener">Contact on LinkedIn ↗</a><a class="btn alt" href="https://archiwatts-art.me/" rel="noopener">Art portfolio ↗</a></div>
+<p>For project inquiries, collaborations, or permission to reproduce work, send a request or connect on LinkedIn.</p>
+<a class="btn" href="services/quote.html">Request a quote</a><a class="btn alt" href="https://www.linkedin.com/in/archiwatts/" rel="noopener">Contact on LinkedIn ↗</a><a class="btn alt" href="https://archiwatts-art.me/" rel="noopener">Art portfolio ↗</a></div>
 <div class="box"><span class="eyebrow">Education</span>
 <div class="rs-edu"><b>University of Miami</b><span>2021 – 2024</span></div><ul class="rs-list"><li>Bachelor of Architecture</li><li>Minor in Graphic Design</li></ul>
 <div class="rs-edu"><b>Miami Dade College</b><span>2018 – 2020</span></div><ul class="rs-list"><li>Associate in Arts in Architecture</li></ul></div>
