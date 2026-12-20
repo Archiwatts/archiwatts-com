@@ -61,7 +61,7 @@
       {"no": "G-101", "t": "Husk of a Star", "href": "graphic-design/artist-book.html"}
     ]},
     {"no": "X-001", "t": "Art", "href": "https://archiwatts-art.me/", "ext": true},
-    {"no": "I-001", "t": "About & Contact", "href": "index.html#about"}
+    {"no": "I-001", "t": "About & Contact", "href": "index.html#about", "kids": [{"no": "I-002", "t": "Guestbook", "href": "guest-book/index.html"}, {"no": "I-003", "t": "Photography", "href": "photography/index.html"}]}
   ]/*END*/;
   /* A-001 Interactive projects: its list is every 3D model in the index, in sheet order (owner, 2026-12-14) */
   (function () {
