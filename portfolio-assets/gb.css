@@ -187,3 +187,11 @@
  .ph-dotline{display:block;text-align:center;font:600 11px 'Roboto Mono',monospace;color:#9e96a5;padding:2px 0 8px}
 }
 .ph-dotline{display:none}
+/* keep the page inside the screen: long chip rows and the strip scroll inside themselves */
+.cd-main.svc,.gb-wrap,.gb-tools,.gb-tools>*,.ph-gal,.ph-hero,.ph-filters2,.ph-filters2>*,.ph-run,.ph-strip2,.gb-desk{min-width:0;max-width:100%}
+.cd-main.svc{overflow-x:clip}
+.ph-filters2>*{flex:1 1 auto}
+@media (max-width:700px){
+ .ph-gal{max-width:none;width:calc(100% + 32px)}
+ .ph-filters2>*{width:100%}
+}
