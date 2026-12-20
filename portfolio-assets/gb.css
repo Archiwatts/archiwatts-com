@@ -195,3 +195,50 @@
  .ph-gal{max-width:none;width:calc(100% + 32px)}
  .ph-filters2>*{width:100%}
 }
+/* doodle studio, laid out like a drawing app: tools on top, size and opacity on the side */
+.dz{position:relative;background:#1e1d21;border:1.5px solid var(--aw-line,#4d4953);border-radius:12px}
+.dz-top{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #3a3740}
+.dz-name{font:600 11px 'Roboto Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8590;margin-right:auto}
+.dz-act{font:700 11px Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9c4d0;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;min-height:36px}
+.dz-act:hover{background:#2c2a31}
+.dz-r{display:flex;gap:2px}
+.dz-tool{width:40px;height:40px;border-radius:9px;border:0;background:none;color:#c9c4d0;display:grid;place-items:center;cursor:pointer;padding:0}
+.dz-tool svg{width:22px;height:22px}
+.dz-tool:hover{background:#2c2a31}
+.dz-tool[aria-pressed=true]{color:#e0557c;background:rgba(224,85,124,.14)}
+.dz-wellbtn i{display:block;width:24px;height:24px;border-radius:999px;border:2px solid #f2f0f4;box-shadow:0 0 0 1px #000}
+.dz-body{position:relative;padding:10px 10px 10px 60px}
+.gb-studio .dz canvas{border-radius:6px}
+/* the side bar sits beside the pad, never on it, and is only as tall as the pad: its two sliders share whatever height is left */
+.dz-side{position:absolute;left:10px;top:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:5px;width:42px;padding:8px 0;box-sizing:border-box;overflow:hidden;background:#26242a;border:1px solid #3a3740;border-radius:14px}
+.dz-v{writing-mode:vertical-lr;direction:rtl;width:22px;height:auto;flex:1 1 0;min-height:24px;max-height:150px;margin:0;accent-color:#e0557c;cursor:pointer}
+.dz-side output{flex:0 0 auto;font:600 10px/1 'Roboto Mono',monospace;color:#9e96a5}
+.dz-prev{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:7px;background:#fcfbf7;overflow:hidden}
+.dz-prev i{display:block;border-radius:999px}
+.dz-side button{flex:0 0 auto;width:32px;height:30px;border:0;border-radius:8px;background:none;color:#c9c4d0;display:grid;place-items:center;cursor:pointer;padding:0}
+.dz-side button svg{width:20px;height:20px}
+.dz-side button:disabled{opacity:.3;cursor:default}
+.dz-pop{position:absolute;right:10px;top:6px;z-index:6;width:min(296px,calc(100% - 20px));padding:12px;background:#26242a;border:1px solid #4d4953;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.dz-pop b{display:block;font:700 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f2f0f4;margin:0 0 10px}
+.dz-pop p{margin:8px 0 0;font-size:12px;color:#9e96a5}
+.dz-pop .gb-inks{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:0}
+.dz-pop .gb-inks button,.dz-pop .gb-more{width:100%;height:auto;aspect-ratio:1}
+.gb-more{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:2px dashed #9e96a5;cursor:pointer;background:conic-gradient(#e0557c,#f4d03f,#2e8b57,#4fb3e8,#7b4fb3,#e0557c)}
+.gb-more.on{border:2px solid #fff;outline:2px solid #e0557c;outline-offset:2px}
+.gb-more input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.gb-more span{font:700 16px/1 Jost,sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.dz-shapes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dz-shapes button{height:42px;border-radius:9px;border:1px solid #4d4953;background:#1e1d21;color:#c9c4d0;display:grid;place-items:center;cursor:pointer;padding:0}
+.dz-shapes button svg{width:22px;height:22px}
+.dz-shapes button[aria-pressed=true]{border-color:#e0557c;color:#e0557c}
+.dz-fill{margin-top:10px;width:100%;min-height:36px;border-radius:8px;border:1px solid #4d4953;background:#1e1d21;color:#c9c4d0;font:700 11px Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.dz-fill[aria-pressed=true]{background:#e0557c;border-color:#e0557c;color:#fff}
+@media (max-width:700px){
+ .dz-top{padding:4px 4px 4px 2px;gap:2px}.dz-name{display:none}.dz-act{margin-right:auto}
+ .dz-tool{width:42px;height:42px}
+ .dz-body{padding:6px 6px 6px 50px}
+ .dz-side{left:6px;top:6px;bottom:6px;width:38px;gap:3px;padding:6px 0}
+ .dz-prev{width:26px;height:26px}
+ .dz-side button{width:30px;height:28px}
+ .dz-pop{right:6px;width:calc(100% - 12px)}
+}

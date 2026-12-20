@@ -123,18 +123,64 @@
       img.src = u;
     });
     $('#gb-cap').addEventListener('input', function (e) { $('.cap', prev).textContent = e.target.value || 'Your caption'; });
-    /* doodle pad */
-    var cv = $('#gb-pad'), cx = cv.getContext('2d'), ink = '#1c1b1e', drawing = false, strokes = [];
-    function clearPad() { cx.fillStyle = '#fcfbf7'; cx.fillRect(0, 0, cv.width, cv.height); }
-    function redraw() { clearPad(); strokes.forEach(function (s) { cx.strokeStyle = s.c; cx.lineWidth = s.c === '#fcfbf7' ? 22 : 5; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); s.p.forEach(function (p, i) { i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }); cx.stroke(); }); }
-    clearPad();
+    /* doodle studio: brush, eraser, shapes, colours, size and opacity sliders, undo and redo */
+    var cv = $('#gb-pad'), cx = cv.getContext('2d'), PAPER = '#fcfbf7', ink = '#1c1b1e', size = 6, alpha = 1, tool = 'brush', shape = 'line', fill = false, drawing = false, strokes = [], undone = [];
+    function clearPad() { cx.globalAlpha = 1; cx.fillStyle = PAPER; cx.fillRect(0, 0, cv.width, cv.height); }
+    function draw(s) {
+      cx.save(); cx.globalAlpha = s.a; cx.strokeStyle = cx.fillStyle = s.c; cx.lineWidth = s.w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath();
+      var a = s.p[0], b = s.p[s.p.length - 1], x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+      if (s.k === 'line' || s.k === 'arrow') {
+        cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]);
+        if (s.k === 'arrow') { var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.max(14, s.w * 3); cx.moveTo(b[0], b[1]); cx.lineTo(b[0] - L * Math.cos(ang - 0.5), b[1] - L * Math.sin(ang - 0.5)); cx.moveTo(b[0], b[1]); cx.lineTo(b[0] - L * Math.cos(ang + 0.5), b[1] - L * Math.sin(ang + 0.5)); }
+        cx.stroke();
+      } else if (s.k === 'box' || s.k === 'circle' || s.k === 'tri' || s.k === 'star') {
+        if (s.k === 'box') cx.rect(x, y, w, h);
+        else if (s.k === 'circle') cx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+        else if (s.k === 'tri') { cx.moveTo(x + w / 2, y); cx.lineTo(x + w, y + h); cx.lineTo(x, y + h); cx.closePath(); }
+        else { for (var i = 0; i < 10; i++) { var r = i % 2 ? 0.42 : 1, t = -Math.PI / 2 + i * Math.PI / 5; cx.lineTo(x + w / 2 + Math.cos(t) * w / 2 * r, y + h / 2 + Math.sin(t) * h / 2 * r); } cx.closePath(); }
+        if (s.f) cx.fill(); else cx.stroke();
+      } else {
+        s.p.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); if (s.p.length === 1) cx.lineTo(a[0] + 0.1, a[1]); cx.stroke();
+      }
+      cx.restore();
+    }
+    function redraw() { clearPad(); strokes.forEach(draw); $('#gb-undo').disabled = !strokes.length; $('#gb-redo').disabled = !undone.length; }
     function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
-    cv.addEventListener('pointerdown', function (e) { drawing = true; cv.setPointerCapture(e.pointerId); strokes.push({ c: ink, p: [pt(e)] }); });
-    cv.addEventListener('pointermove', function (e) { if (!drawing) return; strokes[strokes.length - 1].p.push(pt(e)); redraw(); });
-    cv.addEventListener('pointerup', function () { drawing = false; });
-    $('#gb-undo').addEventListener('click', function () { strokes.pop(); redraw(); });
-    $('#gb-clear').addEventListener('click', function () { strokes = []; redraw(); });
-    $$('#gb-inks button').forEach(function (b) { b.addEventListener('click', function () { press(b.parentNode, b); ink = b.dataset.c; }); });
+    cv.addEventListener('pointerdown', function (e) {
+      drawing = true; cv.setPointerCapture(e.pointerId); undone = []; closePops();
+      var p = pt(e), er = tool === 'eraser';
+      strokes.push({ k: tool === 'shape' ? shape : 'pen', c: er ? PAPER : ink, w: er ? size * 2 : size, a: er ? 1 : alpha, f: tool === 'shape' && fill, p: tool === 'shape' ? [p, p] : [p] });
+      redraw();
+    });
+    cv.addEventListener('pointermove', function (e) { if (!drawing) return; var s = strokes[strokes.length - 1]; if (s.k === 'pen') s.p.push(pt(e)); else s.p[1] = pt(e); redraw(); });
+    function stop() { drawing = false; }
+    cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+    $('#gb-undo').addEventListener('click', function () { if (strokes.length) undone.push(strokes.pop()); redraw(); });
+    $('#gb-redo').addEventListener('click', function () { if (undone.length) strokes.push(undone.pop()); redraw(); });
+    $('#gb-clear').addEventListener('click', function () { if (strokes.length && !confirm('Clear the whole drawing?')) return; strokes = []; undone = []; redraw(); });
+    /* top bar: tools and pop-up panels */
+    var dz = $('#gb-dz');
+    function closePops(except) { $$('.dz-pop', dz).forEach(function (p) { if (p !== except) p.hidden = true; }); }
+    function setTool(t) { tool = t; $$('.dz-tool[data-tool]', dz).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'); }); }
+    $$('.dz-tool', dz).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pop = b.dataset.pop ? $('#' + b.dataset.pop) : null, wasOpen = pop && !pop.hidden;
+        if (b.dataset.tool) setTool(b.dataset.tool);
+        closePops(pop); if (pop) pop.hidden = wasOpen;
+      });
+    });
+    $$('#gb-shapes button[data-k]').forEach(function (b) { b.addEventListener('click', function () { press(b.parentNode, b); shape = b.dataset.k; setTool('shape'); $('#gb-shapetool').innerHTML = b.innerHTML; $('#gb-shapes').hidden = true; }); });
+    $('#gb-fill').addEventListener('click', function () { fill = !fill; this.setAttribute('aria-pressed', fill ? 'true' : 'false'); });
+    var well = $('#gb-well'), pick = $('#gb-pick');
+    function useInk(c, btn) { ink = c; well.style.background = c; $$('#gb-inks button').forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); }); if (tool === 'eraser') setTool('brush'); side(); }
+    $$('#gb-inks button').forEach(function (b) { b.addEventListener('click', function () { useInk(b.dataset.c, b); }); });
+    pick.addEventListener('input', function () { pick.parentNode.style.background = pick.value; useInk(pick.value, null); });
+    document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.dz-pop,.dz-tool')) closePops(); });
+    /* side bar: size and opacity */
+    function side() { var d = Math.max(3, Math.min(22, Math.round(size * 0.55))); $('#gb-dot').style.cssText = 'width:' + d + 'px;height:' + d + 'px;background:' + ink + ';opacity:' + alpha; $('#gb-sizeval').textContent = size; $('#gb-alphaval').textContent = Math.round(alpha * 100) + '%'; }
+    $('#gb-size').addEventListener('input', function (e) { size = +e.target.value; side(); });
+    $('#gb-alpha').addEventListener('input', function (e) { alpha = e.target.value / 100; side(); });
+    side(); redraw();
     /* card themes */
     $$('#gb-themes button').forEach(function (b) {
       b.addEventListener('click', function () { press(b.parentNode, b); card = b.dataset.t; var t = $('#gb-cardprev'); t.style.background = b.dataset.bg; t.style.color = b.dataset.fg; });
@@ -166,7 +212,7 @@
         if (!r.ok) throw r;
         say('Thank you! Your print goes up once I\'ve read it.');
         $$('.gb-form input, .gb-form textarea', st).forEach(function (i) { if (i.type !== 'button') i.value = ''; });
-        photo = null; strokes = []; redraw();
+        photo = null; strokes = []; undone = []; redraw();
         setTimeout(function () { btn.disabled = false; st.close(); $('#gb-done').hidden = true; }, 3000);
       }).catch(function () { btn.disabled = false; say('Your print could not be sent. Please try again in a moment.', true); });
     });
