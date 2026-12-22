@@ -335,4 +335,4 @@
   window.addEventListener('hashchange', function () { setTimeout(fit, 60); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fit, 0); }); else setTimeout(fit, 0);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-})();
+})(); /* site-wide footer copyright and scope notice */ (function () { var NOTICE = '© 2026 Brandon Hernandez / ArchiWatts (Estados De-Dade County L.L.C.). Architectural visualization, 3D modeling, and non-permitted drafting/BIM support only; not licensed architectural services or signed-and-sealed instruments of service.'; function addFooterNotice() { var foot = document.querySelector('.aw-titleblock:not(.aw-tb-top) .aw-tb-legal'); if (!foot || foot.textContent.indexOf('Estados De-Dade County') >= 0) return; var p = document.createElement('div'); p.style.marginTop = '4px'; p.textContent = NOTICE; foot.appendChild(p); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFooterNotice); else addFooterNotice(); })();
