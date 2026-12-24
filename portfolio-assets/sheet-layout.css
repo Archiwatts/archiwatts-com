@@ -1,0 +1,15 @@
+/* The A-104 sheet layout on the main section pages: big viewer left, list and story right (owner, 2026-12-24). Built by tools/build_layout.py */
+.aw-story .dp-feat .dp-view{--view-h:clamp(600px,76vh,860px)}
+.aw-story .st-col .ip-list.ip-list{max-height:56%}.aw-story .ip-list .cw-sub .no{font:500 10.5px "Roboto Mono",monospace;color:var(--aw-mute,#c9c4d0);letter-spacing:.03em}
+.aw-story #dpView,.aw-story #gw-frame{height:clamp(600px,76vh,860px)}
+.aw-story{margin-bottom:26px}.aw-story .dp-feat{margin-bottom:0!important}
+.st-story .st-scroll,.st-story .st-scroll :is(p,dd){text-transform:none!important}.st-story .hv-q:first-child{margin-top:0!important}
+.aw-story .ip-list .dp-n.sh{width:auto!important;min-width:44px;padding:0 5px;box-sizing:border-box}
+@media (max-width:1000px){.aw-story #dpView,.aw-story #gw-frame{height:auto!important}.aw-story .st-col .ip-list.ip-list{max-height:none}#gw-frame .dp-bar{flex-wrap:wrap}#gw-frame #dpSet{flex:1 0 100%}}
+.st-more{display:flex;gap:16px;margin:10px 0 2px}.st-more a{color:var(--sec);font:600 13.5px Jost,sans-serif}
+/* the picture is zoomed to fill the viewer by sheet-layout.js; the sheet hides what goes past its edge */
+.aw-story .dp-feat .dp-sheet{overflow:hidden!important;padding:0!important}.aw-story .dp-sheet>#dpImg{transform-origin:50% 50%;will-change:transform}
+.aw-story .ip-facts>div:has(>b:empty){display:none!important}
+.aw-story .dp-sheet.sl-paper>.aw-back{display:none}
+.aw-story .st-col .ip-list .hv-fn a{color:var(--sec)!important;font:500 12px "Roboto Mono",monospace;letter-spacing:.05em;text-transform:uppercase}
+.dp-sheet>.sl-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}.dp-fsstage>.sl-film{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}

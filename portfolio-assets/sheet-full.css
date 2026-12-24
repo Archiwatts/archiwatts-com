@@ -1,0 +1,34 @@
+/* The A-104 sheet layout on the last seven pages: overview, Cantilever Barn, Husk, Walkthrough, Photography, Guestbook, About (owner approved 2026-12-24) */
+.sl-full{margin-bottom:26px}
+.sl-full .dp-view{height:clamp(600px,76vh,860px)}
+.sl-ti{font:800 17px/1.15 Jost,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--aw-ink,#f2f0f4)}
+.sl-ti b,.sl-ti h2{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit}.sl-ti>span:before{content:" · "}
+.sl-full .dp-sheet{position:relative!important;overflow:hidden!important;padding:0!important;cursor:default;background:var(--sl-bg,#141316)!important}
+.sl-full .dp-sheet>a{position:absolute;inset:0;display:block}
+.sl-full .dp-sheet img.sl-pic{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border:0!important}
+.sl-full .dp-sheet img.sl-whole{object-fit:contain!important}
+.sl-full .sl-mv:not(.wt-max){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important}
+.sl-full .wt-full{display:none!important}
+.sl-full .ph-stage{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important}
+.sl-full .ph-stage>img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+.sl-full .gb-desk{overflow:auto}
+.sl-ctl{display:none!important}
+.sl-full .aw-back{display:none}
+.sl-full.sl-full .dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet[style*="--sl-bg"]{background:var(--sl-bg)!important}
+.sl-full .dp-sheet[style*="--sl-bg"]:is(:before,:after){display:none!important}
+.sl-full #artist-status:has(button){position:absolute;inset:0;display:grid;place-items:center;margin:0}
+.sl-full .dp-acts button.dp-pdf{color:var(--aw-ink,#f2f0f4)}
+.sl-full #ph-where:empty{display:none}
+.sl-full .dp-acts button.dp-pdf{border:0;background:none;cursor:pointer}
+.sl-x{position:absolute;top:14px;right:14px;z-index:60;display:none;width:44px;height:44px;border:1.5px solid #000;border-radius:10px;background:#26242a;color:#f2f0f4;font:400 22px/1 Jost,sans-serif;cursor:pointer}
+.sl-full.sl-full .dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet:is(:fullscreen,.sl-max){width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important}
+.sl-full .dp-sheet:is(:fullscreen,.sl-max)>.sl-x{display:block}.sl-full .dp-sheet:is(:fullscreen,.sl-max) img.sl-pic{object-fit:contain!important}
+.sl-full .dp-sheet.sl-max{position:fixed!important;inset:0!important;z-index:3000!important;width:100vw!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important}
+.about.sl-after{margin-top:26px}
+@media (max-width:1000px){.sl-full .dp-view{height:auto!important}.sl-full .st-col .ip-list.ip-list{max-height:none}}
+@media (max-width:700px){.sl-ti{flex:1;min-width:0;display:block;font-size:11px;line-height:1.3;letter-spacing:.06em;color:var(--aw-mute,#c9c4d0)}.sl-ti b,.sl-ti h2{display:block;font:700 15px/1.25 Jost,system-ui,sans-serif;letter-spacing:.05em;color:var(--aw-ink,#f2f0f4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-ti>span{display:block}.sl-ti>span:before{content:none}
+.sl-full .dp-acts>*{width:44px!important;height:44px!important;min-width:44px;padding:0!important;display:inline-grid!important;place-items:center;border:1px solid var(--aw-line,#4d4953)!important;border-radius:10px;font-size:17px}.sl-full .dp-acts .sl-w{display:none}}
+/* About: the Liminal Spaces tile fills the space under Languages and ends level with the other two tiles (owner approved 2026-12-24) */
+.about.sl-after{align-items:stretch!important}.about .side-col{display:flex!important;flex-direction:column;align-self:stretch!important;height:auto!important}
+.about-tile.at-lim{flex:1 1 auto;min-height:300px}.about-tile.at-lim img{object-fit:cover}
+@media (max-width:900px){.about .side-col{display:contents!important}.about-tile.at-lim{order:2;min-height:0;aspect-ratio:16/10}}

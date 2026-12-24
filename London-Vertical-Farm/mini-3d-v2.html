@@ -10,14 +10,14 @@ html,body{margin:0;height:100%;background:#f3f0ea;font:600 11px/1.2 ui-monospace
 .m3-hint{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 210px);line-height:1.4;padding:6px 9px;border-radius:4px;background:rgba(255,255,255,.82);color:#4d4953;pointer-events:none;transition:opacity .4s}
 .m3-used .m3-hint{opacity:0}
 .m3-open{position:absolute;right:12px;bottom:12px;padding:9px 13px;border-radius:4px;background:#93475f;color:#fff;text-decoration:none;font:inherit;letter-spacing:inherit;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.m3-open:hover,.m3-open:focus-visible{background:#7b3a4f;outline:2px solid #fff;outline-offset:-4px}
+.m3-open:hover,.m3-open:focus-visible{background:#7b3a4f;outline:2px solid var(--sec,#7fb2f0);outline-offset:-2px;box-shadow:0 0 22px color-mix(in srgb,var(--sec,#7fb2f0) 60%,transparent)}
 .m3-k{position:absolute;left:12px;top:12px;color:#6d6672;pointer-events:none}
 </style></head><body>
 <div id="m3" data-src="light/lvf-v2-mini.glb">
 <div id="m3msg">Loading the buildings…</div>
-<span class="m3-k">London Vertical Farm · Version 2, the cooling towers</span>
+<span class="m3-k">London Vertical Farm · <span style="text-transform:none">v.2</span>, the cooling towers</span>
 <span class="m3-hint">Drag to orbit · Scroll or pinch to zoom</span>
 <a class="m3-open" href="../interactive/london-vertical-farm-v2/index.html" target="_blank" rel="noopener">Open full model ↗</a>
 </div>
 <script type="module" src="../portfolio-assets/mini-3d.js?v=1"></script>
-</body></html>
+<script>addEventListener('pointerover',function(){try{document.documentElement.style.setProperty('--sec',getComputedStyle(parent.document.documentElement).getPropertyValue('--sec'))}catch(e){}});</script></body></html>

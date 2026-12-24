@@ -1,0 +1,41 @@
+/* Liminal Spaces page only. Layout comes from the project story pages; this adds the title lettering, page thumbnails and a shorter sheet. */
+.ls .hv-tb{grid-template-columns:minmax(0,1fr) auto}
+.ls .hv-nm h1{margin:0;line-height:0}.ls .hv-nm svg{display:block;width:100%;height:auto}
+.ls .hv-nm h1 svg{color:#f2ecd0}.ls-sub{margin:7px 0 0!important;width:62%;line-height:0;color:#d9c778}
+.ls .hv-tb>*{padding:12px 14px}
+.ls .hv-q{border-left-color:#d9c778}
+/* navigation in the title's own lettering (small sheet numbers stay in the site's plain figures) */
+@font-face{font-family:"Liminal Display";src:url(liminal-display.woff) format("woff");font-display:swap}
+.aw-liminal :is(.aw-rail .aw-t,.aw-rail .aw-sub a,.aw-bar-title,.aw-menu){font-family:"Liminal Display",Jost,sans-serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:uppercase}
+.aw-liminal .aw-rail .aw-t{font-size:12.5px}.aw-liminal .aw-rail .aw-sub a{font-size:11px;line-height:1.5}.aw-liminal .aw-rail .aw-cta a{font-size:12px!important}.aw-liminal .aw-rail :is(.aw-soc-h,.aw-cta-h){font-size:10.5px}
+.aw-liminal .aw-rail .aw-sub .aw-no{font-family:var(--aw-mono)}
+.ls .ip-list li{flex:0 0 auto}.ls .ip-list ul{flex:1}.ls .ip-list .hv-fn{margin:0}
+.ls-tw{border:1.5px solid var(--aw-line);border-radius:8px;overflow:hidden;background:var(--aw-panel)}
+.ls-sch{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+.ls-sch :is(th,td){padding:10px 16px;text-align:left;border-top:1px solid var(--aw-line);vertical-align:middle}
+.ls-sch thead th{border-top:0;border-bottom:1.5px solid var(--aw-line);font:500 11px/1.2 var(--aw-mono);letter-spacing:.06em;color:var(--aw-dim)}
+.ls-sch tbody tr:first-child>*{border-top:0}
+.ls-sch tbody th{font-weight:600;white-space:nowrap}.ls-sch a{color:var(--aw-ink);text-underline-offset:3px}.ls-sch a:hover{color:var(--aw-pink-text)}
+.ls-sch td{color:var(--aw-mute)}.ls-m{font-family:var(--aw-mono);font-size:13px;white-space:nowrap}.ls-sch td:last-child{width:22%}
+.ls-sch svg{display:block;width:100%;height:18px;fill:#d9c778}
+.ls-note{margin:12px 0 0;font-size:14px;color:var(--aw-mute)}
+.ls-static{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border:1.5px solid var(--aw-line);border-radius:8px;overflow:hidden;background:var(--aw-panel);align-items:center}
+.ls-static>div:last-child{padding:24px 28px}
+.ls-screen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#141316}
+.ls-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ls-screen img:nth-child(2){opacity:clamp(0,calc(var(--s)*2),1)}.ls-screen img:nth-child(3){opacity:clamp(0,calc(var(--s)*2 - 1),1)}
+.ls-static p{margin:0 0 18px;font-size:17px;line-height:1.6;color:var(--aw-text)}.ls-static label{display:flex;align-items:center;gap:16px;font-weight:600}.ls-static input{flex:1;height:44px;accent-color:#d9c778}
+.ls-essay{columns:2;column-gap:44px;column-rule:1.5px solid var(--aw-line);border:1.5px solid var(--aw-line);border-radius:8px;background:var(--aw-panel);padding:26px 30px}
+.ls-essay h3{margin:22px 0 8px;font-size:17px;break-after:avoid;text-transform:none;letter-spacing:0;color:#eadb9c}.ls-essay h3:first-child{margin-top:0}
+.ls-essay p{margin:0 0 12px;font-size:16px;line-height:1.62;color:var(--aw-text);orphans:3;widows:3}
+@media(max-width:1000px){.ls-essay{columns:1}.ls-static{grid-template-columns:1fr}}
+@media(max-width:700px){.ls-sub{width:56%}
+.ls-sch,.ls-sch tbody,.ls-sch tr{display:block}.ls-sch thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ls-sch tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 14px;border-top:1px solid var(--aw-line)}.ls-sch tbody tr:first-child{border-top:0}
+.ls-sch :is(th,td){padding:0;border:0}.ls-sch td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:14px}.ls-sch td:nth-child(3){grid-column:2;grid-row:1}.ls-sch td:last-child{grid-column:1/-1;width:auto;margin-top:6px}.ls-sch svg{height:10px}
+.ls-essay{padding:20px 18px}}
+/* small labels that sit straight on the lit wallpaper: lighter, so they stay readable under the glow */
+.ls .sv2-bar{--aw-dim:#bdb7c4;--aw-pink-text:var(--sec,#ecd67c)}.ls .sv2-bar b{color:var(--sec,#ecd67c)}.ls .sv2-bar span{color:#bdb7c4}
+
+/* thicker borders around the information blocks, same colors (owner, 2026-12-22) */
+.aw-liminal :is(.hv-intro,.dp-view,.ip-list,.ls-tw,.ls-static,.sv2-steps,.ls-essay,.sv2-end,footer.aw-titleblock){border-width:5px!important}

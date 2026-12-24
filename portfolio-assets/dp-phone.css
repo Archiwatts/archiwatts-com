@@ -46,3 +46,10 @@
  .dp-fs .dp-fsbar{flex-wrap:nowrap}
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){.dp-swipehint{transition:none}}
+
+/* phone: the notes under the sheet keep one height, so the sheet never changes size (owner, 2026-12-23) */
+@media (max-width:600px){
+ .dp-feat.dp-wide .dp-foot .ip-about.ip-about{height:158px;box-sizing:border-box;overflow:hidden}.dp-feat.dp-wide.cw-feat .dp-foot .ip-about.ip-about{height:122px}
+ .dp-feat.dp-wide .dp-foot .ip-about .ip-facts>div{padding:6px 12px!important}
+ .dp-feat.dp-wide .dp-foot .ip-about .ip-facts b{font-size:10.5px!important;letter-spacing:.02em!important;line-height:1.25!important}.dp-feat.dp-wide .dp-foot .ip-about .ip-facts .ip-mono{font-size:11.5px!important}
+}

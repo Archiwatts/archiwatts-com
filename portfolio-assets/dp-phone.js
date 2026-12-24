@@ -1,6 +1,6 @@
 /* Phones and touch screens: swipe between sheets and images, in the viewer and in full screen; short labels for the viewer's buttons. */
 (function(){
-const $=i=>document.getElementById(i),SH=document.querySelector('.dp-feat .dp-sheet');
+const $=i=>document.getElementById(i),SH=$('dpImg')&&$('dpImg').closest('.dp-feat .dp-sheet');
 if(!SH||!$('dpNext'))return;
 const phone=matchMedia('(max-width:700px)');
 /* keep the symbol, hide the words on phones (the button keeps a full label) */

@@ -34,7 +34,7 @@
     '<div class="aw-tb-n" title="North arrow: points to north as you turn the model" role="img" aria-label="North arrow">' + ARROW + '</div></div>' +
     '<div class="nd-info"><div class="nd-lead"><span class="nd-k">' + esc(C.kicker || 'Interactive model') + '</span><h1>' + esc(NAME) + '</h1>' +
     '<p>' + esc(C.story || P.snapshot || '') + (C.storyHref || P.story ? ' <a href="' + esc(C.storyHref || P.story) + '"' + (/^https?:/.test(C.storyHref || '') ? ' target="_blank" rel="noopener"' : '') + '>Read the story ' + (/^https?:/.test(C.storyHref || '') ? '↗' : '→') + '</a>' : '') + '</p></div>' +
-    (C.facts || []).slice(0, 3).map(function (f) { return '<div class="nd-cell"><span class="nd-k">' + esc(f[0]) + '</span><strong>' + esc(f[1]) + '</strong></div>'; }).join('') +
+    (C.facts || []).slice(0, 3).map(function (f) { if (VERS.length > 1 && /^(Studies|Version)$/.test(f[0])) return '<div class="nd-cell nd-ver"><span class="nd-k">Version</span><span class="aw-ver">' + VERS.map(function (v) { return '<a href="' + esc(v[1]) + '"' + (v[2] ? ' aria-current="page"' : '') + '>' + esc(v[0]) + '</a>'; }).join('') + '</span></div>'; return '<div class="nd-cell"><span class="nd-k">' + esc(f[0]) + '</span><strong>' + esc(f[1]) + '</strong></div>'; }).join('') +
     '<button class="nd-fold" type="button" aria-expanded="true" aria-label="Hide the project notes" title="Hide the project notes">⌃</button></div>';
   var hint = document.createElement('div'); hint.className = 'nd-hint';
   hint.innerHTML = '<span>' + (PHONE ? 'Drag to <b>turn</b> · Pinch to <b>zoom</b> · Two fingers to <b>move</b>' : 'Drag to <b>turn</b> · Scroll to <b>zoom</b> · Right-drag to <b>move</b>') + '</span><button type="button" data-help>New here? Show me how</button>';

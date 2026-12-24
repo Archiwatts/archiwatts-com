@@ -290,3 +290,317 @@ body.aw-page{color-scheme:dark;margin:0;min-height:100vh;background:var(--aw-bg)
 /* 2026-12-08 (owner): no pill / oval buttons; every button is a rectangle with the Services corner (6px) */
 .aw-cta a,a.aw-cta-main,a.aw-cta-alt,a.aw-cta-more,.tabs a,.avail,#entersheets,#entercity,.cd-3d,.cd-actions .cd-3d,.cd-index .cd-3d,.cd-cover .cd-3d,.gw-btn,.sv-ask,.pp-pdf-links a,.vt,.aw-menu,.aw-menu-pill,.view-tools button,#menu-button,.btn,.cd-go,.citytag,.q-ck span,.cd-index a{border-radius:6px!important}
 .aw-tag{border-radius:4px!important}
+
+/* ---------- backrooms mood (Liminal Spaces) ----------
+   Two quiet layers behind the content of every page: wallpaper made of door swings, and the title block as a humming ceiling light.
+   Strength is set by the variables; body.aw-liminal turns it up. Panels, images and text are never covered. */
+:root{--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,#ecd67c,transparent)}
+body:is(.aw-page,.docked){--mood-wall:.05;--mood-light:.10;--mood-lamp:.22;--static:.2}
+body.aw-page.aw-liminal{--mood-wall:.15;--mood-light:.26;--mood-lamp:.5;--static:.46;--aw-bg:#1d1b16;background-color:#1d1b16}
+body:is(.aw-page,.docked)::before,body:is(.aw-page,.docked)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body:is(.aw-page,.docked)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23e6d27a' stroke-width='1.5'%3E%3Cpath d='M18 58V18A40 40 0 0 1 58 58M78 118V78A40 40 0 0 1 118 118'/%3E%3C/svg%3E");opacity:var(--mood-wall)}
+body:is(.aw-page,.docked)::after{background:var(--mood-glow);opacity:var(--mood-light)}
+body:is(.aw-page,.docked) .aw-tb-top{border-bottom-color:#a89a62}
+@media (min-width:901px){body:is(.aw-page,.docked) .aw-tb-top{box-shadow:0 22px 44px -14px rgba(236,214,124,var(--mood-lamp))}}
+@media (prefers-reduced-motion:no-preference){body.aw-liminal::after{animation:aw-hum 17s linear infinite}@keyframes aw-hum{0%,61%,62.4%,63.6%,100%{opacity:var(--mood-light)}61.6%,63%{opacity:calc(var(--mood-light)*.45)}}}
+/* static, as on archiwatts-art.me: drawn by aw-nav.js behind the content, so it never plays over a picture. Strength is --static. */
+#aw-static,#aw-track{position:fixed;left:0;right:0;pointer-events:none;z-index:-1}
+#aw-static{top:0;width:100%;height:100%;image-rendering:pixelated;opacity:calc(var(--static,.2)*var(--static-swell,1))}
+#aw-track{height:34px;opacity:0;transition:opacity .25s;background:linear-gradient(transparent,rgba(230,223,184,.16) 35%,rgba(224,85,124,.12) 52%,rgba(255,255,255,.18) 60%,transparent)}
+/* panels let a little of it through; the title block, menus over the page, dialogs and picture wells stay solid */
+body:is(.aw-page,.docked) main{--aw-panel:rgba(38,36,42,.8)}
+body:is(.aw-page,.docked) main :is(dialog,.dp-fs,.aw-tb-top){--aw-panel:#26242a}
+@media (min-width:901px){body:is(.aw-page,.docked) .aw-rail{background-color:rgba(38,36,42,.84)}}
+
+/* ---------- page frame (owner, 2026-12-22) ----------
+   Thinner side padding on every page, and the title block flush with the top of the screen. */
+body:is(.aw-page,.docked){--side-l:clamp(12px,1.25vw,28px);--side-r:var(--side-l)}
+body:is(.aw-page,.docked) main{padding:0 var(--side-r) 28px var(--side-l);max-width:none}
+/* the title block touches the navigation on the left and the window on the right */
+body:is(.aw-page,.docked) .aw-tb-top{border-width:0 0 3px;border-radius:0;margin:0 calc(-1*var(--side-r)) 14px calc(-1*var(--side-l))}
+@media (min-width:901px){body:is(.aw-page,.docked) .aw-tb-top{top:0}}
+@media (max-width:900px){body:is(.aw-page,.docked){--side-l:max(10px,env(safe-area-inset-left,0px));--side-r:max(10px,env(safe-area-inset-right,0px))}body:is(.aw-page,.docked) main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:901px){.nd-band{top:0!important;left:var(--aw-nav-w,216px)!important;right:0!important}.nd-band .nd-tb{border-width:0 0 3px;border-radius:0}.nd-band .nd-info{margin:0 12px}}
+
+/* ---------- sheet viewer (owner, 2026-12-22) ----------
+   Same on every page with a viewer: thumbnails along the bottom, and a sheet sized (by aw-nav.js) so the page information and the whole viewer share one screen. */
+.aw-film{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:8px;border-top:1px solid var(--aw-line);background:#26242a;position:relative}
+.aw-film button{flex:none;height:54px;min-width:40px;max-width:120px;padding:0;border:2px solid var(--aw-line);border-radius:4px;overflow:hidden;background:#141316;cursor:pointer}
+.aw-film button:first-child{margin-left:auto}.aw-film button:last-child{margin-right:auto}
+.aw-film img{display:block;width:auto;height:100%;max-width:116px;object-fit:cover;opacity:.72}
+.aw-film button:is(:hover,.on) img{opacity:1}.aw-film button.on{border-color:var(--aw-pink)}.aw-film button:focus-visible{outline:2px solid var(--aw-focus);outline-offset:1px}
+@media (min-width:701px){
+  body.aw-page .dp-feat .dp-sheet{min-height:0;padding:8px}
+  body.aw-page .dp-feat .dp-sheet img{width:100%;max-width:100%;height:var(--sheet-h,calc(100vh - 518px));max-height:none;aspect-ratio:auto;object-fit:contain}
+}
+@media (min-width:1001px){body.aw-page .dp-wide .ip-list{height:0;min-height:100%;overflow-y:auto;scrollbar-width:thin;box-sizing:border-box}}
+/* page headers sit on a panel, so the static stays behind the words */
+body:is(.aw-page,.docked) .cd-head.aw-head{background:var(--aw-panel)}
+
+.aw-film[hidden]{display:none}
+/* ---------- the background's glow carried over the navigation (owner, 2026-12-22) ----------
+   Same gradient, same strength, measured from the same window, so menu and page read as one lit surface. Clicks pass through. */
+.aw-rail::after{content:"";position:fixed;left:0;top:0;width:var(--aw-nav-w,216px);height:100vh;z-index:5;pointer-events:none;background:var(--mood-glow) 0 0/100vw 100vh no-repeat;opacity:var(--mood-light,.1)}
+@media (max-width:900px){.aw-rail::after{position:absolute;width:100%;height:100%}}
+@media (prefers-reduced-motion:no-preference){body.aw-liminal .aw-rail::after{animation:aw-hum 17s linear infinite}}
+@media (max-width:900px){body.wd-on .nd-band{top:0!important;left:0!important;right:0!important}body.wd-on .nd-band .nd-tb{border-width:0 0 3px;border-radius:0}}
+/* ---------- quieter "Work with me" in the menu (owner, 2026-12-22) ---------- */
+.aw-rail .aw-cta{border:1px solid var(--aw-line)}
+.aw-rail .aw-cta-h{color:var(--aw-mute)}
+.aw-rail .aw-cta .aw-cta-main{background:rgba(216,76,116,.14);border:1px solid rgba(216,76,116,.42);color:var(--aw-ink);font-weight:600}
+.aw-rail .aw-cta .aw-cta-main:hover{background:rgba(216,76,116,.3)}
+.aw-rail .aw-cta .aw-cta-alt{border-width:1px;color:var(--aw-mute);font-weight:600}
+.aw-rail .aw-cta .aw-cta-alt:hover{color:var(--aw-ink)}
+/* Liminal Spaces: the glow lies more heavily on the menu (owner, 2026-12-22) */
+body.aw-liminal .aw-rail{--mood-light:.48}
+body.aw-liminal .aw-l1:not(.aw-path)>a:not([aria-current=page]) .aw-no{color:#e2dde6}
+body.aw-liminal .aw-l1>a[aria-current=page] .aw-no{color:#2b2a30}
+@media (max-width:900px){body.aw-liminal .aw-rail{--mood-light:.34}body.aw-liminal .aw-bar-title .aw-no{color:#ffb3c8}}
+
+/* ==================== site look, owner 2026-12-23 ====================
+   Section colors, one menu, see-through panels with black borders, one title block on desktop. */
+/* section colors: aw-nav.js sets data-sec from the sheet number */
+:root{--sec:#d9d4e0;--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,var(--sec),transparent)}
+:root[data-sec=arch]{--sec:#7fb2f0}:root[data-sec=services]{--sec:#86d3a0}:root[data-sec=city]{--sec:#f2a065}:root[data-sec=liminal]{--sec:#ecd67c}:root[data-sec=graphic]{--sec:#b99cf5}:root[data-sec=about]{--sec:#f58fb0}
+:root,html body{--aw-pink:var(--sec);--aw-pink-text:var(--sec);--aw-focus:color-mix(in srgb,var(--sec) 55%,#fff);--aw-line:#000}
+body:is(.aw-page,.docked):not(.aw-liminal){--mood-light:.2}
+body:is(.aw-page,.docked)::before{filter:grayscale(1)}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--sec)!important}
+.cw-r.on,.sv2-lq:is(:hover,:focus-visible),.sv2-row:target,.husk-modes button[aria-pressed=true]{background:color-mix(in srgb,var(--sec) 16%,transparent)!important}
+
+/* menu: the Liminal Spaces menu on every page, main headings in the title lettering */
+@font-face{font-family:"Liminal Display";src:url(../liminal-spaces/liminal-display.woff) format("woff");font-display:swap}
+html body .aw-rail{--mood-light:.42;border-right-color:#000}
+html body.aw-liminal .aw-rail{--mood-light:.48}
+:is(.aw-rail .aw-l1>a .aw-t,.aw-rail:not(:has(.aw-sub a[aria-current=page])) .aw-bar-title,.aw-rail:not(:has(.aw-sub a[aria-current=page])) .aw-bar-title .aw-t,.aw-rail .aw-menu){font-family:"Liminal Display",Jost,sans-serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:uppercase}
+.aw-rail .aw-l1>a .aw-t{font-size:12.5px}
+.aw-rail .aw-l1:not(.aw-path)>a:not([aria-current=page]) .aw-no{color:#e2dde6}
+.aw-rail .aw-sub a:not([aria-current=page]){color:#e6e2ea}.aw-rail .aw-sub a:not([aria-current=page]) .aw-no{color:#c9c4d0}
+.aw-rail :is(.aw-l1>a[aria-current=page],.aw-l1.aw-path>a,.aw-sub a[aria-current=page]){background:color-mix(in srgb,var(--sec) 22%,#fff);color:#1c1b1e}
+.aw-rail :is(.aw-l1>a[aria-current=page],.aw-l1.aw-path>a,.aw-sub a[aria-current=page]) .aw-no{color:#2b2a30}
+.aw-rail .aw-bar-title .aw-no{color:var(--sec)!important}
+.aw-rail .aw-cta .aw-cta-main{background:color-mix(in srgb,var(--sec) 14%,transparent);border-color:#000}
+.aw-rail .aw-cta .aw-cta-main:hover{background:color-mix(in srgb,var(--sec) 30%,transparent)}
+.aw-rail :is(a,button,.aw-cta,.aw-soc,.aw-sub):not(.aw-mark){border-color:#000}
+@media (max-width:900px){html body .aw-rail{--mood-light:.32}html body.aw-liminal .aw-rail{--mood-light:.34}}
+@media (min-width:901px){.aw-rail{gap:14px;padding-top:12px}.aw-rail .aw-mark{height:56px}.aw-rail .aw-mark>:is(span,svg){width:28px;height:40px}}
+
+/* panels: 65% see-through, black outside; the well behind a drawing stays solid */
+body:is(.aw-page,[data-v]) main{--aw-mute:#dcd8e1;--aw-dim:#c3bdca}
+body:is(.aw-page,[data-v]) main :not(svg,svg *){border-color:#000!important}
+body:is(.aw-page,[data-v]) main :is(.hv-intro,.dp-bar,.aw-film,.dp-foot,.ip-list,.ls-tw,.ls-static,.sv2-steps,.ls-essay,.sv2-end,.hv-card,.card,.cd-head.aw-head,footer.aw-titleblock,.ip-top a:not([aria-current],.on,.aw-btn--accent)){background:rgba(38,36,42,.65)!important}
+body.aw-page main .dp-view{background:none!important;border:5px solid #000!important}
+body:is(.aw-page,[data-v]) main :is(.hv-intro,.ip-list,.ls-tw,.ls-static,.sv2-steps,.ls-essay,.sv2-end,footer.aw-titleblock){border-width:2px!important}
+body main .card{overflow:hidden}
+.aw-film button img{opacity:.55}.aw-film button.on img{opacity:1}
+body:is(.aw-page,[data-v]) main .aw-tb-top{border-width:0 0 2px;box-shadow:none}
+.aw-tb-x,.aw-tb-c{display:none}
+
+@media (min-width:901px){
+/* soft gray lines inside panels, black outside */
+body:is(.aw-page,[data-v]) main :is(.hv-intro,.dp-view,.ip-list,.ls-tw,.ls-static,.sv2-steps,.ls-essay,.sv2-end,.aw-titleblock) :not(svg,svg *){border-color:rgba(242,240,244,.17)!important}
+body.aw-page main .hv-intro .hv-q{border-color:rgba(242,240,244,.45)!important}
+/* the strip: inset, one 56px row; solid once the page scrolls under it */
+body:is(.aw-page,[data-v]) main .aw-tb-top{height:56px;box-sizing:border-box;margin:12px 0 14px;border:2px solid #000!important;border-radius:8px;background:rgba(38,36,42,.65)}
+.aw-past body:is(.aw-page,[data-v]) main .aw-tb-top{background:#26242a;border-radius:0 0 8px 8px}
+.aw-tb-top>div{display:flex;flex-direction:column;justify-content:center}
+/* story pages: the strip takes no room and waits until the story block's first row is gone */
+body.aw-page main .aw-tb-top.aw-tb-late{margin:12px 0 -68px;visibility:hidden}
+.aw-past body.aw-page main .aw-tb-top.aw-tb-late{visibility:visible}
+body.aw-page main .hv-intro{margin:12px 0 14px;border-radius:8px;grid-template-columns:minmax(0,1.12fr) repeat(3,minmax(0,1fr));grid-template-rows:54px auto auto auto auto}
+.hv-intro .aw-tb-x{display:flex;min-width:0;grid-row:1;border-left:1.5px solid;border-bottom:1.5px solid}
+.aw-tb-x>div{flex:1;min-width:0;padding:8px 14px;display:flex;flex-direction:column;justify-content:center;border-left:1.5px solid}.aw-tb-x>div:first-child{border-left:0}
+.aw-tb-x .aw-tb-n{flex:0 0 72px;align-items:center}
+.aw-tb-x .aw-tb-v{white-space:nowrap}.aw-tb-x .aw-tb-firm .aw-tb-v{text-transform:uppercase;letter-spacing:.06em}.aw-tb-x .aw-tb-time .aw-tb-v{color:var(--sec)}
+body.aw-page main .hv-intro .hv-tb{grid-row:1;border-bottom:1.5px solid;grid-template-columns:auto minmax(0,1fr)}
+body.aw-page main .hv-intro .hv-tb:has(.hv-logo){grid-template-columns:auto auto minmax(0,1fr)}
+body.aw-page main .hv-intro .hv-no{order:-1;border-left:0;border-right:1.5px solid}
+body.aw-page main .hv-intro :is(.hv-logo,.hv-nm){border-left:0}
+body.aw-page main .hv-intro .hv-nm h1:not(:has(svg)){font-size:14.5px}
+body.aw-page main .hv-intro .hv-tag{grid-row:2;padding-bottom:3px}
+body.aw-page main .hv-intro .hv-sh{grid-row:3}body.aw-page main .hv-intro .hv-sto p{grid-row:4}
+body.aw-page main .hv-intro .hv-q{grid-row:2/5;margin-top:12px}body.aw-page main .hv-intro .hv-facts div{grid-row:5}
+body.aw-liminal main .hv-intro .hv-nm{padding:6px 14px}.aw-liminal .hv-intro .hv-nm h1 svg{max-width:210px}.aw-liminal .hv-intro .ls-sub svg{max-width:128px}
+/* pages with a header block: its title and facts sit in the strip; the real heading stays for screen readers */
+.aw-merged main .cd-head{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);border:0!important}
+.aw-merged .aw-tb-top .aw-tb-proj{display:none}.aw-merged .aw-tb-top .aw-tb-c{display:flex}
+.aw-merged .aw-tb-top{display:flex}.aw-merged .aw-tb-top>div{flex:none}
+.aw-merged .aw-tb-top .aw-tb-name{flex:1 1 0;min-width:0}
+.aw-tb-name span{font:600 clamp(15px,1.45vw,21px)/1.1 var(--aw-font);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--aw-ink)}
+/* 3D models: the strip and the project notes are the same single block, a little more solid because the model moves behind it */
+html body .nd-band{top:12px!important;left:calc(var(--aw-nav-w,216px) + 12px)!important;right:12px!important;gap:0;border:2px solid #000;border-radius:8px;overflow:hidden;background:rgba(38,36,42,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);--nd-line:rgba(242,240,244,.17);--aw-dim:#c3bdca;--aw-mute:#dcd8e1}
+html body .nd-band :is(.nd-tb,.nd-info){background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;margin:0!important}
+html body .nd-band .nd-tb{height:54px;box-sizing:border-box;border-bottom:1.5px solid var(--nd-line);display:flex}
+.nd-tb>div{flex:none;border-color:rgba(242,240,244,.17)!important}.nd-tb .aw-tb-proj{order:1;flex:1 1 0;min-width:0}.nd-tb .aw-tb-no{order:0}.nd-tb :is(.aw-tb-firm,.aw-tb-rev,.aw-tb-time,.aw-tb-scale,.aw-tb-n){order:2}
+.nd-tb .aw-tb-proj .aw-tb-v{font-weight:600;font-size:14.5px}
+}
+@media (min-width:901px) and (max-width:1240px){.aw-merged .aw-tb-top :is(.aw-tb-fact,.aw-tb-scale){display:none}}
+/* form fields keep a lighter edge, so you can see where to type */
+body:is(.aw-page,[data-v]) main :is(input,select,textarea):not([type=range]){border-color:rgba(242,240,244,.34)!important}
+/* the section colors are light, so words on them are dark */
+body main :is(.aw-btn--accent,.hv-cover .hv-3d,.wt-start,.wt-tabs button[aria-selected=true],.wt-tabs button[aria-pressed=true],.wt-tabs button.on){color:#1c1b1e!important}
+@media (min-width:901px){/* every strip reads like the story block: sheet, name, firm, date, time, scale, north */
+.aw-tb-top{display:flex}.aw-tb-top>div{flex:none;order:2}.aw-tb-top .aw-tb-no{order:0}.aw-tb-top :is(.aw-tb-proj,.aw-tb-name){order:1;flex:1 1 0;min-width:0}.aw-tb-top .aw-tb-proj .aw-tb-v{font-size:14.5px;font-weight:600}}
+
+/* ---------- background (owner, 2026-12-23): acoustical ceiling tile and static, dense at the menu and gone by the right third ----------
+   Tile size matches archiwatts-art.me: 120 x 60 px, a 2 x 4 ft tile. It replaces the door-swing wallpaper. Phones get softer grid lines. */
+:root{--fade-right:linear-gradient(90deg,#000 0,#000 13.5%,rgba(0,0,0,.66) 30%,rgba(0,0,0,.28) 50%,rgba(0,0,0,.06) 66%,rgba(0,0,0,.015) 82%,transparent)}
+body:is(.aw-page,.docked)::before{background:url(act-tile.webp) var(--aw-nav-w,216px) 0;opacity:.34;filter:none}
+body:is(.aw-page,.docked)::before,#aw-static{-webkit-mask-image:var(--fade-right);mask-image:var(--fade-right)}
+#aw-static{opacity:min(1,calc(var(--static,.2)*var(--static-swell,1)*1.15))}
+@media (max-width:900px){:root{--fade-right:linear-gradient(90deg,#000 0,rgba(0,0,0,.68) 24%,rgba(0,0,0,.28) 50%,rgba(0,0,0,.06) 66%,transparent)}body:is(.aw-page,.docked)::before{background:url(act-tile-phone.webp) 0 0}}
+
+/* ---------- sheet viewer size and highlight border (owner, 2026-12-23) ----------
+   One width everywhere and one height per page type: 760 px, project stories 620 px, Graphic Design 840 px (in a 1600 x 1000 window; they scale with the window), phones 640 px.
+   The highlighted image or viewer has the Architecture tab's 2 px border on every page. */
+body.aw-page.aw-page main .dp-view,.aw-liminal.aw-liminal .ip-list,.gw-frame.gw-frame:not(:fullscreen),.about-portrait.about-portrait,.ph-stage.ph-stage{border:2px solid #000!important}
+.dp-feat .dp-view{--view-h:clamp(600px,76vh,860px);height:var(--view-h);align-self:start;box-sizing:border-box}
+body:has(.hv-intro):not(.aw-liminal) .dp-feat .dp-view{--view-h:clamp(560px,62vh,700px)}
+:root[data-sec=graphic] .dp-feat .dp-view{--view-h:max(600px,calc(100vh - 160px))} /* leaves the tops of the cards below in sight */
+.dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet{flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;overflow:hidden}
+.aw-page.aw-page .dp-feat .dp-sheet.dp-sheet.dp-sheet img{height:100%!important;width:100%!important;max-height:none!important;min-height:0;aspect-ratio:auto!important;object-fit:contain}
+@media (min-width:701px){.dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}}
+@media (min-width:1001px){.dp-feat.dp-wide.cw-nolist.cw-nolist{grid-template-columns:minmax(0,1fr) minmax(210px,.28fr)!important;grid-template-areas:"view ." "about ."!important}}
+@media (max-width:700px){.dp-feat.dp-feat .dp-view.dp-view.dp-view.dp-view{--view-h:640px}}
+
+/* home page is pink (owner, 2026-12-23) */
+:root[data-sec=home]{--sec:#f0608c;--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,#e8467c,transparent)} /* labels a touch lighter than the glow, to stay readable */
+:root[data-sec=home] body.docked::after{filter:brightness(1.25) saturate(1.15);opacity:calc(var(--mood-light)*1.8)}
+
+
+/* story pages: slim title block, one row of projects, story in the side panel (owner, 2026-12-23); built by aw-nav.js */
+.st-pick{display:none}
+body.aw-page.aw-story main .hv-intro{grid-template-rows:54px;margin:12px 0 10px}
+body.aw-page.aw-story main .hv-intro :is(.hv-tb,.aw-tb-x){border-bottom:0}
+.aw-story .st-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.aw-story .st-col .ip-list.ip-list{height:auto!important;min-height:0!important;max-height:none;padding:12px 14px!important;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin}
+.aw-story .ip-list h2{margin:0 0 6px!important}.aw-story .ip-list ul{gap:0!important;margin:0!important}
+.aw-story .ip-list.ip-list li:not(.ip-grp){display:flex!important;flex-direction:row;align-items:center;gap:8px;min-height:27px;margin:0!important;padding:0!important;border-top:1px solid rgba(242,240,244,.12)!important}
+.aw-story .ip-list.ip-list li:not(.ip-grp)>a{flex:1 1 0!important;width:auto!important;min-width:0;min-height:0!important;margin:0!important;padding:2px 0!important;border:0!important}
+.aw-story .ip-list .dp-occ{display:none}
+.aw-story .ip-list.ip-list .cw-sub{display:flex!important;flex:0 0 auto!important;gap:10px;margin:0!important;padding:0!important}
+.aw-story .ip-list.ip-list .cw-sub a{width:auto!important;min-height:0!important;margin:0!important;padding:4px 0!important;border:0!important;background:none!important;font-size:10.5px!important;white-space:nowrap}
+.aw-story .ip-list.ip-list .cw-sub a:not(.cw-r){color:var(--sec)!important}
+.aw-story .ip-list .ip-grp{margin:0!important;padding:0!important}.aw-story .ip-list .ip-grp h3{margin:7px 0 3px!important;font-size:10px!important;line-height:1.4}
+.aw-story .ip-list .hv-fn{margin:6px 0 0!important;padding:6px 0 0!important}
+.aw-page .st-story{display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding:12px 0 0 14px;border:2px solid #000;border-radius:6px;background:rgba(38,36,42,.65)}
+.aw-page .st-story .st-h{margin:0 14px 6px 0;font-size:14.5px;line-height:1.3;text-transform:uppercase;letter-spacing:.03em}
+.st-scroll{min-height:0;overflow-y:auto;scrollbar-width:thin;padding:0 14px 14px 0}
+.st-scroll.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.aw-page main .st-story .hv-q{margin:0 0 12px;padding:0;border:0;font-size:14px;line-height:1.42;color:var(--aw-ink,#f2f0f4);max-width:none}
+.aw-page main .st-story .hv-sto{display:block;margin:0;padding:0;list-style:none}.aw-page main .st-story .hv-sto li{display:block;margin:0 0 11px;padding:0;border:0}
+.aw-page main .st-story .hv-sh{display:block;margin:0 0 3px;padding:0;border:0}.aw-page main .st-story .hv-sh h3{margin:0;font-size:12.5px;line-height:1.3;text-transform:uppercase;letter-spacing:.03em;color:var(--sec)}
+.aw-page main .st-story .hv-sto p{margin:0;padding:0;border:0;font-size:13px;line-height:1.45;color:#d6d2da}
+.aw-page main .st-story .hv-facts{display:block;margin:0;padding:9px 0 0;border:0;border-top:1px solid rgba(242,240,244,.17)}.aw-page main .st-story .hv-facts div{display:block;margin:0 0 7px;padding:0;border:0}
+.aw-page main .st-story .hv-facts dt{font:500 10px/1.4 "Roboto Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--aw-mute,#c9c4d0)}.aw-page main .st-story .hv-facts dd{margin:0;font:400 12.5px/1.4 Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--aw-ink,#f2f0f4)}
+.st-tabs{display:none}
+@media (min-width:701px){
+ body.aw-page.aw-story .dp-feat .dp-view{--view-h:clamp(600px,76vh,860px)}
+ .aw-story .ip-top{margin:0 0 14px!important}.aw-story .ip-tabnav{position:relative;margin:0!important;padding:0!important}.aw-story .ip-tabnav::after{display:none!important}
+ .aw-story .ip-tabs.ip-tabs{position:relative;flex-wrap:nowrap;gap:6px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}.aw-story .ip-tabs::-webkit-scrollbar{display:none}
+ .aw-story .ip-tabs li{flex:none}.aw-story .ip-tabs.ip-tabs a{min-height:38px;padding:0 13px;font-size:13px;white-space:nowrap}.aw-story .ip-tabs.ip-tabs a:is(:hover,:focus-visible){transform:none}
+ .aw-story .st-go{position:absolute;top:0;bottom:0;z-index:2;width:36px;padding:0;border:2px solid #000;border-radius:6px;background:#2b2930;color:var(--aw-ink,#f2f0f4);font:400 20px/1 Jost,sans-serif;cursor:pointer}.st-go.l{left:0}.st-go.r{right:0}.st-go:hover{color:var(--sec)}.st-go[hidden]{display:none!important}
+ .aw-story .ip-tabs.ip-tabs{--l:0px;--r:0px;-webkit-mask-image:linear-gradient(90deg,transparent var(--l),#000 calc(var(--l) + 8px),#000 calc(100% - var(--r) - 8px),transparent calc(100% - var(--r)));mask-image:linear-gradient(90deg,transparent var(--l),#000 calc(var(--l) + 8px),#000 calc(100% - var(--r) - 8px),transparent calc(100% - var(--r)))}
+ .aw-story .ip-tabnav:has(.st-go.l:not([hidden])) .ip-tabs.ip-tabs{--l:40px}.aw-story .ip-tabnav:has(.st-go.r:not([hidden])) .ip-tabs.ip-tabs{--r:40px}.aw-story .ip-tabnav:has(.st-go.l[hidden]) .ip-tabs.ip-tabs{--l:-8px}.aw-story .ip-tabnav:has(.st-go.r[hidden]) .ip-tabs.ip-tabs{--r:-8px}
+}
+@media (min-width:1001px){
+ .aw-story .st-col{grid-area:list;height:0;min-height:100%}
+ .aw-story .st-col .ip-list.ip-list{flex:0 0 auto;max-height:55%}.aw-story .st-story{flex:1 1 0}
+ .aw-story .st-tabs{display:flex;gap:6px}.st-tabs button{flex:1;min-height:38px;border:2px solid #000;border-radius:6px;background:rgba(38,36,42,.65);color:var(--aw-ink,#f2f0f4);font:600 13.5px Jost,sans-serif;cursor:pointer}.st-tabs i{margin-left:7px;font-style:normal;opacity:.75}
+ .st-tabs button[aria-selected=true]{background:var(--sec);color:#16141a}
+ .aw-story .st-col[data-tab] .ip-list.ip-list{flex:1 1 0;max-height:none}.aw-story .st-col[data-tab=sets] .st-story,.aw-story .st-col[data-tab=story] .ip-list.ip-list{display:none!important}
+ .st-col[data-tab] :is(.st-h,.ip-list>h2){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:900px){body.aw-page.aw-story.aw-liminal main .hv-intro{grid-template-rows:auto}body.aw-page.aw-story.aw-liminal main .hv-nm h1 svg{max-width:246px}body.aw-page.aw-story.aw-liminal main .ls-sub{max-width:138px}}
+/* small laptop windows: the title bar stays one row, and the side panel stays wide enough for the set names */
+@media (min-width:901px) and (max-width:1320px){
+ body.aw-page.aw-story main .hv-intro{display:flex}body.aw-page.aw-story main .hv-intro>.hv-tb{flex:1 1 0;min-width:0;min-height:54px}
+ .aw-story .hv-intro>.aw-tb-x{flex:0 0 156px}.aw-story .hv-intro>.aw-tb-x:has(.aw-tb-time){flex-basis:244px}.aw-story .hv-intro>.aw-tb-x:has(.aw-tb-firm){display:none}
+}
+@media (min-width:901px) and (max-width:1000px){.aw-story .hv-intro>.aw-tb-x:has(.aw-tb-scale){display:none}}
+@media (min-width:1001px) and (max-width:1320px){body.aw-page.aw-story .dp-feat.dp-feat.dp-wide{grid-template-columns:minmax(0,1fr) 272px!important}}
+@media (min-width:1001px) and (max-width:1180px){.aw-story .dp-feat .dp-fl .dp-wbtn{display:none!important}.aw-story .dp-feat .dp-foot .ip-facts.ip-facts{flex-wrap:wrap!important;row-gap:2px}} /* the slider still reaches the first and last sheet */
+@media (max-width:700px){
+ body.aw-page.aw-story:not(.aw-liminal) main .hv-intro{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0);border:0!important}
+ .aw-story .ip-top.ip-top{display:block;margin:10px 0!important}.aw-story .st-pick{display:flex;gap:6px}
+ .st-pick :is(a,button){display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0;border:2px solid #000;border-radius:6px;background:rgba(38,36,42,.65);color:var(--aw-ink,#f2f0f4);font:600 14px Jost,sans-serif;text-decoration:none}
+ .st-pick .st-step{flex:0 0 44px;font-size:21px}.st-pick .st-all{flex:1;gap:7px;cursor:pointer}.st-all b{color:var(--sec);font-weight:600}.st-all::after{content:"▾";font-size:12px}.st-all[aria-expanded=true]::after{content:"▴"}
+ .aw-story .ip-tabnav.ip-tabnav{display:none}.aw-story .ip-tabnav.ip-tabnav.open{display:block;margin:6px 0 0;border:2px solid #000;border-radius:6px;overflow:hidden;background:#26242a}.aw-story .ip-tabnav::after,.st-go{display:none!important}
+ .aw-story .ip-tabs.ip-tabs{position:relative;display:block;max-height:350px;margin:0;padding:0;overflow:hidden auto;counter-reset:p;-webkit-mask-image:none;mask-image:none}
+ .aw-story .ip-tabs li{counter-increment:p}.aw-story .ip-tabs.ip-tabs a{display:flex;gap:12px;min-height:44px;padding:0 14px;border:0!important;border-bottom:1px solid rgba(242,240,244,.14)!important;border-radius:0;background:none!important;color:var(--aw-ink,#f2f0f4)!important;font-size:15px;transform:none!important}
+ .aw-story .ip-tabs a::before{content:"A-1" counter(p,decimal-leading-zero);font:500 11.5px "Roboto Mono",monospace;color:var(--sec)}.aw-story .ip-tabs.ip-tabs a:is([aria-current],.on){background:var(--sec)!important;color:#16141a!important}.aw-story .ip-tabs a:is([aria-current],.on)::before{color:inherit}
+ body.aw-page.aw-page.aw-story .dp-feat .dp-view{--view-h:auto;height:auto!important;margin:0 -10px;border-width:2px 0!important;border-radius:0!important;display:flex;flex-direction:column}
+ .aw-story .dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet{order:-1;flex:none!important;width:100%;height:min(480px,calc(100vw / var(--ar,1.5)))!important;margin:0;padding:0;border:0;background:#0d0d0f}
+ .aw-story .dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet.st-fill{height:min(420px,112vw)!important}
+ .aw-page.aw-page.aw-story .dp-feat .dp-sheet.dp-sheet.dp-sheet img{max-width:none!important;margin:0;padding:0;border:0}.aw-page.aw-page.aw-story .dp-feat .dp-sheet.st-fill.dp-sheet.dp-sheet img{object-fit:cover}
+ .aw-story .ip-list.ip-list li:not(.ip-grp){min-height:44px}.aw-story .ip-list.ip-list li:not(.ip-grp)>a{min-height:44px!important}.aw-story .ip-list.ip-list .cw-sub a{min-height:44px!important;font-size:12px!important}
+ .aw-page .st-story{padding:14px 0 2px 14px}.st-scroll{overflow:visible}.st-scroll.more{-webkit-mask-image:none;mask-image:none}
+ .aw-page main .st-story .hv-q{font-size:15.5px}.aw-page main .st-story .hv-sto p{font-size:14.5px}.aw-page main .st-story .hv-sh h3{font-size:13.5px}.aw-page main .st-story .hv-facts dd{font-size:14px}
+}
+
+/* viewer backdrop: near black on the left, tapering to gray, over a faint blurred copy of the sheet (owner, 2026-12-23) */
+.dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,#131215 0%,#232226 26%,#46444b 64%,#5a5860 100%)!important}
+.aw-page.aw-page .dp-feat .dp-sheet.dp-sheet.dp-sheet img{background:none}
+.aw-back{position:absolute;inset:-8%;z-index:-1;background:center/cover no-repeat;filter:blur(28px) grayscale(.75) brightness(.7);opacity:.3;transform:scale(1.08);pointer-events:none}
+/* tab rows that scroll: fade only the side that has more */
+@media (max-width:900px){body:not(.aw-story) .ip-tabnav .ip-tabs.ip-tabs{--l:0px;--r:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}body:not(.aw-story) .ip-tabs.more-l.more-l.more-l{--l:44px}body:not(.aw-story) .ip-tabs.more-r.more-r.more-r{--r:44px}}
+/* left menu: solid white logo card, solid section-color buttons, white labels (owner, 2026-12-23) */
+html body .aw-rail::after{z-index:-1} /* the light stays behind the buttons, so it no longer fades them */
+html body .aw-rail .aw-mark{background:rgba(255,255,255,.7)!important;border:2px solid #000!important;text-decoration:none!important} /* logo and name stay solid */
+.aw-rail .aw-mark::before{color:#000;font-weight:700;font-size:13.5px;letter-spacing:.055em}
+.aw-rail .aw-mark>:is(span,svg){filter:contrast(1.7) brightness(.82)!important}
+.aw-rail{--btn:color-mix(in srgb,var(--sec) 24%,#45424c);--btn-on:color-mix(in srgb,var(--sec) 40%,#45424c)}
+.aw-rail :is(.aw-l1:not(.aw-path)>a:not([aria-current=page]),.aw-soc-icons a,.aw-cta .aw-cta-alt),.aw-rail:not(.aw-open) .aw-menu{background:var(--btn)!important;color:#fff!important}
+.aw-rail .aw-cta .aw-cta-main{background:color-mix(in srgb,var(--sec) 38%,#36333c)!important;color:#fff!important}
+.aw-rail :is(.aw-l1:not(.aw-path)>a:not([aria-current=page]),.aw-soc-icons a,.aw-cta .aw-cta-alt):is(:hover,:focus-visible){background:var(--btn-on)!important}
+.aw-rail .aw-cta .aw-cta-main:is(:hover,:focus-visible){background:color-mix(in srgb,var(--sec) 50%,#2a282f)!important}
+.aw-rail :is(.aw-soc,.aw-cta){background:color-mix(in srgb,var(--sec) 10%,#2a282f)!important}
+.aw-rail :is(.aw-soc-h,.aw-cta-h){color:#f2f0f4}
+.aw-rail .aw-sub a:not([aria-current=page]),.aw-rail .aw-l1:not(.aw-path)>.aw-tog,.aw-rail .aw-sub .aw-tog{color:#fff}
+html body .aw-rail .aw-l1:not(.aw-path)>a:not([aria-current=page]) .aw-no,.aw-rail .aw-sub a:not([aria-current=page]) .aw-no{color:color-mix(in srgb,var(--sec) 12%,#fff)}
+/* current page and pointed-at buttons 25% stronger (owner, 2026-12-23) */
+.aw-rail{--btn-on:color-mix(in srgb,var(--sec) 65%,#8d8a94)}.aw-rail .aw-l1:not(.aw-path):has(>a:is(:hover,:focus-visible))>.aw-tog{color:#111}.aw-rail :is(.aw-l1>a[aria-current=page],.aw-l1.aw-path>a,.aw-sub a[aria-current=page]){background:color-mix(in srgb,var(--sec) 47%,#fff)!important}.aw-rail :is(.aw-l1:not(.aw-path)>a:not([aria-current=page]),.aw-soc-icons a,.aw-cta .aw-cta-alt):is(:hover,:focus-visible),.aw-rail :is(.aw-l1:not(.aw-path)>a:not([aria-current=page]),.aw-soc-icons a,.aw-cta .aw-cta-alt):is(:hover,:focus-visible) :is(.aw-t,.aw-no){color:#111!important}
+/* anything clickable gets an outline and glow in the page's own tab color; aw-nav.js marks it with data-hl (owner, 2026-12-23) */
+:is(.ov-hero,.ov-card,.st-card,.ip-card,.st-hero,.ip-hero):is(:hover,:focus-visible) :is(.ov-fr,.st-fr,.ip-fr){border-color:var(--sec)!important;box-shadow:0 0 26px color-mix(in srgb,var(--sec) 62%,transparent)!important}
+:is(.st-hero,.ip-hero):is(:hover,:focus-visible){z-index:3}
+:is(.st-hero,.ip-hero):is(:hover,:focus-visible)::after{content:"";position:absolute;z-index:4;pointer-events:none;background:var(--sec);box-shadow:0 0 26px color-mix(in srgb,var(--sec) 62%,transparent);top:0;bottom:0;right:-2px;width:2px}
+@media (max-width:1000px){:is(.st-hero,.ip-hero):is(:hover,:focus-visible)::after{top:auto;bottom:-2px;left:0;right:0;width:auto;height:2px}}
+[data-hl=box]{outline:2px solid var(--sec)!important;outline-offset:-2px!important;border-color:var(--sec)!important;isolation:isolate;box-shadow:0 0 22px color-mix(in srgb,var(--sec) 60%,transparent)!important}
+[data-hl=text]{outline:2px solid var(--sec)!important;outline-offset:2px!important;border-radius:4px;box-shadow:0 0 16px color-mix(in srgb,var(--sec) 45%,transparent)!important}
+:is(.ip-list,.st-list,.ov-list) a[data-hl]{outline-offset:-2px!important;transform:none!important}
+.aw-rail .aw-sub a[aria-current=page]~.aw-tog{color:#1c1b1e!important}
+.v-n{text-transform:none!important} /* v.1 stays lowercase inside all-caps labels */
+
+/* An opened Architecture sub-tab page takes its own muted color; the overview stays plain (owner, 2026-12-24). aw-nav.js sets data-sub. */
+:root[data-sec=arch][data-sub=interactive]{--sec:#7fb2f0}:root[data-sec=arch][data-sub=stories]{--sec:#e2c878}:root[data-sec=arch][data-sub=drafting]{--sec:#79bdb8}:root[data-sec=arch][data-sub=practice]{--sec:#a8c686}:root[data-sec=arch][data-sub=renders]{--sec:#dd9d78}:root[data-sec=arch][data-sub=fabrication]{--sec:#b9c0ca}:root[data-sec=arch][data-sub=portfolio]{--sec:#c29add}
+/* the page's title */
+:root[data-sub] body:not([data-v]) .aw-tb-top [data-tb=t],:root[data-sub] main .ov-h,:root[data-sub] main .hv-nm h1{color:var(--sec)!important}
+/* The Architecture overview itself is pink-red like Home (owner approved 2026-12-24) */
+:root[data-sec=arch]:not([data-sub]){--sec:#f0608c!important;--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,#e8467c,transparent)!important}
+/* Services takes the brand pink instead of green (owner approved 2026-12-24) */
+:root[data-sec=services]{--sec:#f0608c!important;--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,#e8467c,transparent)!important}
+/* Architecture hover outlines take the color of the sub-tab they lead to; nothing changes at rest */
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(1)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(1) a[data-hl]{--sec:#7fb2f0}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(2)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(2) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(1) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#e2c878}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(3)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(3) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(2) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#79bdb8}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(4)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(4) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(3) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#a8c686}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(5)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(5) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(4) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#dd9d78}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(6)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(6) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(5) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#b9c0ca}
+:root[data-sec=arch] body:not(.aw-story) .tabs li:nth-child(7)>a[data-hl],:root[data-sec=arch] .aw-rail .aw-l1:first-child .aw-l2:nth-child(7) a[data-hl],:root[data-sec=arch] .ov-col:nth-child(6) :is(a[data-hl],.ov-card:is(:hover,:focus-visible)){--sec:#c29add}
+
+/* Cleaner left menu: the name first, a small gray number after it (owner approved 2026-12-24) */
+.aw-rail .aw-sub a:not(.aw-model a){display:flex!important;flex-direction:row-reverse!important;justify-content:space-between!important;align-items:baseline!important;gap:8px!important}
+.aw-rail .aw-sub a .aw-t{flex:1 1 auto!important;min-width:0;line-height:1.25!important}
+.aw-rail .aw-sub a .aw-no{flex:none!important;width:auto!important;min-width:0!important;font-size:10px!important;font-weight:400!important;letter-spacing:.02em;color:#a09aa7!important}
+.aw-rail .aw-l1>a:not([aria-current=page]) .aw-no{color:#f0ecf4!important;font-size:10px!important}.aw-rail .aw-l1.aw-path>a .aw-no,.aw-rail a[aria-current=page] .aw-no{color:#4a4552!important}
+@media(min-width:901px){.aw-rail .aw-sub a:not(.aw-model a){gap:4px!important;padding-left:6px!important;padding-right:5px!important}.aw-rail .aw-sub .aw-has>a:not(.aw-model a){padding-right:31px!important}.aw-rail .aw-sub .aw-has>.aw-tog{top:0!important;margin:1px 0 0!important;height:30px!important}.aw-rail .aw-sub a .aw-t{font-size:12.5px!important;letter-spacing:-.01em}.aw-rail .aw-sub a .aw-no{font-size:9.5px!important;letter-spacing:-.03em}.aw-rail .aw-sub .aw-sub .aw-sub,.aw-rail .aw-sub .aw-sub{padding-left:0!important}}
+@media(max-width:900px){.aw-rail .aw-sub a .aw-no{font-size:11px!important}}
+/* version buttons on projects with more than one version: top of the set list, and the 3D pages' title area */
+.aw-ver{display:flex;gap:6px;align-items:center}
+.aw-ver :is(a,button){display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:46px;height:32px;padding:0 10px;border:1.5px solid #000;border-radius:7px;background:#2b2930;color:#f1eef4;font:600 13px/1 Jost,system-ui,sans-serif;text-transform:none!important;text-decoration:none;cursor:pointer}
+.aw-ver :is(.on,[aria-current=page]){background:var(--sec,#f0608c);color:#1b1a1e}
+.aw-ver :is(a,button):focus-visible{outline:2px solid var(--aw-focus,#fff);outline-offset:2px}
+#ipList>li.aw-ver{padding:0 0 10px;border:0}
+.nd-cell .aw-ver{margin-top:3px}.nd-cell .aw-ver a{height:26px;min-width:42px}
+@media(max-width:900px){.aw-ver :is(a,button),.nd-cell .aw-ver a{height:44px;font-size:15px}}
+@media(max-width:900px){.nd-band .nd-info .nd-cell.nd-ver.nd-ver{display:flex!important;grid-column:1/-1!important;grid-row:auto!important;padding:6px 12px!important;border-left:0;border-top:1.5px solid var(--nd-line)}.nd-ver .nd-k{display:none!important}.nd-ver .aw-ver{margin:0}}

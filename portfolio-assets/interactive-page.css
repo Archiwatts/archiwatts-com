@@ -117,3 +117,24 @@
 @media (min-width:1001px){.ip-feat>.ip-list{contain:size;min-height:0;display:flex;flex-direction:column}.ip-feat>.ip-list{padding-right:6px}.ip-feat>.ip-list ul{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#93475f transparent}}
 @media (max-width:1000px){.ip-feat>.ip-list ul{max-height:60vh;overflow-y:auto;padding-right:10px;overscroll-behavior:contain}}
 .ip-list ul::-webkit-scrollbar{width:6px}.ip-list ul::-webkit-scrollbar-thumb{background:#93475f;border-radius:3px}
+
+/* the highlight keeps one size: only the picture and the notes change (owner, 2026-12-23) */
+.ip-feat:not(.dp-feat) .ip-hero.ip-hero{transition:none}
+.ip-feat:not(.dp-feat) .ip-about.ip-about{box-sizing:border-box;overflow:hidden;contain:size}
+.ip-feat:not(.dp-feat) .ip-axo{flex:1 1 0;min-height:0;margin-bottom:10px}.ip-feat:not(.dp-feat) .ip-links{margin-top:auto}
+.ip-list a.on .v-n::after{content:none}
+.ip-story .ip-card.ip-card:is(:hover,:focus-visible){z-index:9}
+@media (min-width:1001px){
+ .ip-feat:not(.dp-feat) .ip-hero.ip-hero{min-height:0;aspect-ratio:4/3;align-self:start}.ip-feat:not(.dp-feat) .ip-hero.ip-hero:is(:hover,:focus-visible){transform:none}
+ .ip-feat:not(.dp-feat) .ip-about.ip-about{min-height:0;padding:16px 18px}
+ .ip-feat:not(.dp-feat) .ip-about h2{font-size:clamp(20px,1.75vw,28px);margin:2px 0 6px}.ip-feat:not(.dp-feat) .ip-tl img{width:40px;height:40px}
+ .ip-feat:not(.dp-feat) .ip-about p{font-size:clamp(12.5px,.95vw,15px);line-height:1.42;margin:0 0 9px}
+ .ip-feat:not(.dp-feat) .ip-facts{margin:0 0 10px}.ip-feat:not(.dp-feat) .ip-facts div{padding:5px 8px 5px 0}.ip-feat:not(.dp-feat) .ip-facts b{font-size:clamp(11.5px,.8vw,13px);line-height:1.25}.ip-feat:not(.dp-feat) .ip-facts .ip-mono{font-size:9.5px}
+}
+@media (min-width:1001px) and (max-width:1340px){.ip-feat:not(.dp-feat) .ip-hero.ip-hero{aspect-ratio:7/8}}
+@media (max-width:1000px){
+ .ip-feat:not(.dp-feat) .ip-about.ip-about{height:520px;min-height:0}
+ .ip-feat:not(.dp-feat) .ip-about p{font-size:14.5px;line-height:1.42;margin-bottom:10px}.ip-feat:not(.dp-feat) .ip-about h2{font-size:24px}
+ .ip-feat:not(.dp-feat) .ip-facts{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.ip-feat:not(.dp-feat) .ip-facts b{font-size:12.5px;line-height:1.25}
+ .ip-list a.on span::after{position:absolute;margin-left:4px}
+}

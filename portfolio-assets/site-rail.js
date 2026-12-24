@@ -24,7 +24,7 @@
   (function phone() {
     var chrome = document.getElementById('mobile-model-chrome'); if (!chrome) return;
     var logoLink = chrome.querySelector('.mm-logo'), btn = chrome.querySelector('.mm-project'), list = chrome.querySelector('.mm-projects');
-    if (logoLink) { logoLink.classList.add('aw-mark'); logoLink.href = ROOT + 'index.html#home'; logoLink.setAttribute('aria-label', 'ArchiWatts home'); }
+    if (logoLink) { logoLink.classList.add('aw-mark'); logoLink.href = ROOT + 'index.html#welcome'; logoLink.setAttribute('aria-label', 'ArchiWatts welcome page'); }
     if (btn) {
       var small = btn.querySelector('small'); if (small) { small.className = 'aw-no'; small.textContent = (here.no ? here.no + ' · ' : '') + '3D model'; }
       var arrow = btn.querySelector('span[aria-hidden]'); if (arrow) { arrow.className = 'aw-menu-pill'; arrow.textContent = 'Sheets'; }

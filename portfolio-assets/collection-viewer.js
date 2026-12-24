@@ -25,7 +25,7 @@ function openFs(){const d=D[cur];ret=document.activeElement;$('fsSet').textConte
  if(FS.requestFullscreen)FS.requestFullscreen().catch(()=>{});$('fsClose').focus()}
 function closeFs(){if(FS.hidden)return;FS.hidden=true;document.documentElement.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});if(ret)ret.focus()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!FS.hidden)closeFs()});
-$('dpFsBtn').onclick=openFs;document.querySelector('.dp-sheet').onclick=openFs;$('fsClose').onclick=closeFs;
+$('dpFsBtn').onclick=openFs;$('dpImg').closest('.dp-sheet').onclick=openFs;$('fsClose').onclick=closeFs;
 $('fsPrev').onclick=()=>fpage(fp-1);$('fsNext').onclick=()=>fpage(fp+1);
 $('fsIn').onclick=()=>zoomAt(1.4);$('fsOut').onclick=()=>zoomAt(1/1.4);$('fsFit').onclick=fit;
 ST.addEventListener('wheel',e=>{e.preventDefault();const r=ST.getBoundingClientRect();zoomAt(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top)},{passive:false});
