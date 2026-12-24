@@ -24,11 +24,11 @@
         {"no": "A-113", "t": "Early Studies", "href": "Early-Studies/index.html"}
       ]},
       {"no": "A-200", "t": "Drafting", "href": "galleries/drafting.html", "kids": [
-        {"no": "A-201", "t": "Dover", "href": "galleries/drafting.html#project-house-01"},
-        {"no": "A-202", "t": "Villa 1000", "href": "galleries/drafting.html#project-house-02"},
-        {"no": "A-203", "t": "Lombardi", "href": "galleries/drafting.html#project-house-03"},
-        {"no": "A-204", "t": "Vega", "href": "galleries/drafting.html#project-house-04"},
-        {"no": "A-205", "t": "Tarsha", "href": "galleries/drafting.html#project-house-05"},
+        {"no": "A-201", "t": "Twin Gable House", "href": "galleries/drafting.html#project-house-01"},
+        {"no": "A-202", "t": "Open Court Villa", "href": "galleries/drafting.html#project-house-02"},
+        {"no": "A-203", "t": "Three Roofs House", "href": "galleries/drafting.html#project-house-03"},
+        {"no": "A-204", "t": "Pool Terrace House", "href": "galleries/drafting.html#project-house-04"},
+        {"no": "A-205", "t": "Tower Condo", "href": "galleries/drafting.html#project-house-05"},
         {"no": "A-206", "t": "Palmetto Series", "href": "galleries/drafting.html#project-house-06"},
         {"no": "A-207", "t": "Construction Details", "href": "galleries/drafting.html#project-construction-details"},
         {"no": "A-208", "t": "Cantilever Barn", "href": "galleries/drafting.html#project-cantilever-barn", "models": [["Cantilever Barn", "interactive/east-tennessee-cantilever-barn/index.html"]]},

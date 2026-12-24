@@ -25,6 +25,6 @@
     new MutationObserver(sync).observe(pic, { attributes: true, attributeFilter: big ? ['src', 'style'] : ['src'] }); sync(); return sync;
   }
   film(img); var fs = document.getElementById('fsImg'); if (fs) new MutationObserver(film(fs, true)).observe(document.getElementById('dpFs'), { attributes: true, attributeFilter: ['hidden'] });
-  function tell() { var a = list && list.querySelector('a.on[data-i]'), k = a ? +a.dataset.i : -1; if (k < 0 || k === now || !story[k]) return; if (now >= 0 || k) { box.innerHTML = story[k]; box.scrollTop = 0; } now = k; }
+  function tell() { var a = list && list.querySelector('a.on[data-i]'), k = a ? +a.dataset.i : -1; if (k < 0 || k === now || !story[k]) return; box.innerHTML = story[k]; box.scrollTop = 0; now = k; }
   if (list && box) { new MutationObserver(tell).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] }); tell(); }
 })();

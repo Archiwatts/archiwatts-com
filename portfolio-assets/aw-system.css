@@ -462,6 +462,8 @@ body:has(.hv-intro):not(.aw-liminal) .dp-feat .dp-view{--view-h:clamp(560px,62vh
 @media (min-width:701px){.dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}}
 @media (min-width:1001px){.dp-feat.dp-wide.cw-nolist.cw-nolist{grid-template-columns:minmax(0,1fr) minmax(210px,.28fr)!important;grid-template-areas:"view ." "about ."!important}}
 @media (max-width:700px){.dp-feat.dp-feat .dp-view.dp-view.dp-view.dp-view{--view-h:640px}}
+/* tablets: the picture always has a height of its own (it had none on the pages without a fixed viewer height) */
+@media (min-width:701px) and (max-width:1000px){.dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet:not(:fullscreen,.sl-max){flex:1 1 auto!important;aspect-ratio:16/9!important}}
 
 /* home page is pink (owner, 2026-12-23) */
 :root[data-sec=home]{--sec:#f0608c;--mood-glow:radial-gradient(ellipse 95% 70% at 50% 0,#e8467c,transparent)} /* labels a touch lighter than the glow, to stay readable */

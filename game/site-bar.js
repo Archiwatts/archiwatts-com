@@ -26,7 +26,7 @@
   };
   link('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
   css(ROOT + 'portfolio-assets/mobile-nav-c.css');
-  css(ROOT + 'portfolio-assets/aw-system.css?v=ln1');   // the sheet index's look (the rail and the phone "Sheets" list), as on the 3D pages
+  css(ROOT + 'portfolio-assets/aw-system.css?v=ln3');   // the sheet index's look (the rail and the phone "Sheets" list), as on the 3D pages
   css(ROOT + 'portfolio-assets/site-rail.css' + V);
   var BAR = 'calc(78px + env(safe-area-inset-bottom,0px))';   // height of the bottom tab bar
   var CH = 'var(--cmpw)*.1154';                                 // height of the compass ribbon (1040 x 120 canvas)
@@ -166,7 +166,7 @@
       adopt(); setInterval(function () { adopt(); sync(); }, 400);   // the graphics panel arrives with the HUD, a moment after the page
       // builds the links exactly as on every other page: aw-nav.js (the sheet index, window.AW) first, then site-rail.js fills the rail and the phone list
       var add = function (src, then) { var s = document.createElement('script'); s.src = src; if (then) s.onload = s.onerror = then; document.body.appendChild(s); };
-      add(ROOT + 'portfolio-assets/aw-nav.js?v=ln1', function () { add(ROOT + 'portfolio-assets/site-rail.js?v=ln1'); });
+      add(ROOT + 'portfolio-assets/aw-nav.js?v=ln3', function () { add(ROOT + 'portfolio-assets/site-rail.js?v=ln1'); });
     });
   };
   if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);

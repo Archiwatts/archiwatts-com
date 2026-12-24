@@ -134,10 +134,14 @@
       var X = A.cx - A.lw / 2 + q[0] + Math.cos(a) * (q[1] + 14 * A.S) * wide * w, Y = A.y0 + (v * 1.12 - .06) * A.lh + Math.sin(a) * A.lh * (.045 + .05 * g) * w + Math.cos(a) * A.lh * .06 * Math.sin(k * 1.7), f = Math.sin(a) > 0 ? 1 : 2;
       if (f !== side) { if (cur) cur.push([X, Y]); cur = []; (f === 1 ? fr : bk).push(cur); side = f; } cur.push([X, Y]); }
     return { f: fr, b: bk }; }
+  // the glow's beat after the click: it starts near one beat a second and speeds up with the scribble; 0 = at rest, 1 = pushed outward
+  function beatAt(t) { var ph = t < 1.4 ? 1.1 * t + .64 * t * t : 2.794 + 2.9 * (t - 1.4); return .5 - .5 * Math.cos(ph * 2 * Math.PI); }
+  function throb(x, t) { var gl = document.getElementById('logo-pulse'), b = beatAt(t), g = Math.min(1, t / 1.4), k = 1 + b * (.4 + .9 * g), w = A.lw * .9452 * k, X = A.cx + A.lw * .02395, Y = A.y0 + A.lh * .06013; if (!gl) return;
+    x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = (.25 + .55 * b) * Math.min(1, t / .12); x.drawImage(gl, X - w / 2, Y - w / 2, w, w); x.restore(); }
   function ink(x, L, al, w) { x.save(); x.lineJoin = x.lineCap = 'round'; x.beginPath(); L.forEach(function (s) { s.forEach(function (v, i) { i ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1]); }); });
     x.lineWidth = w * 5 * A.S; x.strokeStyle = 'rgba(' + PK + ',' + .16 * al + ')'; x.stroke(); x.lineWidth = w * A.S; x.strokeStyle = 'rgba(255,196,215,' + al + ')'; x.stroke(); x.restore(); }
-  function winding(x, t, back) { var g = Math.min(1, t / 1.4), p = pen(t); x.clearRect(0, 0, A.W, A.H); if (back) x.drawImage(back, 0, 0); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.min(1, t / .15) * (.35 + .65 * g); halo(x, .5 + 1.1 * g); x.restore();
-    ink(x, p.b, .5, 1.6); x.globalAlpha = 1 - .8 * Math.pow(g, 3); x.drawImage(A.bare, 0, 0); x.globalAlpha = 1; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = (.25 + .6 * g) * (1 - .75 * Math.pow(g, 3)); x.drawImage(A.glow, 0, 0); x.restore(); ink(x, p.f, .95, 2); }
+  function winding(x, t, back) { var g = Math.min(1, t / 1.4), p = pen(t); x.clearRect(0, 0, A.W, A.H); if (back) x.drawImage(back, 0, 0); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.min(1, t / .15) * (.35 + .65 * g); halo(x, (.5 + 1.1 * g) * (.78 + .3 * beatAt(t))); x.restore();
+    var q = 1 + .45 * beatAt(t); ink(x, p.b, .5, 1.6 * q); x.globalAlpha = 1 - .8 * Math.pow(g, 3); x.drawImage(A.bare, 0, 0); x.globalAlpha = 1; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = (.25 + .6 * g) * (1 - .75 * Math.pow(g, 3)); x.drawImage(A.glow, 0, 0); x.restore(); throb(x, t); ink(x, p.f, .95, 2 * q); }
   // the pink haze: a random soft gradient that starts in the top left corner and spreads unevenly, with black grain in it, until it covers the page
   function hazeMap() { var R = rng(A.seed), gw = A.phone ? 72 : 150, gh = Math.round(gw * A.H / A.W), as = A.W / A.H, T = [], i; for (i = 0; i < 4096; i++) T.push(R());
     var n1 = function (X, Y) { var a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b, g = function (p, q) { return T[(p & 63) + (q & 63) * 64]; }; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (g(a, b) * (1 - u) + g(a + 1, b) * u) * (1 - v) + (g(a, b + 1) * (1 - u) + g(a + 1, b + 1) * u) * v; };
