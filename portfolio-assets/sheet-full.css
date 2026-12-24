@@ -32,3 +32,13 @@
 .about.sl-after{align-items:stretch!important}.about .side-col{display:flex!important;flex-direction:column;align-self:stretch!important;height:auto!important}
 .about-tile.at-lim{flex:1 1 auto;min-height:300px}.about-tile.at-lim img{object-fit:cover}
 @media (max-width:900px){.about .side-col{display:contents!important}.about-tile.at-lim{order:2;min-height:0;aspect-ratio:16/10}}
+/* Architecture overview (owner, 2026-12-24): the highlight glows and nothing moves; the viewer is as wide as the picture's own shape, so the section tiles below show on a normal screen */
+#cat-overview .dp-view{transition:border-color .35s,box-shadow .35s}
+#cat-overview .dp-view:has(.dp-sheet>a:is(:hover,:focus-visible)){border-color:var(--sec)!important;box-shadow:0 0 26px color-mix(in srgb,var(--sec) 62%,transparent)!important}
+@media (min-width:1001px){#cat-overview{--ov-h:clamp(460px,67vh,860px)}
+#cat-overview .dp-feat.dp-feat.dp-feat{grid-template-columns:min(calc((var(--ov-h) - 102px)*1.7787 + 4px),calc(100% - 308px)) minmax(0,1fr)!important}
+#cat-overview .dp-feat .dp-view.dp-view{--view-h:var(--ov-h);height:var(--ov-h)!important}
+#cat-overview .ov-cols{margin-top:20px}}
+/* tablets: the main picture had no height */
+@media (min-width:701px) and (max-width:1000px){#cat-overview .dp-feat.dp-feat .dp-sheet.dp-sheet.dp-sheet.dp-sheet:not(:fullscreen,.sl-max){flex:none!important;aspect-ratio:16/9!important}}
+@media (prefers-reduced-motion:reduce){#cat-overview .dp-view{transition:none}}

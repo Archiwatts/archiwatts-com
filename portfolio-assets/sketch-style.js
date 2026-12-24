@@ -19,7 +19,7 @@
   var SKIP = /^Hive (sketch|canal hatch|road markings|planting bed)|Hive sketch|Hive plan overlay|Amenity pool water|^Hive (hex|balcony|window) panel$|^Hive hex mesh panel$|^Phal (water hatch|life sprites)$|^Tranquil (pond water|life sprites|section cap)$|^NZS life |^NBYC life (sprites|grass)|^NBYC lawn$|^Hive sketch NBYC/;   // NBYC cars and trees take the washes too
   var MODES = {
     realistic: { style: 0, bg: null, edges: false, paper: 0, ink: [.18, .165, .15] },
-    watercolor: { style: 1, bg: 0xf4ecdc, edges: true, paper: .55, ink: [.18, .165, .15] },
+    watercolor: { style: 1, bg: 0xf4ecdc, edges: true, paper: .4, ink: [.18, .165, .15] },
     sketch: { style: 2, bg: 0xf2f0ea, edges: true, paper: .5, ink: [.12, .12, .12] },
     massing: { style: 3, bg: 0xf6f4ee, edges: true, paper: .3, ink: [.14, .13, .12] },
     diagram: { style: 0, bg: 0x26242a, edges: true, paper: 0, ink: [.93, .92, .88] }
@@ -37,9 +37,9 @@
       'if (uCtx > .5) { vec3 c0 = gl_FragColor.rgb; float l0 = dot(c0, vec3(.299,.587,.114)); float dk = 1.0 - smoothstep(.05,.11,l0);\n' +
       '  vec3 sand = vec3(.84,.80,.72) * (.94 + .10 * skN(vSkW.xz * .6)); gl_FragColor.rgb = mix(c0, sand, dk); }\n' +
       'if (uStyle > .5) { vec3 col = gl_FragColor.rgb; float l = dot(col, vec3(.299,.587,.114)); float st = uStyle; if (uCtx > .5) st = 3.0;\n' +
-      '  float wob = (skN(vSkW.xz*.30 + vSkW.y*.21)-.5)*.16 + (skN(vSkW.xz*1.9)-.5)*.06;\n' +
+      '  float wob = (skN(vSkW.xz*.30 + vSkW.y*.21)-.5)*.05;\n' +
       '  float lq = floor((l+wob)*uBands+.5)/uBands; lq = mix(l, lq, .5); vec3 o;\n' +
-      '  if (st < 1.5) { float gr = (skN(gl_FragCoord.xy * .45) - .5) * .05 + (skN(vSkW.xz * 3.1 + vSkW.y) - .5) * .035; o = skRamp(clamp(lq + gr, 0., 1.)) + (col - l) * uChroma;\n' +
+      '  if (st < 1.5) { float gr = 0.; o = skRamp(clamp(lq + gr, 0., 1.)) + (col - l) * uChroma;\n' +
       // secondary buildings (material.userData.skSoft, 0..1) take only a light wash, so the main project carries the colour
       '    if (uSoft > 0.) { float sg = mix(.8, 1.0, clamp(lq + .1, 0., 1.)); o = mix(o, vec3(sg, sg * .985, sg * .955), uSoft); }\n' +
       // focal parts (material.userData.skKeep, 0..1) keep their own colour through the wash
@@ -147,8 +147,8 @@
     (function () {
       var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'), s = 99; function r() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }
       x.fillStyle = '#efe6d3'; x.fillRect(0, 0, 256, 256);
-      for (var i = 0; i < 5200; i++) { var g = 150 + r() * 100 | 0; x.fillStyle = 'rgba(' + g + ',' + (g - 8) + ',' + (g - 24) + ',' + (.05 + r() * .22) + ')'; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2); }
-      for (var f = 0; f < 90; f++) { x.strokeStyle = 'rgba(120,100,70,' + (.05 + r() * .08) + ')'; x.lineWidth = .6; x.beginPath(); var px = r() * 256, py = r() * 256; x.moveTo(px, py); x.lineTo(px + (r() - .5) * 26, py + (r() - .5) * 26); x.stroke(); }
+      for (var i = 0; i < 0; i++) { var g = 150 + r() * 100 | 0; x.fillStyle = 'rgba(' + g + ',' + (g - 8) + ',' + (g - 24) + ',' + (.05 + r() * .22) + ')'; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2); }
+      for (var f = 0; f < 0; f++) { x.strokeStyle = 'rgba(120,100,70,' + (.05 + r() * .08) + ')'; x.lineWidth = .6; x.beginPath(); var px = r() * 256, py = r() * 256; x.moveTo(px, py); x.lineTo(px + (r() - .5) * 26, py + (r() - .5) * 26); x.stroke(); }
       paper.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:multiply;opacity:0;transition:opacity .4s;background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 55%,rgba(150,120,80,.28) 100%),url(' + c.toDataURL('image/png') + ');background-size:100% 100%,256px 256px';
     })();
     var host = ctx.renderer.domElement.parentElement || document.body; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(paper);

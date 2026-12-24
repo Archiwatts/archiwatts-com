@@ -13,7 +13,7 @@
   function sheet(w, h, draw) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), c); return c; }
 
   function loadLogo() {
-    var svg = document.getElementById('svgsrc').content.querySelector('svg').cloneNode(true); svg.setAttribute('width', 588); svg.setAttribute('height', 811); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    var svg = document.getElementById('svgsrc').content.querySelector('svg').cloneNode(true); svg.querySelector('circle.cls-1').style.stroke = 'none'; svg.setAttribute('width', 588); svg.setAttribute('height', 811); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     logoImg = new Image(); logoImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); return logoImg.decode();
   }
 
@@ -74,7 +74,7 @@
     var q = Math.min(Math.min(devicePixelRatio || 1, 2), 1600 / innerWidth), W = Math.round(innerWidth * q), H = Math.round(innerHeight * q);
     var el = function (id) { var r = document.getElementById(id).getBoundingClientRect(); return { x: r.left * q, y: r.top * q, w: r.width * q, h: r.height * q }; };
     var stage = document.getElementById('stage').getBoundingClientRect(), box = document.getElementById('logo'), lh = box.offsetHeight * q, lw = box.offsetWidth * q, cx = W / 2, y0 = (stage.top + (stage.height - box.offsetHeight) / 2) * q, y1 = y0 + lh, S = lh / 640, phone = W / H < .75, floor = y1 + lh * .12;
-    var logo = function (x) { for (var z = 7; z >= 0; z--) { x.filter = z ? 'brightness(' + (1 - z * .045) + ')' : 'none'; x.drawImage(logoImg, cx - lw / 2 + z * 1.7 * S, y0 + z * .4 * S, lw, lh); } x.filter = 'none'; };
+    var logo = function (x) { for (var z = 7; z >= 0; z--) { x.filter = z ? 'brightness(' + (1 - z * .045) + ')' : 'none'; x.drawImage(logoImg, cx - lw / 2 + z * 1.7 * S, y0 + z * .4 * S, lw, lh); } x.filter = 'none'; var gl = document.getElementById('logo-glow'), gw = lw * .9452; if (gl) x.drawImage(gl, cx + lw * .02395 - gw / 2, y0 + lh * .06013 - gw / 2, gw, gw); };
     var page = sheet(W, H, function (x) {
       var g = x.createRadialGradient(cx, H * .55, 0, cx, H * .55, Math.hypot(W, H) * .6); g.addColorStop(0, '#6a6c74'); g.addColorStop(.55, '#3b3c43'); g.addColorStop(1, '#1f1f23'); x.fillStyle = g; x.fillRect(0, 0, W, H); logo(x);
       x.fillStyle = '#f2f0f4'; x.textAlign = 'center'; x.textBaseline = 'middle';

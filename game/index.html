@@ -144,7 +144,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const $ = id => document.getElementById(id);
 // cache key for the city data and the game's modules: a fresh copy every load while working locally, a fixed one online so phones
 // keep what they downloaded on the first visit (bump BUILD when city.json, ground.png or a module changes)
-const BUILD = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? String(Date.now()) : 'r11'; window.__BUILD = BUILD;
+const BUILD = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? String(Date.now()) : 'r12'; window.__BUILD = BUILD;
 const SEA = -.15, LAND = 1.2;
 // the Option B plan (game/citydata, made by the plan generator): a 0.85 m raster of land + ground type, and the city's buildings, roads, bridges, trees
 const TEX = .85, X0 = -255, Z0 = -34, NX = 1820, NZ = 1860;
@@ -463,6 +463,17 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   const weakDesk = /Intel|UHD|Iris|HD Graphics|Radeon\(TM\) Graphics|Radeon Vega|Vega \d|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(g);
   const strongTab = /Adreno.*(7[3-9]\d|8\d\d)|Mali-G7[1-9]|Mali-G[7-9]\d\d|Immortalis|Xclipse/i.test(g) || (/Apple/i.test(g) && TIER.cores >= 8) || (TIER.cores >= 8 && TIER.mem >= 6);
   TIER.quality = TIER.kind === 'phone' ? 'low' : TIER.kind === 'tablet' ? (strongTab ? 'medium' : 'low') : strongDesk ? 'ultra' : weakDesk ? 'medium' : 'high'; }
+// Shaders are built ahead of time, in the background: warm() starts building everything a part of the scene needs, and nothing is drawn with a
+// shader that is not finished yet. (Drawing with an unfinished one stops the whole page until it is done: 0.8 s each on a fast PC.)
+const warmRT = new THREE.WebGLRenderTarget(1, 1), draw = renderer.renderBufferDirect;
+const unready = m => { const ps = renderer.properties.get(m).programs; if (ps) for (const p of ps.values()) if (!p.isReady()) return true; return false; };
+const seen = new WeakMap(), pend = new Set(), twoPass = m => m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass;   // (three.js bumps the version of these on every draw)
+const isNew = m => (m.isMeshStandardMaterial || m.isMeshBasicMaterial) && (twoPass(m) ? !seen.has(m) : seen.get(m) !== m.version);
+renderer.renderBufferDirect = function (cam, scn, geo, mat, obj, grp){ if (scn === scene && isNew(mat)){ pend.add(obj); return; } if (!unready(mat)) draw.call(this, cam, scn, geo, mat, obj, grp); };   // a surface that turned up or changed since the last warm-up is prepared first, then drawn
+const warmNew = () => { if (!pend.size) return; const list = [...pend]; pend.clear(); list.forEach(o => warm(o)); };
+const warm = root => { const W = window.__world, rt = renderer.getRenderTarget(), direct = !(W.realism ? W.realism.quality !== 'low' : false) && NIGHTU.value <= .45;
+  renderer.setRenderTarget(direct ? null : warmRT); const list = renderer.compile(root, camera, scene); renderer.setRenderTarget(rt); list.forEach(m => seen.set(m, m.version)); return list; };
+const warmed = async (list, max = 20000) => { const t = performance.now(); while (performance.now() - t < max && [...list].some(unready)) await new Promise(r => setTimeout(r, 30)); };
 const SKY = new THREE.Color(0xa9c3d1), SKY_IN = new THREE.Color(0xdfe9ef);
 const scene = new THREE.Scene(); scene.background = SKY.clone(); scene.fog = new THREE.Fog(0xa9c3d1,4000,11000);
 const camera = new THREE.PerspectiveCamera(45,1,.3,30000);
@@ -850,7 +861,7 @@ async function load(){
     for (let k = 0; k < (SMALL ? 3 : 4); k++) next(); }
   const CITY = await cityP; window.__world.city = CITY;
   await buildGrid(manifest, groundP);
-  const nFill = buildCity(CITY); window.__world.filler = nFill; window.__world.fillerMesh = filler; if (DESK) shadowAll(); intro = 0; setMode('orbit'); $('load').classList.add('chip'); requestAnimationFrame(frame);   // show the city straight away; the models drop in as they arrive
+  const nFill = buildCity(CITY); window.__world.filler = nFill; window.__world.fillerMesh = filler; if (DESK) shadowAll(); intro = 0; setMode('orbit'); gameReady.then(async () => { await warmed(warm(scene)); $('load').classList.add('chip'); last = performance.now(); requestAnimationFrame(frame); });   // show the city straight away; the models drop in as they arrive
   if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(SMALL ? 1 : 2);   // meshopt decoding off the main thread
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // run first: play starts once the city and the nearest few models are in; the rest keep arriving, and each becomes solid
@@ -894,13 +905,14 @@ async function load(){
     if (slug === 'allure-waterways') shipHull(gltf.scene);
     if (slug === 'hive') hiveLook(gltf.scene);   // as on Hive's page: its baked light sheets drawn unlit (lit again they went black)   // a real waterline: navy boot-top band, red anti-fouling below it
     if (slug === 'net-zero-school') gltf.scene.traverse(o => { if (o.isMesh && /site_road/i.test(o.name) && o.material.color) ASPH.value.copy(o.material.color); });   // city asphalt = Net Zero's road colour
+    warm(slug === 'phalanstery' ? inside : pieces[slug].g); await new Promise(r => setTimeout(r, 0));
     if (DESK) shadowAll(); $('load').textContent = 'Loading models… ' + (++done) + ' / ' + slugs.length;
     if (!POST.test(slug)) ready(slug);
-  } catch (e) { console.error('model failed', slug, e); } finally { finish(slug); } }).then(() => {
-    studyHill('museum-study-2', CITY);   // user-approved mock: one smooth mound around Study 2 instead of its cut-off hill
-    sinkDirt(['museum-of-emotions','museum-study-2','museum-study-3']);
-    slopeSkirt(['museum-study-3'], CITY);   // no cliffs: the studies' raised ground eases down to the street (user-approved mock)
-    ['museum-of-emotions','museum-study-2','museum-study-3'].forEach(ready); if (DESK) shadowAll();
+  } catch (e) { console.error('model failed', slug, e); } finally { finish(slug); } }).then(async () => {
+    await studyHill('museum-study-2', CITY);   // user-approved mock: one smooth mound around Study 2 instead of its cut-off hill
+    await sinkDirt(['museum-of-emotions','museum-study-2','museum-study-3']);
+    await slopeSkirt(['museum-study-3'], CITY);   // no cliffs: the studies' raised ground eases down to the street (user-approved mock)
+    ['museum-of-emotions','museum-study-2','museum-study-3'].forEach(ready); if (DESK) shadowAll(); warm(scene);
     return nFill; });
   all.then(earlyGo);   // (fewer models than EARLY, or some failed: still start)
   await early; return {nFill, all};
@@ -1012,9 +1024,10 @@ async function addMoeSite(scene0, g, loader, gy){
 }
 
 // ---------- grass slopes (user-approved mock): a project's raised ground falls to street level at 1:2, steepening to 1:1 near a street so it never covers one
-function slopeSkirt(slugs, CITY){
+let tickAt = 0; const tick = () => performance.now() - tickAt < 7 ? null : new Promise(r => setTimeout(() => { tickAt = performance.now(); r(); }, 0)), each = async (list, fn) => { for (const x of list) await fn(x); };
+async function slopeSkirt(slugs, CITY){ let T;
   const GRADE = TOP, K = .5, PAD = 40, R = renderer;
-  slugs.forEach(slug => { const p = pieces[slug]; if (!p) return;
+  await each(slugs, async slug => { const p = pieces[slug]; if (!p) return;
     const b = new THREE.Box3().setFromObject(p.g), tx0 = Math.floor(b.min.x), tz0 = Math.floor(b.min.z), tw = Math.ceil(b.max.x)-tx0, th = Math.ceil(b.max.z)-tz0;
     const cam = new THREE.OrthographicCamera(tx0, tx0+tw, -tz0, -(tz0+th), .1, 1000); cam.position.set(0,300,0); cam.up.set(0,0,-1); cam.lookAt(0,0,0); cam.updateProjectionMatrix(); cam.layers.enableAll();
     const mat = new THREE.ShaderMaterial({side:THREE.DoubleSide, vertexShader:'varying float wy; void main(){ vec4 w = modelMatrix*vec4(position,1.); wy = w.y; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader:'varying float wy; void main(){ gl_FragColor = vec4(wy,1.,0.,1.); }'});
@@ -1025,15 +1038,15 @@ function slopeSkirt(slugs, CITY){
     R.setRenderTarget(rt); R.setClearColor(0,0); R.clear(); R.render(scene, cam); const buf = new Float32Array(tw*th*4); R.readRenderTargetPixels(rt,0,0,tw,th,buf); R.setRenderTarget(null);
     scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; for (const [o,v] of vis) o.visible = v; rt.dispose();
     const w = tw+2*PAD, h = th+2*PAD, x0 = tx0-PAD, z0 = tz0-PAD, H = new Float32Array(w*h).fill(-1e9), F = new Uint8Array(w*h), cap = new Float32Array(w*h).fill(1e9);
-    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++){ const k = ((th-1-j)*tw + i)*4; if (buf[k+1] > 0){ const q = (j+PAD)*w + i + PAD; F[q] = 1; H[q] = buf[k]; } }
+    for (let j = 0; j < th; j++, (T = tick()) && await T) for (let i = 0; i < tw; i++){ const k = ((th-1-j)*tw + i)*4; if (buf[k+1] > 0){ const q = (j+PAD)*w + i + PAD; F[q] = 1; H[q] = buf[k]; } }
     // smooth the hill's outline (an opening of 7 m removes the crop's saw teeth); the trimmed teeth become slope, and the hill's lawn is cut along the smooth outline
     let lawn0 = null; p.g.traverse(o => { if (!lawn0 && o.isMesh && /^Landscape/.test(o.name)){ lawn0 = o.material.clone(); lawn0.onBeforeCompile = o.material.onBeforeCompile; lawn0.customProgramCacheKey = o.material.customProgramCacheKey; } });   // the slope's lawn: same look, without the hill trim
-    { const r = 7, mo = (src, grow) => { const o = new Uint8Array(w*h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ let v = grow ? 0 : 1;
+    { const r = 7, mo = async (src, grow) => { const o = new Uint8Array(w*h); for (let j = 0; j < h; j++, (T = tick()) && await T) for (let i = 0; i < w; i++){ let v = grow ? 0 : 1;
         for (let dj = -r; dj <= r && v === (grow ? 0 : 1); dj++) for (let di = -r; di <= r; di++){ if (di*di+dj*dj > r*r) continue; const ii = i+di, jj = j+dj, sv = (ii<0||jj<0||ii>=w||jj>=h) ? 0 : src[jj*w+ii]; if (grow && sv){ v = 1; break; } if (!grow && !sv){ v = 0; break; } } o[j*w+i] = v; } return o; };
-      const Fo = mo(mo(F, 0), 1), mask = new Uint8Array(w*h*4);
+      const Fo = await mo(await mo(F, 0), 1), mask = new Uint8Array(w*h*4);
       for (let q = 0; q < w*h; q++){ if (F[q] && !Fo[q]){ F[q] = 0; H[q] = -1e9; } if (Fo[q]) mask[q*4] = 255; }
       // re-seed the slope from the smooth edge's heights
-      for (let j = 1; j < h-1; j++) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (!F[q]) continue; if (!F[q-1] || !F[q+1] || !F[q-w] || !F[q+w]) H[q] = H[q]; }
+      for (let j = 1; j < h-1; j++, (T = tick()) && await T) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (!F[q]) continue; if (!F[q-1] || !F[q+1] || !F[q-w] || !F[q+w]) H[q] = H[q]; }
       const tex = new THREE.DataTexture(mask, w, h); tex.needsUpdate = true;
       p.g.traverse(o => { if (!o.isMesh || !/^Landscape/.test(o.name) || o.material.userData.hill) return; const m0 = o.material; m0.userData.hill = 1; const prev = m0.onBeforeCompile, key = m0.customProgramCacheKey ? m0.customProgramCacheKey.bind(m0) : () => '';
         m0.onBeforeCompile = (sh, rr) => { prev && prev(sh, rr); sh.uniforms.uHill = {value:tex}; sh.uniforms.uHillBox = {value:new THREE.Vector4(x0, z0, w, h)}; if (sh.fragmentShader.includes('uHillBox;')) return;
@@ -1045,21 +1058,21 @@ function slopeSkirt(slugs, CITY){
     CITY.roads.filter(r => r.c !== 'site').forEach(r => { for (let n = 0; n < r.pts.length-1; n++){ const [ax, az] = r.pts[n], [bx, bz] = r.pts[n+1], L = Math.hypot(bx-ax, bz-az), hw = RW[r.c] || 5.5;
       for (let t = 0; t <= L; t += .7){ const cx = ax + (bx-ax)*t/L, cz = az + (bz-az)*t/L;
         for (let dj = -hw-1; dj <= hw+1; dj++) for (let di = -hw-1; di <= hw+1; di++){ const i = Math.round(cx+di-x0), j = Math.round(cz+dj-z0); if (i<0||j<0||i>=w||j>=h) continue; const d = Math.max(0, Math.hypot(di,dj)-hw); if (d < 1) cap[j*w+i] = GRADE; } } } });
-    const prop = (A, k, up) => { for (let pass = 0; pass < 3; pass++){
-      for (let j = 1; j < h-1; j++) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (F[q]) continue; let v = A[q]; for (const [a,c,d] of [[-1,0,1],[0,-1,1],[-1,-1,1.414],[1,-1,1.414]]) v = up ? Math.min(v, A[q+c*w+a]+k*d) : Math.max(v, A[q+c*w+a]-k*d); A[q] = v; }
-      for (let j = h-2; j > 0; j--) for (let i = w-2; i > 0; i--){ const q = j*w+i; if (F[q]) continue; let v = A[q]; for (const [a,c,d] of [[1,0,1],[0,1,1],[1,1,1.414],[-1,1,1.414]]) v = up ? Math.min(v, A[q+c*w+a]+k*d) : Math.max(v, A[q+c*w+a]-k*d); A[q] = v; } } };
-    prop(H, K, false); prop(cap, 1, true);
+    const prop = async (A, k, up) => { for (let pass = 0; pass < 3; pass++){
+      for (let j = 1; j < h-1; j++, (T = tick()) && await T) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (F[q]) continue; let v = A[q]; for (const [a,c,d] of [[-1,0,1],[0,-1,1],[-1,-1,1.414],[1,-1,1.414]]) v = up ? Math.min(v, A[q+c*w+a]+k*d) : Math.max(v, A[q+c*w+a]-k*d); A[q] = v; }
+      for (let j = h-2; j > 0; j--, (T = tick()) && await T) for (let i = w-2; i > 0; i--){ const q = j*w+i; if (F[q]) continue; let v = A[q]; for (const [a,c,d] of [[1,0,1],[0,1,1],[1,1,1.414],[-1,1,1.414]]) v = up ? Math.min(v, A[q+c*w+a]+k*d) : Math.max(v, A[q+c*w+a]-k*d); A[q] = v; } } };
+    await prop(H, K, false); await prop(cap, 1, true);
     for (let q = 0; q < w*h; q++) if (!F[q]) H[q] = Math.max(GRADE, Math.min(H[q], cap[q]));
     // blend across the hill's saw-toothed crop edge: a 4 m band either side gets a smoothed height and the slope is drawn over it
     const E = 4, band = new Uint8Array(w*h), D = new Float32Array(w*h);
-    for (let j = 1; j < h-1; j++) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (F[q] !== F[q+1] || F[q] !== F[q+w]) for (let dj = -E; dj <= E; dj++) for (let di = -E; di <= E; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<w && jj<h && di*di+dj*dj <= E*E) band[jj*w+ii] = 1; } }
+    for (let j = 1; j < h-1; j++, (T = tick()) && await T) for (let i = 1; i < w-1; i++){ const q = j*w+i; if (F[q] !== F[q+1] || F[q] !== F[q+w]) for (let dj = -E; dj <= E; dj++) for (let di = -E; di <= E; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<w && jj<h && di*di+dj*dj <= E*E) band[jj*w+ii] = 1; } }
     let S0 = Float32Array.from(H);
-    for (let it = 0; it < 3; it++){ const S1 = new Float32Array(w*h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ let s = 0, n = 0; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<w && jj<h){ s += S0[jj*w+ii]; n++; } } S1[j*w+i] = s/n; } S0 = S1; }
+    for (let it = 0; it < 3; it++){ const S1 = new Float32Array(w*h); for (let j = 0; j < h; j++, (T = tick()) && await T) for (let i = 0; i < w; i++){ let s = 0, n = 0; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<w && jj<h){ s += S0[jj*w+ii]; n++; } } S1[j*w+i] = s/n; } S0 = S1; }
     for (let q = 0; q < w*h; q++){ D[q] = 0; if (band[q]){ const v = Math.min(S0[q], cap[q]); if (!F[q]) H[q] = Math.max(GRADE, v); else if (v > H[q] - 2.5){ D[q] = 1; H[q] = Math.max(H[q], v); } } }   // band cells on the hill are re-drawn only where the hill is a thin crop edge, not a real feature
     const pos = [], idx = [], vid = new Map(), V = (i, j) => { const k = j*(w+1)+i; if (vid.has(k)) return vid.get(k); let s = 0, n = 0;
       for (const [a,c] of [[0,0],[-1,0],[0,-1],[-1,-1]]){ const ii = i+a, jj = j+c; if (ii>=0 && jj>=0 && ii<w && jj<h){ s += H[jj*w+ii]; n++; } }
       const vy = s/n; pos.push(x0+i, vy <= GRADE+.05 ? GRADE-.06 : vy+.02, z0+j); vid.set(k, pos.length/3-1); return vid.get(k); };
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const q = j*w+i; if (F[q] && !D[q]) continue; const a = V(i,j), bb = V(i+1,j), c = V(i+1,j+1), d = V(i,j+1); if (Math.max(pos[a*3+1], pos[bb*3+1], pos[c*3+1], pos[d*3+1]) <= GRADE+.08) continue; idx.push(a,d,bb, bb,d,c); }
+    for (let j = 0; j < h; j++, (T = tick()) && await T) for (let i = 0; i < w; i++){ const q = j*w+i; if (F[q] && !D[q]) continue; const a = V(i,j), bb = V(i+1,j), c = V(i+1,j+1), d = V(i,j+1); if (Math.max(pos[a*3+1], pos[bb*3+1], pos[c*3+1], pos[d*3+1]) <= GRADE+.08) continue; idx.push(a,d,bb, bb,d,c); }
     if (!idx.length) return;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
     const lawn = lawn0;
@@ -1071,7 +1084,7 @@ function slopeSkirt(slugs, CITY){
 // ---------- Study 2's hill (user-approved mock): the building sits in one smooth mound that follows its own landscape near the building,
 // fades to street level within ~65 m, is never steeper than 1:2.5, never covers a road or pavement, and leaves the building's openings open.
 // The model's cut-off landscape is hidden; the site ground outside the mound goes back to the city lawn.
-function studyHill(slug, CITY){
+async function studyHill(slug, CITY){ let T; const hide = [];
   const p = pieces[slug]; if (!p) return; const GRADE = TOP, R = renderer;
   const bb = new THREE.Box3(); p.g.traverse(o => { if (o.isMesh && /Plaster|Dark_timber/.test(o.name) && !/_lod/.test(o.name)) bb.expandByObject(o); }); if (bb.isEmpty()) return;
   const cx = (bb.min.x + bb.max.x)/2, cz = (bb.min.z + bb.max.z)/2, N = 360, x0 = Math.floor(cx - N/2), z0 = Math.floor(cz - N/2);
@@ -1084,44 +1097,44 @@ function studyHill(slug, CITY){
   R.setRenderTarget(rt); R.setClearColor(0,0); R.clear(); R.render(scene, cam); const buf = new Float32Array(N*N*4); R.readRenderTargetPixels(rt,0,0,N,N,buf); R.setRenderTarget(null);
   scene.background = bg; scene.fog = fog; for (const [o,m] of mats) o.material = m; for (const [o,v] of vis) o.visible = v; rt.dispose();
   const Hm = new Float32Array(N*N), ID = new Uint8Array(N*N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const k = (j*N+i)*4, q = (N-1-j)*N+i; if (buf[k+1] > 0){ Hm[q] = buf[k]; ID[q] = Math.round(buf[k+1]); } }
-  let lawn = null; p.g.traverse(o => { if (o.isMesh && /^Landscape/.test(o.name)){ if (!lawn) lawn = o.material; o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; } });
+  for (let j = 0; j < N; j++, (T = tick()) && await T) for (let i = 0; i < N; i++){ const k = (j*N+i)*4, q = (N-1-j)*N+i; if (buf[k+1] > 0){ Hm[q] = buf[k]; ID[q] = Math.round(buf[k+1]); } }
+  let lawn = null; p.g.traverse(o => { if (o.isMesh && /^Landscape/.test(o.name)){ if (!lawn) lawn = o.material; hide.push(o); } });
   const bx0 = bb.min.x, bx1 = bb.max.x, bz0 = bb.min.z, bz1 = bb.max.z, dBox = (x, z) => Math.hypot(Math.max(bx0-x, 0, x-bx1), Math.max(bz0-z, 0, z-bz1));
   let A = new Float32Array(N*N); for (let q = 0; q < N*N; q++) A[q] = ID[q] ? Hm[q] : GRADE;
-  for (let it = 0; it < 4; it++){ const B = new Float32Array(N*N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ let s = 0, n = 0; for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<N && jj<N){ s += A[jj*N+ii]; n++; } } B[j*N+i] = s/n; } A = B; }
+  for (let it = 0; it < 4; it++){ const B = new Float32Array(N*N); for (let j = 0; j < N; j++, (T = tick()) && await T) for (let i = 0; i < N; i++){ let s = 0, n = 0; for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++){ const ii = i+di, jj = j+dj; if (ii>=0 && jj>=0 && ii<N && jj<N){ s += A[jj*N+ii]; n++; } } B[j*N+i] = s/n; } A = B; }
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
   // streets: the mound reaches grade at the back of the pavement and rises at most 1:2 from it
   const RW = {street:5.5, blvd:10.6}, segs = []; CITY.roads.filter(r => r.c !== 'site').forEach(r => { for (let s = 0; s < r.pts.length-1; s++){ const [ax, az] = r.pts[s], [bx, bz] = r.pts[s+1]; if (Math.max(ax, bx) < x0-20 || Math.min(ax, bx) > x0+N+20 || Math.max(az, bz) < z0-20 || Math.min(az, bz) > z0+N+20) continue; segs.push([ax, az, bx, bz, RW[r.c] || 5.5]); } });
   const rd = (x, z) => { let best = 1e9; for (const [ax, az, bx, bz, hw] of segs){ const dx = bx-ax, dz = bz-az, L2 = dx*dx+dz*dz || 1; let t = ((x-ax)*dx + (z-az)*dz)/L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(x-ax-t*dx, z-az-t*dz) - hw; if (d < best) best = d; } return best; };
   const H = new Float32Array(N*N), RD = new Float32Array(N*N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const x = x0+i+.5, z = z0+j+.5, q = j*N+i, w = 1 - ss(18, 65, dBox(x, z)); RD[q] = rd(x, z); H[q] = Math.min(GRADE + Math.max(0, A[q] - GRADE)*w, GRADE + Math.max(0, RD[q])*.5); }
+  for (let j = 0; j < N; j++, (T = tick()) && await T) for (let i = 0; i < N; i++){ const x = x0+i+.5, z = z0+j+.5, q = j*N+i, w = 1 - ss(18, 65, dBox(x, z)); RD[q] = rd(x, z); H[q] = Math.min(GRADE + Math.max(0, A[q] - GRADE)*w, GRADE + Math.max(0, RD[q])*.5); }
   const K = .4; for (let pass = 0; pass < 3; pass++){   // never steeper than 1:2.5
-    for (let j = 1; j < N-1; j++) for (let i = 1; i < N-1; i++){ const q = j*N+i; H[q] = Math.min(H[q], H[q-1]+K, H[q-N]+K, H[q-N-1]+K*1.414, H[q-N+1]+K*1.414); }
-    for (let j = N-2; j > 0; j--) for (let i = N-2; i > 0; i--){ const q = j*N+i; H[q] = Math.min(H[q], H[q+1]+K, H[q+N]+K, H[q+N+1]+K*1.414, H[q+N-1]+K*1.414); } }
+    for (let j = 1; j < N-1; j++, (T = tick()) && await T) for (let i = 1; i < N-1; i++){ const q = j*N+i; H[q] = Math.min(H[q], H[q-1]+K, H[q-N]+K, H[q-N-1]+K*1.414, H[q-N+1]+K*1.414); }
+    for (let j = N-2; j > 0; j--, (T = tick()) && await T) for (let i = N-2; i > 0; i--){ const q = j*N+i; H[q] = Math.min(H[q], H[q+1]+K, H[q+N]+K, H[q+N+1]+K*1.414, H[q+N-1]+K*1.414); } }
   const pos = [], idx = [], vid = new Map(), V = (i, j) => { const k = j*(N+1)+i; if (vid.has(k)) return vid.get(k); let s = 0, n = 0;
     for (const [a, c] of [[0,0],[-1,0],[0,-1],[-1,-1]]){ const ii = i+a, jj = j+c; if (ii>=0 && jj>=0 && ii<N && jj<N){ s += H[jj*N+ii]; n++; } }
     const y = s/n; pos.push(x0+i, y <= GRADE+.05 ? GRADE-.06 : y + .02, z0+j); vid.set(k, pos.length/3-1); return vid.get(k); };
-  for (let j = 0; j < N-1; j++) for (let i = 0; i < N-1; i++){ const q = j*N+i; if (ID[q] === 2 || RD[q] < 0) continue;
+  for (let j = 0; j < N-1; j++, (T = tick()) && await T) for (let i = 0; i < N-1; i++){ const q = j*N+i; if (ID[q] === 2 || RD[q] < 0) continue;
     const a = V(i,j), b = V(i+1,j), c = V(i+1,j+1), d = V(i,j+1); if (Math.max(pos[a*3+1], pos[b*3+1], pos[c*3+1], pos[d*3+1]) <= GRADE+.08) continue; idx.push(a,d,b, b,d,c); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, lawn || std(0x6a9a3a)); m.name = 'hill-' + slug; m.receiveShadow = m.castShadow = true; scene.add(m);   // solid: you can walk up it
+  const m = new THREE.Mesh(geo, lawn || std(0x6a9a3a)); m.name = 'hill-' + slug; m.receiveShadow = m.castShadow = true; scene.add(m); hide.forEach(o => { o.visible = false; o.userData.noCollide = o.userData.hideAlways = true; });   // solid: you can walk up it
   m.userData.piece = slug; (p.extra = p.extra || []).push(m);   // solid with its project's collider
   // site ground outside the mound and the building goes back to the city (lawn, pavements), so there is no seam
   const gr = window.__world.grid; if (!gr) return; let changed = 0;
-  for (let j = 0; j < gr.NZ; j++) for (let i = 0; i < gr.NX; i++){ const x = gr.X0 + (i+.5)*gr.TEX, z = gr.Z0 + (j+.5)*gr.TEX; if (x < x0 || z < z0 || x >= x0+N || z >= z0+N) continue;
+  for (let j = 0; j < gr.NZ; j++, (T = tick()) && await T) for (let i = 0; i < gr.NX; i++){ const x = gr.X0 + (i+.5)*gr.TEX, z = gr.Z0 + (j+.5)*gr.TEX; if (x < x0 || z < z0 || x >= x0+N || z >= z0+N) continue;
     const k = (j*gr.NX + i)*4; if (gr.own[k+2] < 128) continue; const q = Math.floor(z - z0)*N + Math.floor(x - x0);
     if (ID[q] !== 2 && H[q] <= GRADE + .05 && dBox(x, z) > 2){ gr.own[k+2] = 0; gr.own[k+3] = 2; changed++; } }
   if (changed) cityUniforms.uOwn.value.needsUpdate = true;
 }
 
 // ---------- dirt under sunken projects (user-approved mock): dirt fills each footprint from street level down, starting under the lowest surface, so basements and sunken courts stay empty; the sea is masked out over the footprint
-function sinkDirt(slugs){
+async function sinkDirt(slugs){ let T;
   const GRADE = .8, BASE = -14, R = renderer;
   const boxes = slugs.map(s => pieces[s] && new THREE.Box3().setFromObject(pieces[s].g)).filter(Boolean); if (!boxes.length) return;
   const all = boxes.reduce((a,b) => a.union(b), boxes[0].clone()), mx0 = Math.floor(all.min.x)-2, mz0 = Math.floor(all.min.z)-2, MW = Math.ceil(all.max.x)+2-mx0, MH = Math.ceil(all.max.z)+2-mz0, mask = new Uint8Array(MW*MH*4);
   const mat = new THREE.ShaderMaterial({side:THREE.DoubleSide, vertexShader:'varying float wy; void main(){ vec4 w = modelMatrix*vec4(position,1.); wy = w.y; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader:'varying float wy; void main(){ gl_FragColor = vec4(wy,1.,0.,1.); }'});
   const dirtMat = new THREE.MeshStandardMaterial({color:0x6b4a2e, roughness:1}), geos = [];
-  slugs.forEach(slug => { const p = pieces[slug]; if (!p) return; const b = new THREE.Box3().setFromObject(p.g), x0 = Math.floor(b.min.x), z0 = Math.floor(b.min.z), w = Math.ceil(b.max.x)-x0, h = Math.ceil(b.max.z)-z0;
+  await each(slugs, async slug => { const p = pieces[slug]; if (!p) return; const b = new THREE.Box3().setFromObject(p.g), x0 = Math.floor(b.min.x), z0 = Math.floor(b.min.z), w = Math.ceil(b.max.x)-x0, h = Math.ceil(b.max.z)-z0;
     const cam = new THREE.OrthographicCamera(-(x0+w), -x0, -z0, -(z0+h), .1, 1000); cam.position.set(0,-300,0); cam.up.set(0,0,-1); cam.lookAt(0,0,0); cam.updateProjectionMatrix(); cam.layers.enableAll();   // looking up from below: the lowest surface
     const rt = new THREE.WebGLRenderTarget(w,h,{type:THREE.FloatType}), vis = new Map();
     scene.traverse(o => { if (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine || o.isSprite){ vis.set(o,o.visible); o.visible = false; } });
@@ -1130,13 +1143,13 @@ function sinkDirt(slugs){
     R.setRenderTarget(rt); R.setClearColor(0,0); R.clear(); R.render(scene,cam); const buf = new Float32Array(w*h*4); R.readRenderTargetPixels(rt,0,0,w,h,buf); R.setRenderTarget(null);
     scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; for (const [o,v] of vis) o.visible = v; rt.dispose();
     const at = (i,j) => (h-1-j)*w + (w-1-i);   // world cell (x0+i, z0+j) -> pixel
-    let F = new Uint8Array(w*h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) F[j*w+i] = buf[at(i,j)*4+1] > 0 ? 1 : 0;
-    const morph = (src, grow, r) => { const o = new Uint8Array(w*h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ let v = grow ? 0 : 1;
+    let F = new Uint8Array(w*h); for (let j = 0; j < h; j++, (T = tick()) && await T) for (let i = 0; i < w; i++) F[j*w+i] = buf[at(i,j)*4+1] > 0 ? 1 : 0;
+    const morph = async (src, grow, r) => { const o = new Uint8Array(w*h); for (let j = 0; j < h; j++, (T = tick()) && await T) for (let i = 0; i < w; i++){ let v = grow ? 0 : 1;
       for (let dj = -r; dj <= r && v === (grow ? 0 : 1); dj++) for (let di = -r; di <= r; di++){ if (di*di+dj*dj > r*r) continue; const x = i+di, y = j+dj, s = (x<0||y<0||x>=w||y>=h) ? 0 : src[y*w+x]; if (grow && s){ v = 1; break; } if (!grow && !s){ v = 0; break; } } o[j*w+i] = v; } return o; };
-    F = morph(morph(F,1,6),0,6);   // close the gaps between narrow paths and courts
-    const out = new Uint8Array(w*h).fill(1), st = []; for (let i = 0; i < w; i++) st.push(i,(h-1)*w+i); for (let j = 0; j < h; j++) st.push(j*w,j*w+w-1);
+    F = await morph(await morph(F,1,6),0,6);   // close the gaps between narrow paths and courts
+    const out = new Uint8Array(w*h).fill(1), st = []; for (let i = 0; i < w; i++) st.push(i,(h-1)*w+i); for (let j = 0; j < h; j++, (T = tick()) && await T) st.push(j*w,j*w+w-1);
     while (st.length){ const q = st.pop(); if (!out[q] || F[q]) continue; out[q] = 0; const x = q%w, y = (q/w)|0; if (x>0) st.push(q-1); if (x<w-1) st.push(q+1); if (y>0) st.push(q-w); if (y<h-1) st.push(q+w); }   // fill holes
-    for (let j = 0; j < h; j++){ let run = null; const flush = () => { if (!run) return; const g = new THREE.BoxGeometry(run.n, run.top-BASE, 1); g.translate(x0+run.i+run.n/2, (run.top+BASE)/2, z0+j+.5); geos.push(g); run = null; };
+    for (let j = 0; j < h; j++, (T = tick()) && await T){ let run = null; const flush = () => { if (!run) return; const g = new THREE.BoxGeometry(run.n, run.top-BASE, 1); g.translate(x0+run.i+run.n/2, (run.top+BASE)/2, z0+j+.5); geos.push(g); run = null; };
       for (let i = 0; i <= w; i++){ let top = null; if (i < w && out[j*w+i]){ const k = at(i,j)*4; top = Math.round((buf[k+1] > 0 ? Math.min(buf[k]-.05, GRADE) : GRADE)*10)/10; if (top <= BASE) top = null; else mask[((z0+j-mz0)*MW + (x0+i-mx0))*4] = 255; }
         if (run && top === run.top) run.n++; else { flush(); if (top !== null) run = {i, n:1, top}; } } }   // one box per run of equal depth along x
   });
@@ -1488,8 +1501,11 @@ function frame(now){
     const c = mode === 'walk' ? walk.pos : o.t; sun.target.position.set(Math.round(c.x/4)*4, LAND, Math.round(c.z/4)*4); sun.target.updateMatrixWorld();
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 650);
     // the shadow map only covers ~100 m around the player, so it is wasted work from a far orbit view; on foot it refreshes every other frame
-    sun.castShadow = NIGHTU.value < .5 && !inGlobe && (mode === 'walk' || o.r < 600);
-    renderer.shadowMap.autoUpdate = false; if (sun.castShadow && (mode !== 'walk' || (shadowTick++ & 1) === 0)) renderer.shadowMap.needsUpdate = true; }
+    // the light always counts as a shadow light (switching that off and on rebuilds every shader); when shadows are not wanted the map is wiped once instead
+    const shade = NIGHTU.value < .5 && !inGlobe && (mode === 'walk' || o.r < 600), sm = sun.shadow.map;
+    if (shade) sun.userData.wiped = null; else if (sm && sun.userData.wiped !== sm){ sun.userData.wiped = sm; const rt = renderer.getRenderTarget(), cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setRenderTarget(sm); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.setRenderTarget(rt); renderer.setClearColor(cc, ca); }
+    renderer.shadowMap.autoUpdate = false; if ((shade || !sm) && (mode !== 'walk' || (shadowTick++ & 1) === 0)) renderer.shadowMap.needsUpdate = true; }
+  warmNew();
   if (window.__world.render && window.__world.render(rdt)) {}   // the game's realism pipeline (realism.js), unless graphics are set to Low
   else if (NIGHTU.value > .45 && !inGlobe) composer.render(); else renderer.render(scene,camera);
   requestAnimationFrame(frame);
@@ -1515,8 +1531,8 @@ const gameReady = import('./hud.js?v=' + BUILD).then(m => m.init(window.__world)
 
 const T0 = performance.now();
 load().then(async ({all}) => { placeProjects(); setCtx(); $('load').hidden = true; intro = 1; introT = performance.now(); await buildMarkers(); await buildAds(); const G = await gameReady;
-  window.__world.started = true; if (G) await G.worldLoaded(); window.__world.loadTimes = {play:Math.round(performance.now() - T0)}; console.log('[load] playable after', window.__world.loadTimes.play, 'ms');
-  await all; placeProjects(); await buildMarkers(); window.__world.allLoaded = true; if (G && G.allLoaded) G.allLoaded();
+  window.__world.started = true; if (G) await G.worldLoaded(); await warmed(warm(scene)); window.__world.loadTimes = {play:Math.round(performance.now() - T0)}; console.log('[load] playable after', window.__world.loadTimes.play, 'ms');
+  await all; placeProjects(); await buildMarkers(); warm(scene); window.__world.allLoaded = true; if (G && G.allLoaded) G.allLoaded();
   window.__world.loadTimes.all = Math.round(performance.now() - T0); console.log('[load] every model in after', window.__world.loadTimes.all, 'ms'); })
   .catch(e => { $('load').textContent = 'Could not load the models: ' + e.message; console.error(e); });
 </script>

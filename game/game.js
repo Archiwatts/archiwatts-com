@@ -25,7 +25,9 @@ export function init(W){
   }
   const floorAt = (x,z) => W.inGlobe ? LAND : visibleAt(-1,x,z) ? FLOOR : null;   // the shared street slab, as a plane
 
-  function addCollider(roots, name, skip){
+  // Built in small pieces with a breath between them, so a model that arrives while you are walking never stops the game.
+  const CHUNK = 15000; let slice = 0; const breathe = () => { if (performance.now() - slice < 7) return null; return new Promise(r => setTimeout(() => { slice = performance.now(); r(); }, 0)); };
+  async function addCollider(roots, name, skip){
     const parts = []; let nv = 0, nt = 0, own;
     const visit = o => {
       if (!o.visible || o.userData.noCollide || (skip && skip.has(o))) return;
@@ -46,8 +48,8 @@ export function init(W){
       for (let k = 0; k < n; k++){
         if (o.isInstancedMesh){ o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); } else M.copy(o.matrixWorld);
         const base = pv/3;
-        for (let i = 0; i < a.count; i++){ v.fromBufferAttribute(a, i).applyMatrix4(M); pos[pv++] = v.x; pos[pv++] = v.y; pos[pv++] = v.z; }
-        for (let t = 0; t < tc; t++){
+        for (let i = 0; i < a.count; i++){ if ((i & 4095) === 4095){ const b = breathe(); if (b) await b; } v.fromBufferAttribute(a, i).applyMatrix4(M); pos[pv++] = v.x; pos[pv++] = v.y; pos[pv++] = v.z; }
+        for (let t = 0; t < tc; t++){ if ((t & 4095) === 4095){ const b = breathe(); if (b) await b; }
           const A = base + (ix ? ix.getX(t*3) : t*3), B = base + (ix ? ix.getX(t*3+1) : t*3+1), C = base + (ix ? ix.getX(t*3+2) : t*3+2);
           if (own !== undefined){   // drop small triangles that lie wholly in someone else's blocks (big ones are checked at contact time)
             const ax = pos[A*3], az = pos[A*3+2], bx = pos[B*3], bz = pos[B*3+2], cx = pos[C*3], cz = pos[C*3+2];
@@ -59,9 +61,10 @@ export function init(W){
       }
     }
     if (!pi) return;
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx.slice(0, pi), 1));
-    const bvh = new MeshBVH(geo), box = new THREE.Box3(); bvh.getBoundingBox(box);
-    colliders.push({name, bvh, box, own, tris:pi/3});
+    const attr = new THREE.BufferAttribute(pos, 3), out = [];
+    for (let k = 0; k < pi; k += CHUNK*3){ const e = Math.min(pi, k + CHUNK*3), geo = new THREE.BufferGeometry(); geo.setAttribute('position', attr); geo.setIndex(new THREE.BufferAttribute(idx.slice(k, e), 1));
+      const bvh = new MeshBVH(geo), box = new THREE.Box3(); bvh.getBoundingBox(box); out.push({name, bvh, box, own, tris:(e - k)/3}); const b = breathe(); if (b) await b; }
+    colliders.push(...out);   // the whole model turns solid at once
   }
 
   const ray = new THREE.Ray(), tmp = V();
@@ -402,12 +405,12 @@ export function init(W){
   // Run first: the city's collider is built once, then every project gets its own collider as soon as its model is set up
   // (index.html marks it ready and calls W.onPiece), so play starts before the far models have even downloaded.
   const pause = () => new Promise(r => setTimeout(r, 0)), built = new Set();
-  function addPiece(p){
+  async function addPiece(p){
     if (!p || !p.ready || built.has(p.slug)) return false; built.add(p.slug);
-    const t = performance.now(); try { addCollider([p.col || p.g, ...(p.extra || [])], p.slug); } catch (e) { console.error('collider', p.slug, e); }
+    const t = performance.now(); try { await addCollider([p.col || p.g, ...(p.extra || [])], p.slug); } catch (e) { console.error('collider', p.slug, e); }
     console.log('[game] collider', p.slug, Math.round(performance.now() - t) + ' ms'); return true;
   }
-  W.onPiece = slug => { if (!ready) return; if (addPiece(W.pieces[slug])) placeGems(); };
+  W.onPiece = slug => { if (!ready) return; addPiece(W.pieces[slug]).then(n => { if (n) placeGems(); }); };
   async function worldLoaded(){
     const ld = $('load'), t0 = performance.now(), say = t => { if (ld){ ld.hidden = false; ld.textContent = t; } };
     say('Building the city you can touch…'); await pause();
@@ -415,15 +418,15 @@ export function init(W){
     const skip = new Set([W.sea, W.ring, W.hits, W.markers, W.globe, W.inside, W.avatar, gemGroup, ...pieceRoots]);
     scene.children.forEach(o => { if (o.userData.piece) skip.add(o); });   // project groups and their extras (Venice's trunks, the study mounds) go with the project's own collider
     const pave = scene.children.filter(o => o.isMesh && o.material && o.material.userData && o.material.userData.own === -3); pave.forEach(o => skip.add(o));
-    addCollider(scene.children.filter(o => !skip.has(o)), 'city', skip);
-    if (pave.length) addCollider(pave, 'pavement');                       // its own collider: solid except over the roads (own -3)
+    await addCollider(scene.children.filter(o => !skip.has(o)), 'city', skip);
+    if (pave.length) await addCollider(pave, 'pavement');                       // its own collider: solid except over the roads (own -3)
     const list = Object.values(W.pieces).filter(p => p.ready);
-    for (const [i, p] of list.entries()){ say(`Building the city you can touch… ${i+1} / ${list.length}`); await pause(); addPiece(p); }
+    for (const [i, p] of list.entries()){ say(`Building the city you can touch… ${i+1} / ${list.length}`); await pause(); await addPiece(p); }
     ready = true; place(); placeGems(); if (ld) ld.hidden = true;
-    for (const p of Object.values(W.pieces)) if (addPiece(p)) placeGems();   // any that became ready meanwhile
+    for (const p of Object.values(W.pieces)) if (await addPiece(p)) placeGems();   // any that became ready meanwhile
     console.log('[game] colliders', colliders.map(c => c.name + ':' + c.tris).join(' '), Math.round(performance.now() - t0) + ' ms');
   }
-  function allLoaded(){ for (const p of Object.values(W.pieces)) addPiece(p); placeGems(); }
+  async function allLoaded(){ for (const p of Object.values(W.pieces)) await addPiece(p); placeGems(); }
   W.game = {P, colliders, cast, gems, respawn, collide, visibleAt, toast, joy, touch, H_STAND, get ready(){ return ready; }};   // ride.js rides on these
   return {worldLoaded, allLoaded};
 }
