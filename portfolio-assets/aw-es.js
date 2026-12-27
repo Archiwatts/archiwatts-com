@@ -52,7 +52,7 @@
     [/^Previous project, (.+)$/, 'Proyecto anterior, {1}'], [/^Next project, (.+)$/, 'Proyecto siguiente, {1}'], [/^Previous 3D model: (.+)$/, 'Modelo 3D anterior: {1}'], [/^Next 3D model: (.+)$/, 'Modelo 3D siguiente: {1}'],
     [/^Jump to (.+)$/, 'Ir a {1}'], [/^Go to (.+)$/, 'Ir a {1}'], [/^Open (.+) in 360° panorama$/, 'Abrir {1} en panorama de 360°'], [/^Compare (.+) with official render$/, 'Comparar {1} con el render oficial'],
     [/^Open the 3D model of (.+)$/, 'Abrir el modelo 3D de {1}'], [/^(.+) · Project story$/, '{1} · Historia del proyecto'], [/^(.+) · 3D preview$/, '{1} · Vista previa 3D'], [/^(.+) interactive 3D model$/, '{1}, modelo 3D interactivo'],
-    [/^Open (.+)$/, 'Abrir {1}'], [/^Show (.+)$/, 'Mostrar: {1}'], [/^(.+), shown as an interactive 3D model\. Orbit the whole project, or walk through it at eye level\.$/, '{1}, en un modelo 3D interactivo. Gira todo el proyecto o recórrelo a la altura de los ojos.'],
+    [/^Open (?!Court Villa)(.+)$/, 'Abrir {1}'], [/^Show (.+)$/, 'Mostrar: {1}'], [/^(.+), shown as an interactive 3D model\. Orbit the whole project, or walk through it at eye level\.$/, '{1}, en un modelo 3D interactivo. Gira todo el proyecto o recórrelo a la altura de los ojos.'],
     [/^(.+) overview$/, 'Vista general de {1}'], [/^(.+) image viewer$/, 'Visor de imágenes de {1}'], [/^(.+) 3D model preview$/, 'Vista previa del modelo 3D de {1}'], [/^(.+) project logo$/, 'Logo del proyecto {1}'], [/^(.+) preview$/, '{1}, vista previa'], [/^(.+) drawing$/, '{1}, plano'],
     [/^Static from ([\d.]+) to ([\d.]+), on a scale of 0 to 1$/, 'Estática de {=1} a {=2}, en una escala de 0 a 1'],
     [/^(\d+) more characters needed\.$/, 'Faltan {=1} caracteres.'],
