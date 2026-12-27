@@ -87,7 +87,7 @@ const CARDS = [
   {title:'Graphic Design', sub:'Branding, illustration, and graphic work.', href:'graphic-design/index.html', poster:'img/home/graphic-design-cover.webp'},
   {title:'Art ↗', sub:'Experimental forms and moving images.', href:'https://archiwatts-art.me/', poster:'img/art-poster.jpg', video:'vid/art-animation.mp4'}
 ];
-const SERVICES = {title:'Services', sub:'Floor plans, as-builts, and renderings, to order.', href:'services/index.html', poster:'img/home/services-cover.webp', sheet:{proj:'Twin Gable House', desc:'Courtyard house with pool', title:'First floor plan', no:'A-101', scale:'1/8" = 1\'-0"'}};
+const SERVICES = {title:'Services', sub:'Floor plans, as-builts, and renderings, to order.', href:'services/index.html', poster:'img/home/archiwatts-twin-gable-house-floor-plan.webp', sheet:{proj:'Twin Gable House', desc:'Courtyard house with pool', title:'First floor plan', no:'A-101', scale:'1/8" = 1\'-0"'}};
 const DRAFTING = {title:'Drafting', sub:'Ten drawing sets: houses, construction details and timber detail studies.', href:'galleries/drafting.html', poster:'img/home/drafting-cover.webp', sheet:{proj:'UBC Tallwood House', desc:'Mass-timber column connections', title:'Column splice', no:'A-503', scale:'NTS'}, topcap:'A-200 · Construction documents'};
 CARDS.splice(1, 0, SERVICES, DRAFTING, CITY);
 CARDS.push({title:'Traditional Portfolio', sub:'The 2024 architectural portfolio, page by page.', href:'galleries/portfolio.html#year-2024', poster:'img/arc-portfolio/2024/archiwatts-architecture-portfolio-2024.webp', contain:true}); CARDS.forEach(c => delete c.wide);
@@ -266,7 +266,7 @@ function route() {
   const st = v === 'arch' && cat === 'stories'; stories(st, v !== 'home');
   const sh = st ? ['A-100', 'Project Stories'] : SHEET[v]; $('bar-no').textContent = $('tb-no').textContent = sh[0]; $('bar-t').textContent = $('tb-t').textContent = sh[1];
   document.querySelectorAll('#links a[data-r]').forEach(a => { if (a.dataset.r === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = st ? 'Project Stories | ArchiWatts' : {home: 'ArchiWatts | Architecture, graphics, and art', arch: 'Architecture | ArchiWatts', about: 'About & Contact | ArchiWatts'}[v];
+  document.title = st ? 'Project Stories | ArchiWatts' : {home: 'ArchiWatts | Architectural Drafting, Renderings & 3D in Miami', arch: 'Architecture | ArchiWatts', about: 'About & Contact | ArchiWatts'}[v];
   scrollTo(0, 0);
   if (!first) { const h = views[v].querySelector('h1'); h && h.focus({preventScroll: true}); }
   first = false;
