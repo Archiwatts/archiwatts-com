@@ -116,4 +116,4 @@ document.addEventListener('keydown',function(e){if((e.key==='f'||e.key==='F')&&!
 (function(){var tabs=[].slice.call(document.querySelectorAll('.gw-tabs [role=tab]'));function pick(n,f){tabs.forEach(function(b,i){var on=i===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById('gw-pane-'+i).hidden=!on});if(f)tabs[n].focus()}
 tabs.forEach(function(b,i){b.onclick=function(){pick(i)};b.onkeydown=function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();pick((i+d+tabs.length)%tabs.length,1)}}});
 pick(matchMedia('(pointer:coarse)').matches?tabs.length-1:0)})();
-</script></body></html>
+</script><script src="../portfolio-assets/aw-es.js?v=7"></script></body></html>
