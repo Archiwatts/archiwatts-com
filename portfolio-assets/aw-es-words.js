@@ -2655,5 +2655,12 @@ window.awEsWords = {
 "Hides the rest of the city.": "Oculta el resto de la ciudad.",
 "Day or night": "Día o noche",
 "Back to the whole island.": "Vuelve a la isla completa.",
-"A short tutorial inside the city.": "Un tutorial corto dentro de la ciudad."
+"A short tutorial inside the city.": "Un tutorial corto dentro de la ciudad.",
+"Page not found | ArchiWatts": "Página no encontrada | ArchiWatts",
+"Page not found": "Página no encontrada",
+"Missing sheet": "Lámina faltante",
+"This page was moved or never existed. Here are good places to pick up again.": "Esta página se movió o nunca existió. Aquí tienes buenos lugares para continuar.",
+"See the architecture projects.": "Mira los proyectos de arquitectura.",
+"Explore the projects in one 3D city.": "Explora los proyectos en una ciudad 3D.",
+"Go to the home page": "Ir a la página de inicio"
 };
