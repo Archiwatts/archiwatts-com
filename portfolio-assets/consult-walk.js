@@ -1,7 +1,7 @@
 /* Consulting: the 3D walkthrough opens inside the picture viewer, so the visitor stays on the page. Ctrl-click still opens it on its own. */
 (function () {
   var $ = function (i) { return document.getElementById(i); }, F = $('ipFeat'), V = $('dpView'), sheet = $('dpImg').closest('.dp-sheet'), W = $('cwWalk'), box = null, mine = false, now = '';
-  var MB = { a: 20, b: 14, c: 23 }, names = { a: 'Model A', b: 'Model B', c: 'Model C' }, keep = null;
+  var MB = { a: 17, b: 14, c: 17 }, names = { a: 'Model A', b: 'Model B', c: 'Model C' }, keep = null;
   var css = document.createElement('style');
   css.textContent = '.cw-walk{position:absolute;inset:0;z-index:6;background:#141316}.cw-walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}.cw-walk p{position:absolute;inset:0;margin:0;display:grid;place-content:center;text-align:center;gap:6px;color:#f2f0f4;font:600 15px Jost,sans-serif}.cw-walk p small{color:#c9c4d0;font:400 13px Jost,sans-serif}' +
     '.walk-on .dp-fl,.walk-on .dp-swipehint,.walk-on .pt-btn{visibility:hidden}.walk-on .dp-sheet{cursor:default}.cw-walk .cw-x{display:none;position:absolute;right:10px;top:10px;z-index:2;min-height:44px;padding:0 14px;border:1.5px solid #f2f0f4;border-radius:6px;background:#141316;color:#f2f0f4;font:700 14px Jost,sans-serif}.cw-walk.big{position:fixed;inset:0;z-index:99999}.cw-walk:is(.big,:fullscreen) .cw-x{display:block}' +
@@ -16,7 +16,7 @@
     project(h); if (box && now === h) return; now = h;
     if (!box) { keep = [].slice.call(W.childNodes); box = document.createElement('div'); box.className = 'cw-walk'; box.addEventListener('click', function (e) { e.stopPropagation(); }); sheet.append(box); F.classList.add('walk-on'); }
     box.innerHTML = '<p>Loading the 3D walkthrough<small>' + names[h] + ' · about ' + MB[h] + ' MB</small></p><button type="button" class="cw-x">✕ Exit full screen</button>'; box.querySelector('.cw-x').onclick = small;
-    var f = document.createElement('iframe'); f.title = '3D walkthrough, ' + names[h]; f.src = '../walkthrough/index.html?v=2&house=' + h;
+    var f = document.createElement('iframe'); f.title = '3D walkthrough, ' + names[h]; f.src = '../walkthrough/index.html?v=3&house=' + h;
     f.onload = function () { var g = ''; try { g = new URLSearchParams(f.contentWindow.location.search).get('house') || ''; } catch (e) {} if (names[g] && g !== now) { now = g; project(g); } setTimeout(label, 220); };
     box.insertBefore(f, box.lastChild); setTimeout(label, 220); label();
   }

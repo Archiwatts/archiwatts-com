@@ -81,7 +81,7 @@ const COLS = [
 ];
 /* Hidden Gems City entry (second card on desktop, first on phones) */
 const CITY_URL = 'game/window.html';
-const CITY = {title:'Hidden Gems City', sub:'Making the unseen seen. Walk one city built from every project.', href:CITY_URL, poster:'img/home/city-cover.webp'};
+const CITY = {title:'Hidden Gems City', sub:'Making the unseen seen. Walk one city built from every project.', href:CITY_URL, poster:'img/home/city-axo.webp'};
 const CARDS = [
   {title:'Architecture', sub:'Spatial studies, project stories, and interactive models.', href:'#arch', poster:'img/architecture-poster.jpg', video:'vid/architecture-reel.mp4', wide:true},
   {title:'Graphic Design', sub:'Branding, illustration, and graphic work.', href:'graphic-design/index.html', poster:'img/home/graphic-design-cover.webp'},

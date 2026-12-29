@@ -140,7 +140,7 @@
   }
 
   /* the pinned "work with me" block under the sheet index: email first, Fiverr second */
-  var EMAIL = 'hello@estadosdedadecounty.com', FIVERR = 'https://www.fiverr.com/archiwatts';
+  var EMAIL = 'hello@archiwatts.com', FIVERR = 'https://www.fiverr.com/archiwatts';
   function mailto(subject) {
     return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject || 'Project inquiry') + '&body=' +
       encodeURIComponent('Hi Brandon,\n\nWhat I need:\nWhere (city / property type):\nWhat I have (sketch, PDF, photos, scan, model):\nDeadline:\n\nThanks,\n');

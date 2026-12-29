@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Liminal Spaces demo | ArchiWatts</title>
+<meta name="description" content="Play a short browser demo of Liminal Spaces: the Shed, the yellow rooms and the Museum of Emotions, seen through an old camcorder.">
+<style>
+@font-face{font-family:"Liminal Display";src:url(../liminal-display.woff) format("woff");font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d0c0a;color:#efeadb;font:17px/1.5 Jost,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;font:700 clamp(13px,1.9vw,24px)/1.2 Consolas,"Courier New",monospace;color:#dedbd0;text-shadow:1.5px 1.5px 0 #000a;letter-spacing:.02em}
+#hud>*{position:absolute}#rec{left:4.6%;top:6%}#rec i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#e0281c;margin-right:.4em}#tc{right:4.6%;top:6%;text-align:right}#bat{display:flex;gap:2px;justify-content:flex-end;margin-top:.45em}#bat b{width:.46em;height:.6em;background:#dedbd0}#bat{border:2px solid #dedbd0;padding:2px;width:max-content;margin-left:auto}
+#date{left:4.6%;bottom:7%}#sp{right:4.6%;bottom:7%}#msg{left:50%;top:18%;transform:translateX(-50%);background:#17150fcc;padding:.35em .8em;font-size:.82em;white-space:pre;transition:opacity .4s;opacity:0}
+.sc{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#0d0c0ab8;overflow:auto}
+.bx{width:min(560px,100%)}.bx h1{font:400 clamp(34px,7vw,64px)/1 "Liminal Display",Jost,sans-serif;text-transform:uppercase;margin:0 0 14px;color:#f2ecd0}.bx p{margin:0 0 20px;max-width:50ch}
+.bx dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:0 0 26px;font-size:15.5px}.bx dt{font:700 14px/1.6 Consolas,monospace;color:#d9c778}.bx dd{margin:0}
+.go,.bk{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:4px;font:700 17px Jost,system-ui,sans-serif;cursor:pointer;text-decoration:none;border:1.5px solid #d9c778}.go{background:#d9c778;color:#17150f;margin-right:10px}.go:hover{background:#eadb9c}.go:disabled{opacity:.55;cursor:default}.bk{color:#efeadb;border-color:#6d6750}.bk:hover{border-color:#d9c778}
+:is(a,button):focus-visible{outline:3px solid #fff;outline-offset:3px}
+#pad{position:fixed;left:26px;bottom:150px;width:118px;height:118px;border:2px solid #efeadb66;border-radius:50%;pointer-events:none}#pad i{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:#efeadb77}
+#tl{position:fixed;right:26px;bottom:172px;width:64px;height:64px;border-radius:50%;border:2px solid #efeadb88;background:#17150f88;color:#efeadb;font:700 13px Jost,sans-serif;touch-action:manipulation}
+#plc{left:4.6%;bottom:calc(7% + 1.9em)}#plc b,#plc small{display:block}#plc small{font-size:.66em}#ask{left:50%;top:62%;transform:translateX(-50%);background:#17150fcc;padding:.35em .8em;font-size:.82em;white-space:nowrap}#wait{position:fixed;inset:0;display:grid;place-items:center;background:#0d0c0a;font:700 18px Consolas,monospace;color:#dedbd0}
+#us{position:fixed;right:104px;bottom:172px;width:64px;height:64px;border-radius:50%;border:2px solid #d9c778;background:#d9c778;color:#17150f;font:700 14px Jost,sans-serif;touch-action:manipulation}
+.ch{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:18px;font-size:15.5px}.ch button{min-height:44px;padding:0 14px;background:none;border:1px solid #6d6750;border-radius:4px;color:#efeadb;font:600 15.5px Jost,system-ui,sans-serif;cursor:pointer}.ch button:hover{border-color:#d9c778}.ch button:disabled{opacity:.5}
+@media(max-width:700px){#msg{white-space:pre-wrap;width:86%;text-align:center}#plc{bottom:calc(7% + 1.9em)}.go,.bk{padding:0 18px;margin-bottom:10px}}
+</style></head><body>
+<canvas id="c" aria-label="Liminal Spaces demo"></canvas>
+<div id="hud" aria-hidden="true" hidden><div id="rec"><i></i>REC</div><div id="tc"><span id="clk">0:00:00</span><div id="bat"><b></b><b></b><b></b></div></div><div id="plc"><b id="pl"></b><small id="ps"></small></div><div id="date">MAR 09 1990</div><div id="sp">SP</div><div id="msg"></div><div id="ask" hidden></div></div><div id="wait" role="status" hidden></div>
+<div id="pad" hidden><i></i></div><button id="tl" type="button" hidden>Light</button><button id="us" type="button" hidden>Use</button>
+<div class="sc" id="start"><div class="bx"><h1>Liminal Spaces</h1><p id="intro">A short demo in the browser, with three places from the game: the Shed, the yellow rooms and the Museum of Emotions. It takes about five minutes, and it is better with headphones.</p><dl id="keys"><dt>W A S D</dt><dd>Walk</dd><dt>Mouse</dt><dd>Look around</dd><dt>Shift</dt><dd>Sprint</dd><dt>Ctrl or C</dt><dd>Crouch, stand up</dd><dt>Space</dt><dd>Jump</dd><dt>E</dt><dd>Open doors, use things</dd><dt>F</dt><dd>Flashlight</dd></dl><button class="go" id="go" type="button" disabled>Loading</button><a class="bk" href="../index.html">Back to Liminal Spaces</a><div class="ch"><span>Or start at</span><button type="button" data-p="yellow" disabled>Yellow rooms</button><button type="button" data-p="museum" disabled>Museum of Emotions</button></div></div></div>
+<div class="sc" id="pause" hidden><div class="bx"><h1>Paused</h1><button class="go" id="on" type="button">Keep playing</button><a class="bk" href="../index.html">Back to Liminal Spaces</a></div></div>
+<div class="sc" id="end" hidden style="background:#0b0b8a"><div class="bx"><h1>You found a way out</h1><p id="endp">That is the end of the demo. In the full game this room leads on through more real ArchiWatts projects. The full game is for PC and is still in testing.</p><button class="go" id="again" type="button">Play again</button><a class="bk" href="../index.html">Back to Liminal Spaces</a></div></div>
+<script type="importmap">{"imports":{"three":"../../city/vendor/three/build/three.module.js"}}</script>
+<script type="module" src="demo.js?v=4"></script>
+</body></html>

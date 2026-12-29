@@ -152,10 +152,10 @@
       paper.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:multiply;opacity:0;transition:opacity .4s;background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 55%,rgba(150,120,80,.28) 100%),url(' + c.toDataURL('image/png') + ');background-size:100% 100%,256px 256px';
     })();
     var host = ctx.renderer.domElement.parentElement || document.body; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(paper);
-    // first look: Watercolor on every model (owner's choice, 2026-11-30). ?look=<mode> in the URL, or SKETCH_STYLE.lockMode with
+    // first look: Realistic on every model (owner's choice, 2026-12-28; it was Watercolor before). ?look=<mode> in the URL, or SKETCH_STYLE.lockMode with
     // SKETCH_STYLE.mode, picks another; every mode stays available in the project panel.
     var asked = (location.search.match(/[?&]look=(\w+)/) || [])[1];
-    var current = asked && MODES[asked] ? asked : (CFG.lockMode && MODES[CFG.mode] ? CFG.mode : 'watercolor');
+    var current = asked && MODES[asked] ? asked : (CFG.lockMode && MODES[CFG.mode] ? CFG.mode : 'realistic');
     function syncButtons(name) { document.querySelectorAll('button[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === name)); }); }
     if (!CFG.edges) setTimeout(function () { apply(current); }, 0);   // no outline file: washes only
     function apply(name) {

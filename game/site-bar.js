@@ -166,7 +166,7 @@
       adopt(); setInterval(function () { adopt(); sync(); }, 400);   // the graphics panel arrives with the HUD, a moment after the page
       // builds the links exactly as on every other page: aw-nav.js (the sheet index, window.AW) first, then site-rail.js fills the rail and the phone list
       var add = function (src, then) { var s = document.createElement('script'); s.src = src; if (then) s.onload = s.onerror = then; document.body.appendChild(s); };
-      add(ROOT + 'portfolio-assets/aw-nav.js?v=ln3', function () { add(ROOT + 'portfolio-assets/site-rail.js?v=ln1'); });
+      add(ROOT + 'portfolio-assets/aw-nav.js?v=ln4', function () { add(ROOT + 'portfolio-assets/site-rail.js?v=ln1'); });
     });
   };
   if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);

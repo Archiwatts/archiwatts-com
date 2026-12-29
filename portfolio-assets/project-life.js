@@ -1,19 +1,20 @@
 /* People and boats for any project page: the site's sketch figures walk the open ground around the project, and on water small
    dark boats with a figure aboard glide along the canals. Walkable ground and water are read from the model (upward faces at street
    level; faces whose name or material says water) on a 1 m grid; figures steer to stay on them. Phones get fewer.
-   Configure with window.PROJECT_LIFE = { people: 40, boats: 6 } (0 turns either off). Needs sketch-people.js. */
+   Configure with window.PROJECT_LIFE = { people: 40, boats: 6 } (0 turns either off). ground: y of the walking level when it is not the bottom of the model;
+   land: /names/ of sloping ground to follow instead (the top surface of each cell must be one of these meshes). Needs sketch-people.js. */
 (function () {
   var CFG = window.PROJECT_LIFE || {};
   function ready() { var c = window.daylightContext; return c && c.scene && window.projectWalk && window.SketchPeople && window.projectLook; }
   (function wait() { if (ready()) setTimeout(init, 800); else setTimeout(wait, 500); })();
   function init() {
-    var ctx = window.daylightContext, scene = ctx.scene, box = window.projectWalk.box, G = window.projectLook.ground != null ? window.projectLook.ground : box[1];
+    var ctx = window.daylightContext, scene = ctx.scene, box = window.projectWalk.box, G = CFG.ground != null ? CFG.ground : window.projectLook.ground != null ? window.projectLook.ground : box[1];
     var mobile = !!(window.modelPerformance && window.modelPerformance.mobile), NP = CFG.people != null ? CFG.people : (mobile ? 14 : 40), NB = CFG.boats != null ? CFG.boats : (mobile ? 3 : 6);
     var pad = 45, X0 = box[0] - pad, Z0 = box[2] - pad, NX = Math.ceil((box[3] - box[0] + 2 * pad)), NZ = Math.ceil((box[5] - box[2] + 2 * pad));
-    var ground = new Uint8Array(NX * NZ), water = new Uint8Array(NX * NZ), gy = new Float32Array(NX * NZ), wy = new Float32Array(NX * NZ), roof = new Uint8Array(NX * NZ), cover = new Uint8Array(NX * NZ);
+    var ground = new Uint8Array(NX * NZ), water = new Uint8Array(NX * NZ), gy = new Float32Array(NX * NZ), wy = new Float32Array(NX * NZ), roof = new Uint8Array(NX * NZ), cover = new Uint8Array(NX * NZ), LAND = CFG.land, top = LAND && new Float32Array(NX * NZ).fill(-1e9), soil = LAND && new Float32Array(NX * NZ).fill(-1e9);
     scene.traverse(function (o) {
       if (!o.isMesh || !o.visible || o.userData.skEdge || /life|sprite|ink|drape|lawn/i.test(o.name || '')) return;
-      var isW = /water|canal/i.test((o.name || '') + ' ' + (o.material && o.material.name || '')); o.updateMatrixWorld();
+      var isW = /water|canal/i.test((o.name || '') + ' ' + (o.material && o.material.name || '')); o.updateMatrixWorld(); var isL = LAND && LAND.test((o.name || '') + ' ' + (o.material && o.material.name || ''));
       var p = o.geometry.attributes.position, ix = o.geometry.index ? o.geometry.index.array : null, m = o.matrixWorld.elements, n = ix ? ix.length : p.count;
       function V(i) { var x = p.getX(i), y = p.getY(i), z = p.getZ(i); return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; }
       for (var t = 0; t + 2 < n; t += 3) {
@@ -26,12 +27,14 @@
           var px = X0 + gx + .5, pz = Z0 + gz + .5, l1 = ((b[2] - c[2]) * (px - c[0]) + (c[0] - b[0]) * (pz - c[2])) / d, l2 = ((c[2] - a[2]) * (px - c[0]) + (a[0] - c[0]) * (pz - c[2])) / d, l3 = 1 - l1 - l2;
           if (l1 < -.02 || l2 < -.02 || l3 < -.02) continue; var h = l1 * a[1] + l2 * b[1] + l3 * c[1], k = gz * NX + gx;
           if (isW) { if (up > .9) { water[k] = 1; wy[k] = h; } continue; }
+          if (LAND) { if (h > top[k]) top[k] = h; if (isL && up > .9 && h > soil[k]) soil[k] = h; continue; }
           if (h > G - 1.2) cover[k] = 1;                                                    // a street, quay or building over the water plane
           if (h > G + 1.6) { if (up > .5 || h < G + 6) roof[k] = 1; continue; }        // anything standing above street level blocks
           if (up > .9 && h > G - .5 && h < G + .7) { ground[k] = 1; gy[k] = Math.max(gy[k] || -1e9, h); }
         }
       }
     });
+    if (LAND) for (var kl = 0; kl < NX * NZ; kl++) if (soil[kl] > -1e8 && soil[kl] > top[kl] - .15) { ground[kl] = 1; gy[kl] = soil[kl]; }
     for (var k0 = 0; k0 < NX * NZ; k0++) { if (roof[k0]) ground[k0] = 0; if (cover[k0]) water[k0] = 0; }
     // keep boats off the canal edges: water cells need open water two cells around
     var wOpen = new Uint8Array(NX * NZ); for (var zq = 2; zq < NZ - 2; zq++) for (var xq = 2; xq < NX - 2; xq++) { var kk = zq * NX + xq, all = water[kk]; for (var d2 = -2; d2 <= 2 && all; d2++) all = water[kk + d2] && water[kk + d2 * NX]; wOpen[kk] = all ? 1 : 0; } water = wOpen;

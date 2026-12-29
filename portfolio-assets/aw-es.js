@@ -66,7 +66,7 @@
     [/^Brings you back to the view of the whole .+\. The R key does the same\.$/, 'Te devuelve a la vista completa. La tecla R hace lo mismo.'], [/^Sit back and the camera walks or flies you through .+, stop by stop\. Pause any time, or jump straight to a place\.$/, 'Relájate y la cámara te lleva caminando o volando, parada por parada. Haz una pausa cuando quieras o salta directo a un lugar.'],
     [/^Walk .+ yourself at eye level with the joystick\. Drag to look around\. Exit walk takes you back\.$/, 'Camina por tu cuenta a la altura de los ojos con el joystick. Arrastra para mirar alrededor. Salir del recorrido te trae de vuelta.'],
     [/^Walk .+ yourself at eye level\. W A S D or the arrow keys to walk, Shift or Run to go faster, drag to look\. Esc or Exit walk takes you back\.$/, 'Camina por tu cuenta a la altura de los ojos. W A S D o las flechas para caminar, Shift o Correr para ir más rápido, arrastra para mirar. Esc o Salir del recorrido te trae de vuelta.'], [/^Level (\d+) (plan|floor plan)$/, 'Planta del nivel {=1}'], [/^Loading (.+)$/, 'Cargando {1}'], [/^Bedroom (\d)$/, 'Dormitorio {=1}'], [/^Closet (\d)$/, 'Clóset {=1}'], [/^Hall (\d)$/, 'Pasillo {=1}'],
-    [/^([\d,]+) triangles$/, '{=1} triángulos'], [/^(\d+) material groups$/, '{=1} grupos de materiales'], [/^(\d+ \/ \d+) layers on$/, '{=1} capas activas'], [/^Design (\d)$/, 'Diseño {=1}'], [/^Board (\d)$/, 'Panel {=1}'], [/^Level (\d+)$/, 'Nivel {=1}'], [/^Tube wall (\d)$/, 'Muro de tubos {=1}'],
+    [/^([\d,]+) triangles$/, '{=1} triángulos'], [/^(\d+) material groups$/, '{=1} grupos de materiales'], [/^(\d+ \/ \d+) layers on$/, '{=1} capas activas'], [/^Design (\d)$/, 'Diseño {=1}'], [/^Board (\d)$/, 'Panel {=1}'], [/^Level (\d+)$/, 'Nivel {=1}'], [/^Room (\d+)$/, 'Cuarto {=1}'], [/^Arch · (\d+°)$/, 'Arq. · {=1}'], [/^(Model [ABC]) ·$/, '{1} ·'], [/^(Bath|Bathroom) (\d)$/, 'Baño {=2}'], [/^(\d+(?: \/ \d+)?) spp$/, '{=1} muestras'], [/^(Kitchen|Bedroom|Bathroom|Exterior) ([A-D])$/, '{1} {=2}'], [/^SHEET (WT-[ABC])$/, 'LÁMINA {=1}'], [/^([\d,]+) sf$/, '{=1} pies²'], [/^(\d+) ft$/, '{=1} pies'], [/^Walking to (.+)$/, 'Caminando a: {1}'], [/^Entered (.+) \(Free walk\)$/, 'Entraste a: {1} (Recorrido libre)'], [/^Measured (.+)$/, 'Medida: {=1}'], [/^4K screenshot saved \((.+)\)$/, 'Captura 4K guardada ({1})'], [/^Tube wall (\d)$/, 'Muro de tubos {=1}'],
     [/^Load 3D model \((.+)\)$/, 'Cargar modelo 3D ({=1})'], [/^A still of the 3D model of (.+)\. The interactive model loads only when you ask for it\.$/, 'Una imagen fija del modelo 3D de {1}. El modelo interactivo solo carga cuando lo pides.'],
     [/^(.+) \| ArchiWatts$/, '{1} | ArchiWatts'], [/^(.+), ArchiWatts architecture$/, '{1}, arquitectura de ArchiWatts']
   ];
@@ -88,7 +88,7 @@
   /*end tr*/
   /* left alone: code, the button itself, and the 3D pages' hidden original controls, which their scripts find by their English words */
   var SKIP = 'script,style,template,noscript,.aw-lang,nav.view-tools,.u-native-stash,[translate=no]', ATTR = ['aria-label', 'alt', 'title', 'placeholder'], KEY = 'aw-lang';
-  var src = document.currentScript.src, WORDS = src.replace(/aw-es\.js.*$/, 'aw-es-words.js?v=1');
+  var src = document.currentScript.src, WORDS = src.replace(/aw-es\.js.*$/, 'aw-es-words.js?v=4');
   var root = document.documentElement, body = document.body, texts = new Map(), attrs = new Map(), on = false, titles = null, watch;
 
   function text(n) {
@@ -145,7 +145,7 @@
     btns.push(b); return b;
   }
   var css = document.createElement('style');
-  css.textContent = '.aw-lang{flex:none;width:44px;height:44px;min-width:0;min-height:0;padding:0;font:700 14px/1 Jost,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}.aw-lang[hidden]{display:none!important}html body .aw-lang{background:color-mix(in srgb,var(--sec,#f0608c) 38%,#36333c)!important;border:2px solid #000!important;border-radius:6px!important;color:#fff!important}html body .aw-lang:hover{border-color:#fff!important}.aw-lang:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+  css.textContent = '.aw-lang{flex:none;width:44px;height:44px;min-width:0;min-height:0;padding:0;font:700 14px/1 Jost,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}.aw-lang[hidden]{display:none!important}html body .aw-lang{background:rgba(255,255,255,.62)!important;border:2px solid #000!important;border-radius:6px!important;color:#161718!important}html body .aw-lang:hover{background:rgba(255,255,255,.8)!important}.aw-lang:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
     /* the menu buttons' plum; desktop: beside the logo, which gives up a little of its empty side */
     '@media (min-width:901px){.aw-rail>.aw-lang-bar{position:absolute;left:161px;top:12px;width:42px;height:56px;font-size:15px}.aw-rail:has(>.aw-lang-bar:not([hidden]))>.aw-mark{width:147px;box-sizing:border-box;padding-left:6px;padding-right:0;gap:4px}.aw-rail:has(>.aw-lang-bar:not([hidden]))>.aw-mark::before{font-size:12.5px;padding-right:12px}}' +
     /* phones: the button takes some of the page name's room, so the name is a little smaller, and in Spanish may take two lines */

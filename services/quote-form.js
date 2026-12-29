@@ -2,7 +2,7 @@
    Set ACCESS_KEY to the Web3Forms access key. While it is empty, a request that passes the checks opens the visitor's email app instead. */
 (function () {
   var ACCESS_KEY = 'f6abbc0a-fadd-4079-abfd-66e54c02b9c5';                                  // Web3Forms access key (not secret: it only lets this form email you)
-  var ENDPOINT = 'https://api.web3forms.com/submit', TO = 'hello@estadosdedadecounty.com';
+  var ENDPOINT = 'https://api.web3forms.com/submit', TO = 'hello@archiwatts.com';
   var form = document.getElementById('quote-form'); if (!form) return;
   var err = document.getElementById('q-err'), done = document.getElementById('q-done'), count = document.getElementById('q-count');
   var started = Date.now();
