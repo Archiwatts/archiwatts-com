@@ -1,5 +1,10 @@
 /* Spanish for the whole site, loaded by aw-es.js only when Spanish is on. English on the left, Spanish on the right. To correct a phrase, change its right-hand side. */
 window.awEsWords = {
+"Your name, email and message are used only to answer this request. They reach me through Web3Forms and are never sold.": "Tu nombre, email y mensaje se usan solo para responder a esta solicitud. Me llegan a través de Web3Forms y nunca se venden.",
+"Privacy policy": "Política de privacidad",
+"Terms": "Términos",
+"Guestbook rules": "Reglas del libro de visitas",
+"By pinning a print, you confirm you're 13 or older, it's yours to share, and anyone in it is OK with it being posted. You let ArchiWatts show it here. Every print is reviewed first.": "Al fijar una foto, confirmas que tienes 13 años o más, que puedes compartirla y que quien aparece en ella está de acuerdo. Das permiso a ArchiWatts para mostrarla aquí. Cada envío se revisa primero.",
 "Interactive": "Interactivos",
 "Stories": "Historias",
 "Consulting": "Consultoría",
