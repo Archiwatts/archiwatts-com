@@ -22,6 +22,7 @@
      image_path text check (image_path ~ '^prints/[A-Za-z0-9-]+\.jpg$')
    );
    alter table public.prints enable row level security;
+   grant select, insert on public.prints to anon;
    create policy "anyone reads approved prints" on public.prints for select to anon using (approved);
    create policy "anyone sends a print for review" on public.prints for insert to anon with check (approved = false);
    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -31,4 +32,4 @@
    -----------------------------------------------------------------------------------------------
    To approve a print: Table Editor > prints, tick "approved" on its row. To remove one, delete the row.
 */
-window.AW_GUESTBOOK = { url: '', key: '' };
+window.AW_GUESTBOOK = { url: 'https://cdrcotzgqpwhlkslbalo.supabase.co', key: 'sb_publishable_OrMkMs7Dy-Vtk5D2KArP6w_-a7tOcJP' };

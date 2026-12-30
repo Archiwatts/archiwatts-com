@@ -94,7 +94,7 @@
  .gb-desk .gb-stamp{display:none}
  .gb-tools .gb-seg.view{display:none}
  #gb-shuffle{display:none}
- .gb-insp,.gb-studio{grid-template-columns:1fr;padding:14px;gap:16px}
+ .gb-insp,.gb-studio{grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}
  .gb-insp .pc{max-width:260px;margin:0 auto}
  .gb-studio .prev{max-width:220px;margin:0 auto;width:100%}
  .gb-form .row2{grid-template-columns:1fr}
@@ -115,7 +115,9 @@
 .gb-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:400 26px/1.2 Caveat,cursive;color:var(--aw-mute,#c9c4d0)}
 .gb-desk.grid .gb-empty{position:static;grid-column:1/-1}
 .gb-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-.gb-err{color:#e0557c}
+.gb-err{color:#ff8fb0}
+#gb-done{font-size:16px;font-weight:600;margin:10px 0}
+#gb-post:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:700px){.gb-empty{position:static;grid-column:1/-1;min-height:160px}}
 
 /* ---------- Photography gallery: highlight photo, filters, running strip ---------- */
